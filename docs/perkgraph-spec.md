@@ -106,6 +106,10 @@ Relationships:
 
 Duplicate = 2+ distinct paths from `(me)` to the same `Service`/`Protection` (or a SUPERSET_OF tier) where at least
 one path costs money. Waste = cost of the redundant paid path(s), annualized.
+Query form (decided Dec 5 after smoke tests): collect all paths per service (`MATCH p = ... *1..4 ... WITH s, collect(p)`),
+not two path variables in one MATCH. The one-MATCH form drops path pairs that share a relationship (e.g. the same `HAS`
+edge), so it would miss duplicates inside one provider. Keep only services where at least one route costs money, compute
+annual waste, and mark the cheapest route as the one to keep.
 
 ## Scoring and mechanics (carried over from Tapin)
 Relate has no GDS/APOC: these are Cypher patterns + aggregation, or small Python over query results.
@@ -137,7 +141,13 @@ matched (question 10) and tried (question 8). Hackathon scope: read-only feed of
 `data/stacks.yaml`, with "Try on my graph". Real posting, accounts and moderation are roadmap.
 
 ## Architecture
-One Python process owns `graph.rl` (single writer). Exposes HTTP JSON for the page and MCP tools:
+One Python process owns `graph.rl` (single writer). One worker thread inside it holds the only Relate connection; every
+HTTP and MCP request is put on a queue and executed by that thread, so reads and writes (Intake, `log_usage`) never
+contend for the store lock. (Smoke tests: while a writer handle is open, Relate refuses any other handle, even read-only
+in the same process.) The process serves MCP itself; `relate serve --mcp` is not used while the app runs.
+`run_cypher(query)` runs inside a transaction that is always rolled back, appends `LIMIT 100` when the query has no
+LIMIT, and rejects queries with unlabeled node patterns.
+Exposes HTTP JSON for the page and MCP tools:
 `my_perks()`, `duplicates()`, `expiring(days)`, `cancel_ripple(product)`, `best_setup()`, `am_i_covered(kind, context)`,
 `product_value(product)`, `add_product(name)`, `ingest_benefits(text)`, `log_usage(...)`, `run_cypher(query)` (read-only),
 `keep_or_cancel(product, goal?)`, `weekly_brief()`, `what_if(add[], remove[])`, `plan_event(kind, start, end, place)`,

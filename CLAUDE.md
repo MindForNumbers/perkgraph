@@ -33,6 +33,9 @@ Hackathon theme: "Context, connected." Deadline: Thu Dec 11, 2026, 6:00 PM PST. 
 - Pass all values as `$parameters`; never format values into Cypher strings.
 - Commit in batches (~2,000 rows); Relate refuses commits over 64 MiB.
 - One connection per thread.
+- Server: one worker thread owns the single Relate connection; every HTTP and MCP request goes through a queue to it.
+  Our process serves MCP itself (no `relate serve --mcp` while the app runs). `run_cypher` always rolls back,
+  appends `LIMIT 100` when missing, and rejects unlabeled node patterns.
 - Only one process may have `graph.rl` open for writing; nothing else can open it meanwhile.
 - Always label nodes in MATCH, bound variable-length paths (e.g. `*1..4`), and add LIMIT to agent-facing reads.
 - No account numbers, balances or personal identifiers in the graph. No secrets in the repo.
