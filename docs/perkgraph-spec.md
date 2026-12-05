@@ -1,0 +1,196 @@
+# PerkGraph — Spec (Relate by Neo4j Hackathon)
+
+Working title: PerkGraph (rename later). Chosen Sat Dec 5, 2026. Replaces Tapin for the hackathon
+(Tapin spec kept in `claude/tapin-spec.md` for later).
+Deadline: Thu Dec 11, 2026, 6:00 PM PST. Feature freeze: Tue Dec 8 night.
+
+## Pitch
+Everything you're entitled to — from your cards, your job, your phone plan, your memberships, your insurer and your
+library — in one private graph. PerkGraph finds what you pay for twice, what you're leaving unused, what expires soon,
+and what you'd lose if you cancel something. Every finding shows the path that proves it.
+"Rocket Money tracks subscriptions. Card apps track card perks. Nobody connects them. The waste lives in the overlaps."
+
+Why a graph: overlaps sit BETWEEN providers — two different paths from you to the same service or protection.
+Why Relate: one private local file (`graph.rl`) holds your benefits; embedded, no server, agent-ready over MCP.
+Plus: an AI agent (Ember) with four jobs (Intake, Watcher, Advisor, What-if), explainable keep/cancel scores, and
+community "Stacks" (shared product combos anchored to graph nodes) you can try on your own graph.
+Changed Dec 5 (session 1): added the agent jobs, Tapin-derived scoring and mechanics, life events and Stacks.
+
+## Core questions (one .cypher file each in `queries/`)
+1. Duplicates: which services/protections do I get through 2+ paths, and what does each duplicate cost me per year?
+2. Unused & expiring: which credits/stipends/perks are unactivated, unused, or expire soon (use-it-or-lose-it)?
+3. Cancel ripple: if I cancel product X, which perks disappear, and which are still covered by another path?
+4. Best setup (simplified): greedy keep/drop over products using keep/cancel scores for the chosen goal; report
+   savings vs today. Full set cover is out; What-if (below) covers custom changes.
+5. Coverage check: "Am I covered for X?" (e.g. rental car damage, phone theft, extended warranty, roadside) — which
+   paths cover it, with limits and conditions.
+6. What's this product really worth to me? Value of perks I use vs its annual fee.
+7. Keep or cancel? Explainable score per product = sum of reasons, each with its path (perks used, duplicates, fee),
+   weighted by the user's goal preset.
+8. What-if: apply a hypothetical add/remove of products (or a community Stack) to a copy of my holdings and diff
+   duplicates, coverage and annual cost before vs after. Never changes the real graph.
+9. Life event checklist: "Hawaii trip in March" → every perk, credit and protection that applies, which card to pay
+   with, and what to activate first (spreading out ≤3 hops from the event's categories).
+10. Stack match: which community Stacks overlap my holdings (Jaccard over products/services) and what each would save.
+
+## Perk sources (demo scope: ~7)
+- Cards: Chase Sapphire Reserve, First Tech Choice Rewards (cash back), a Bank of America card (cash back/travel points).
+- Carrier: Verizon (myPlan / Unlimited + perks) — or the user's real carrier.
+- Memberships: Costco, Amazon Prime, Walmart+.
+- Streaming (paid directly): Netflix, Disney+/Hulu, Max, Apple One, Spotify, YouTube Premium.
+- Employer: a TYPICAL synthetic benefits package (wellness/gym stipend, learning budget, meditation app, commuter, phone
+  stipend, FSA with year-end deadline, 401(k) match, discount portal, EAP).
+- Health insurer: gym discount program, telehealth.
+- Library card: free ebooks/audiobooks/streaming (varies by library; demo uses a labeled example).
+
+## Data policy
+- Provider perks are hand-curated from PUBLIC benefit pages. Every perk edge stores `source_url` and `as_of` (date
+  checked). Perks change often: README explains how to refresh and that values are "as of" the date shown.
+- The user's own data is only WHICH products they hold (no account numbers, no balances, no personal identifiers).
+  Demo uses a synthetic persona, labeled as demo data. Employer packages are synthetic unless the user pastes their own
+  benefits guide (stays local).
+- Not financial advice: findings are informational; README + UI say so.
+- Community Stacks in the demo are seed EXAMPLES written by us, labeled "Example stack" in data and UI, never presented
+  as real users or testimonials. No referral links. A shared Stack holds products and tips only, no personal data.
+
+Examples re-checked on live pages Dec 5, 2026 (curated in `data/providers/`; corrections from the first draft marked *):
+- Sapphire Reserve ($795/yr): Apple TV + Apple Music for at least 12 months, activate by 6/22/2027, valued by Chase at
+  $324/yr combined*; Apple One subscribers get $8/mo off*; DashPass 12 months or through 12/31/2029;
+  StubHub/viagogo $150 per half-year (activation required, through 12/31/2027); Peloton $10/mo (max $120/yr,
+  activation required, through 12/31/2027); Exclusive Tables dining $150 per half-year; also $300 travel credit,
+  $10/mo Lyft (through 9/30/2027), $35/mo DoorDash promos, The Edit $500/yr, Priority Pass. Protections (rental car,
+  phone, warranty) are NOT on the product page: need Chase's Guide to Benefits. Source: creditcards.chase.com.
+- Verizon myPlan perks: Apple One Individual perk $15/mo (Verizon states a $19.95 value; Apple now lists $21.95*);
+  Disney+, Hulu, ESPN+ (with ads) perk $12/mo* (Disney now calls ESPN+ "ESPN Select"*); Netflix & HBO Max (with ads)
+  perk $13/mo. myPlan plan prices not yet verified. Sources: verizon.com perk pages and terms.
+- Apple One (apple.com): Individual $21.95, Family $27.95, Premier $39.95.
+- Disney bundles (disneyplus.com): Disney+/Hulu with ads $12.99; ESPN Select bundle with ads $21.99; others in YAML.
+- First Tech Choice Rewards: points redeem as cash back (statement credit or deposit); 20,000 pts = $160.
+- Bank of America cards: no airline/hotel transfer partners.
+→ Demo "aha": Sapphire Reserve already includes Apple TV + Apple Music, so a Verizon Apple One perk pays twice for both.
+
+## Graph model
+Nodes (every node: stable `id`, `source`):
+- `Person` {id, name, is_me, synthetic, goal: save_most|keep_favorites|travel|fewest_products,
+  nudge_style: early|monthly_checkin|just_tell_me}
+- `Provider` {id, name, kind: card_issuer|carrier|membership|streaming|employer|insurer|library|bank}
+- `Product` {id, name, annual_fee, monthly_price, kind}            — e.g. Sapphire Reserve, Verizon Unlimited Plus, Costco
+- `Bundle` {id, name, monthly_price}                                — e.g. Apple One, Disney Bundle
+- `Service` {id, name, tier, retail_monthly}                        — e.g. Apple TV, Disney+ (ads), DashPass, Priority Pass
+- `Protection` {id, kind: rental_car|phone|extended_warranty|purchase|travel|roadside, limit, conditions}
+- `Credit` {id, name, amount, period: monthly|half_year|annual|once, resets_on, needs_activation, expires_on}
+- `Stipend` {id, name, amount, period, use_by}                      — employer wellness/learning/phone, FSA
+- `Discount` {id, name, pct_or_amount, conditions}
+- `Category` {id, name}                                             — streaming, delivery, travel, fitness, learning, …
+- `Usage` {id, month, used_amount, activated}                       — synthetic usage history for the persona
+- `LifeEvent` {id, kind: trip|move|new_job|baby|big_purchase, start, end, place}  — e.g. Hawaii trip in March
+- `Stack` {id, title, summary, example: true}                        — a shared product combo (community)
+- `Tip` {id, text, example: true}                                   — a tip attached to a perk
+
+Relationships:
+- `(Person)-[:HAS {since, renews_on}]->(Product)`, `(Person)-[:PAYS_FOR {monthly}]->(Service|Bundle)` (direct subs)
+- `(Person)-[:WORKS_AT]->(Provider {kind:'employer'})`, `(Person)-[:MEMBER_OF]->(Provider {kind:'library'|...})`
+- `(Provider)-[:OFFERS]->(Product)`
+- `(Product)-[:INCLUDES {until, value, needs_activation, source_url, as_of}]->(Service|Protection|Credit|Discount)`
+- `(Product)-[:ADD_ON {monthly_price, savings, source_url, as_of}]->(Bundle|Service)`  — e.g. carrier perks
+- `(Bundle)-[:CONTAINS]->(Service)`
+- `(Provider {employer})-[:PROVIDES]->(Stipend|Service|Discount)`
+- `(Credit|Stipend|Discount)-[:APPLIES_TO]->(Service|Bundle|Category)`  — e.g. Sapphire's $8/mo off Apple One
+- `(Service|Protection)-[:IN_CATEGORY]->(Category)`, `(Service)-[:SAME_AS|SUPERSET_OF]->(Service)` (tiers: ad-free ⊃ ads)
+- `(Person)-[:USES {freq, strength, last_used}]->(Service)`, `(Person)-[:ACTIVATED {on}]->(Credit)`,
+  `(Usage)-[:OF]->(Credit|Stipend)`
+- `(Person)-[:PLANS]->(LifeEvent)`, `(LifeEvent)-[:IN_CATEGORY]->(Category)`
+- `(Person)-[:SHARED]->(Stack)`, `(Stack)-[:HOLDS]->(Product)`, `(Stack)-[:PAYS_FOR]->(Service|Bundle)`,
+  `(Tip)-[:ABOUT]->(Credit|Service|Protection|Product)`, `(Stack)-[:HAS_TIP]->(Tip)`
+- `(Protection)-[:REQUIRES {condition}]->(Product)`  — e.g. "pay phone bill with this card", "pay rental with this card"
+
+Duplicate = 2+ distinct paths from `(me)` to the same `Service`/`Protection` (or a SUPERSET_OF tier) where at least
+one path costs money. Waste = cost of the redundant paid path(s), annualized.
+
+## Scoring and mechanics (carried over from Tapin)
+Relate has no GDS/APOC: these are Cypher patterns + aggregation, or small Python over query results.
+- Keep/cancel score = sum of reasons, each a path and one plain-language sentence ("+$162 Apple TV you use",
+  "−$180/yr duplicate via Verizon Apple One", "−$795 annual fee").
+- Goal presets ($w weights): Save the most, Keep my favorites, Travel-heavy, Fewest products.
+- Usage fade: effective strength = strength × 0.5^(days_since_last_used / 90) → "You pay for Max but haven't used it
+  in 74 days." Logging a use strengthens USES (+1, capped) and resets last_used (Hebbian).
+- Perk calendar rhythm (Director): peaks at half-year resets (Jun 30, Dec 31), renewals, FSA/stipend deadlines and
+  life events; quiet otherwise. nudge_style decides timing (early / monthly check-in / just tell me).
+- Stretch: unused perks one Category hop from what you already use (you pay for Peloton → insurer gym discount).
+- Gentle streaks for monthly credits ("Lyft credit used 5 months running"); celebrate, never threaten.
+- Your perk year (Wrapped): saved, used, left on the table.
+
+## Agent ("Ember" — one agent, four jobs; same companion pattern as Tapin)
+AI does language, the graph does facts; every claim carries its path. Never cancels, buys or sends anything: drafts only.
+- Intake: read a pasted benefits guide, plan page or welcome email → propose Stipend/Service/Protection/Credit nodes
+  for the user to confirm (local only) → re-run duplicates/expiring.
+- Watcher: weekly brief (activate, use-by, renewals, money found), timed by nudge_style.
+- Advisor: "Am I covered if I rent a car in Hawaii?", "Should I keep Walmart+?" — answers with paths.
+- What-if: question 8, including "try this Stack on my graph".
+UI: Ember orb on every screen, at most one nudge per screen, backs off when dismissed.
+Layers: (1) MCP tools for Claude Desktop/Code — core demo, no key needed; (2) optional in-app chat with a model key from
+env (README names provider, model, where to enter key; video shows it working).
+
+## Community Stacks
+A Stack = a shared product combo + tips, anchored to the same Product/Service/Credit nodes as your graph, so it can be
+matched (question 10) and tried (question 8). Hackathon scope: read-only feed of labeled example Stacks from
+`data/stacks.yaml`, with "Try on my graph". Real posting, accounts and moderation are roadmap.
+
+## Architecture
+One Python process owns `graph.rl` (single writer). Exposes HTTP JSON for the page and MCP tools:
+`my_perks()`, `duplicates()`, `expiring(days)`, `cancel_ripple(product)`, `best_setup()`, `am_i_covered(kind, context)`,
+`product_value(product)`, `add_product(name)`, `ingest_benefits(text)`, `log_usage(...)`, `run_cypher(query)` (read-only),
+`keep_or_cancel(product, goal?)`, `weekly_brief()`, `what_if(add[], remove[])`, `plan_event(kind, start, end, place)`,
+`stacks()`, `try_stack(id)`.
+Curated provider data lives in `data/providers/*.yaml` (one file per provider, each perk with source_url + as_of);
+importer MERGEs into graph.rl. Synthetic persona in `data/persona.yaml`; example Stacks in `data/stacks.yaml`.
+What-if never writes to graph.rl: it computes over query results in Python with the hypothetical holdings.
+
+## UI (one page; reuse Tapin's visual design)
+Light mode default, dark option, color themes (Ember coral→pink default), gradient accents only, Bricolage Grotesque +
+DM Sans, line icons. Plain-language findings first; path/Cypher behind "See the graph behind this".
+Screens (priority):
+- MUST: Summary ("$612/yr found" — duplicates + unused + expiring), Duplicates (each with both paths + annual cost),
+  Use it or lose it (deadline timeline), Cancel ripple (pick a product → lost vs still-covered), Ask Ember (orb + chat),
+  Keep or cancel (score with reasons + goal switcher), Paste benefits guide (Intake).
+- SHOULD: What-if (before/after), Life event checklist (trip), Weekly brief, Your perks (grouped by source),
+  "Am I covered?" checker, Your perk year (Wrapped).
+- COULD: Stacks feed (example stacks, match %, "Try on my graph"), Product value vs fee chart, graph visualization.
+
+## Demo persona & story (2-min video)
+"Alex, marketing manager, holds Sapphire Reserve + Verizon Unlimited Plus with Apple One and Disney perks + Prime +
+Costco + Netflix direct; employer gives $50/mo wellness stipend and FSA."
+1. Summary: "$700+/yr found."  2. Duplicate: Apple TV + Apple Music via Sapphire Reserve AND Verizon Apple One (path shown).
+3. Use it or lose it: StubHub $150 half-year credit + FSA balance + wellness stipend before Dec 31.
+4. Paste employer benefits guide → Ember (Intake) adds perks → new duplicate appears (gym discount vs paid gym).
+5. Keep or cancel Verizon Apple One: score with reasons; switch goal → verdict changes.
+6. "Hawaii trip in March" → checklist: travel credit, lounge, rental coverage, which card to pay with.
+7. (If built) Example Stack → "Try on my graph" → What-if shows $/yr saved.  8. With/without graph comparison.
+9. Close: "Everything you're entitled to. One private file."
+
+## Judge experience
+`make graph` · `make demo` (prints all findings with paths) · `make serve` (page + MCP). Pinned Relate version.
+One pytest per core question (fixed persona). README: GIF, try-in-60-seconds, schema diagram, questions + Cypher,
+storage mode + why (single file, private, portable), what the graph models, where data lives, data freshness (`as_of`),
+not-financial-advice note, AI tools + paid-service disclosure, license, `relate` topic.
+
+## Rules for code (same as project rules)
+MERGE on stable `id`; `$parameters` only; commit in batches; one connection per thread; single writer then serve;
+label nodes, bound var-length paths, LIMIT agent reads; no secrets in repo.
+
+## Build order
+1. Sat Dec 5: Relate smoke tests (MERGE, var-length `*1..4`, SHORTEST 1, reduce(), properties on rels in WHERE,
+   multiple path matching for duplicates); repo skeleton; curate ~4 providers (Sapphire Reserve, Verizon, Apple One,
+   Disney Bundle) with source_url/as_of.
+2. Sun: finish curation (~7 providers, ~250–300 edges) + persona (goal, nudge_style, usage with last_used); importer;
+   queries 1–3 and 7 (keep/cancel score, goal presets, usage fade) + tests.
+3. Mon: queries 4–6, 8 (what-if), 9 (life event); single process HTTP + MCP tools; Ember's four jobs in Claude Desktop
+   (Intake, Watcher, Advisor, What-if); `make demo`. If time: `data/stacks.yaml` (3–5 labeled example Stacks) + query 10.
+4. Tue: page (MUST screens, then SHOULD, then Stacks feed if query 10 landed); README. Feature freeze tonight.
+5. Wed: polish, video, Devpost draft. Thu: buffer; submit before 6 PM.
+Cut order if behind: Stacks feed → Wrapped → Weekly brief screen (keep the MCP tool) → Life event → What-if UI (keep tool).
+
+## Out of scope (README roadmap)
+Bank/card account linking, automatic usage detection, auto-cancel, multi-user households, live price tracking,
+credit-union "member perks value" white-label version, real community posting (accounts, moderation, referral-link
+policy), freshness-checker agent that re-reads each source_url and flags changed perks.

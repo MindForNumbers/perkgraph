@@ -1,0 +1,95 @@
+# Disney bundles — curated from Disney+'s public bundle page (US prices, monthly).
+# Every bundle carries source_url + as_of. Informational only.
+# "No ads" plans still show ads in select live and linear content (per Disney).
+# Note: Verizon's perk pages still say "ESPN+"; Disney's help page calls the Verizon bundle
+# "Disney+, Hulu, ESPN Select". We model one service, espn_select_ads, with that alias.
+
+provider:
+  id: disney
+  name: Disney
+  kind: streaming
+
+services:
+  - id: disney_plus_ads
+    name: Disney+ (With Ads)
+    category: streaming
+  - id: disney_plus_no_ads
+    name: Disney+ (No Ads)
+    category: streaming
+  - id: hulu_ads
+    name: Hulu (With Ads)
+    category: streaming
+  - id: hulu_no_ads
+    name: Hulu (No Ads)
+    category: streaming
+  - id: espn_select_ads
+    name: ESPN Select (With Ads)
+    aliases: ["ESPN+ (With Ads)"]
+    category: sports
+  - id: espn_unlimited_ads
+    name: ESPN Unlimited (With Ads)
+    category: sports
+  - id: hbo_max_ads
+    name: HBO Max (With Ads)
+    category: streaming
+  - id: hbo_max_no_ads
+    name: HBO Max (No Ads)
+    category: streaming
+
+superset_of:
+  - [disney_plus_no_ads, disney_plus_ads]
+  - [hulu_no_ads, hulu_ads]
+  - [hbo_max_no_ads, hbo_max_ads]
+  - [espn_unlimited_ads, espn_select_ads]
+
+bundles:
+  - id: disney_hulu_ads
+    name: Disney+, Hulu Bundle (With Ads)
+    monthly_price: 12.99
+    intro_price: 11.99          # first 6 months
+    contains: [disney_plus_ads, hulu_ads]
+    source_url: https://www.disneyplus.com/welcome/disney-hulu-espn-bundle
+    as_of: 2026-12-05
+  - id: disney_hulu_premium
+    name: Disney+, Hulu Bundle Premium (No Ads)
+    monthly_price: 21.99
+    intro_price: 19.99          # first 6 months
+    contains: [disney_plus_no_ads, hulu_no_ads]
+    source_url: https://www.disneyplus.com/welcome/disney-hulu-espn-bundle
+    as_of: 2026-12-05
+  - id: disney_hulu_espn_select_ads
+    name: Disney+, Hulu, ESPN Select Bundle (With Ads)
+    monthly_price: 21.99
+    contains: [disney_plus_ads, hulu_ads, espn_select_ads]
+    source_url: https://www.disneyplus.com/welcome/disney-hulu-espn-bundle
+    as_of: 2026-12-05
+  - id: disney_hulu_espn_select_premium
+    name: Disney+, Hulu, ESPN Select Bundle Premium
+    monthly_price: 32.99
+    contains: [disney_plus_no_ads, hulu_no_ads, espn_select_ads]
+    source_url: https://www.disneyplus.com/welcome/disney-hulu-espn-bundle
+    as_of: 2026-12-05
+  - id: disney_hulu_hbo_max_ads
+    name: Disney+, Hulu, HBO Max Bundle (With Ads)
+    monthly_price: 21.99
+    contains: [disney_plus_ads, hulu_ads, hbo_max_ads]
+    source_url: https://www.disneyplus.com/welcome/disney-hulu-espn-bundle
+    as_of: 2026-12-05
+  - id: disney_hulu_hbo_max_no_ads
+    name: Disney+, Hulu, HBO Max Bundle (No Ads)
+    monthly_price: 34.99
+    contains: [disney_plus_no_ads, hulu_no_ads, hbo_max_no_ads]
+    source_url: https://www.disneyplus.com/welcome/disney-hulu-espn-bundle
+    as_of: 2026-12-05
+  - id: disney_hulu_espn_unlimited_ads
+    name: Disney+, Hulu, ESPN Unlimited Bundle (With Ads)
+    monthly_price: 35.99
+    contains: [disney_plus_ads, hulu_ads, espn_unlimited_ads]
+    source_url: https://www.disneyplus.com/welcome/disney-hulu-espn-bundle
+    as_of: 2026-12-05
+  - id: disney_hulu_espn_unlimited_premium
+    name: Disney+, Hulu, ESPN Unlimited Bundle Premium
+    monthly_price: 44.99
+    contains: [disney_plus_no_ads, hulu_no_ads, espn_unlimited_ads]
+    source_url: https://www.disneyplus.com/welcome/disney-hulu-espn-bundle
+    as_of: 2026-12-05

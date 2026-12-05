@@ -1,0 +1,60 @@
+# Apple One — curated from Apple's public Apple One page (US prices, monthly).
+# Every bundle carries source_url + as_of. Informational only.
+
+provider:
+  id: apple
+  name: Apple
+  kind: streaming
+
+services:
+  - id: apple_tv
+    name: Apple TV
+    category: streaming
+  - id: apple_music
+    name: Apple Music
+    category: music
+  - id: apple_arcade
+    name: Apple Arcade
+    category: gaming
+  - id: icloud_plus_50gb
+    name: iCloud+ 50GB
+    category: cloud_storage
+  - id: icloud_plus_200gb
+    name: iCloud+ 200GB
+    category: cloud_storage
+  - id: icloud_plus_2tb
+    name: iCloud+ 2TB
+    category: cloud_storage
+  - id: apple_fitness_plus
+    name: Apple Fitness+
+    category: fitness
+  - id: apple_news_plus
+    name: Apple News+
+    category: news
+
+superset_of:                    # (Service)-[:SUPERSET_OF]->(Service): bigger tier covers smaller
+  - [icloud_plus_2tb, icloud_plus_200gb]
+  - [icloud_plus_200gb, icloud_plus_50gb]
+
+bundles:                        # (Bundle)-[:CONTAINS]->(Service)
+  - id: apple_one_individual
+    name: Apple One Individual
+    monthly_price: 21.95
+    shareable_with: 0
+    contains: [apple_tv, apple_music, apple_arcade, icloud_plus_50gb]
+    source_url: https://www.apple.com/apple-one/
+    as_of: 2026-12-03
+  - id: apple_one_family
+    name: Apple One Family
+    monthly_price: 27.95
+    shareable_with: 5
+    contains: [apple_tv, apple_music, apple_arcade, icloud_plus_200gb]
+    source_url: https://www.apple.com/apple-one/
+    as_of: 2026-12-03
+  - id: apple_one_premier
+    name: Apple One Premier
+    monthly_price: 39.95
+    shareable_with: 5
+    contains: [apple_tv, apple_music, apple_arcade, icloud_plus_2tb, apple_fitness_plus, apple_news_plus]
+    source_url: https://www.apple.com/apple-one/
+    as_of: 2026-12-03

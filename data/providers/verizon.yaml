@@ -1,0 +1,67 @@
+# Verizon myPlan perks — curated from Verizon's public perk and terms pages.
+# Every add-on carries source_url + as_of. Informational only.
+#
+# TODO: myPlan plan prices (Unlimited Welcome / Plus / Ultimate) are not yet verified; the
+# verizon.com/plans/unlimited page now shows only the Simplicity Plan. Left null until checked.
+# Verizon's perk FAQ still cites Apple One Individual at a $19.95 value; Apple's own page lists
+# $21.95 (apple-one.yaml). We record Verizon's figure as stated and compare against Apple's.
+
+provider:
+  id: verizon
+  name: Verizon
+  kind: carrier
+
+products:
+  - id: verizon_unlimited_welcome
+    name: Verizon Unlimited Welcome (myPlan)
+    kind: phone_plan
+    monthly_price: null         # TODO verify
+  - id: verizon_unlimited_plus
+    name: Verizon Unlimited Plus (myPlan)
+    kind: phone_plan
+    monthly_price: null         # TODO verify
+  - id: verizon_unlimited_ultimate
+    name: Verizon Unlimited Ultimate (myPlan)
+    kind: phone_plan
+    monthly_price: null         # TODO verify
+
+services:
+  - id: netflix_ads
+    name: Netflix (With Ads)
+    category: streaming
+  - id: hbo_max_ads
+    name: HBO Max (With Ads)
+    category: streaming
+
+bundles:                        # perk-only bundles that aren't sold directly elsewhere in our data
+  - id: verizon_netflix_hbo_max_ads
+    name: Netflix & HBO Max (With Ads) — Verizon perk
+    contains: [netflix_ads, hbo_max_ads]
+    source_url: https://www.verizon.com/plans/unlimited/
+    as_of: 2026-12-05
+
+myplan_products: &myplan [verizon_unlimited_welcome, verizon_unlimited_plus, verizon_unlimited_ultimate]
+
+add_ons:                        # (Product)-[:ADD_ON]->(Bundle) for each eligible product
+  - target: {bundle: apple_one_individual}
+    eligible_products: *myplan
+    monthly_price: 15
+    value_monthly_stated: 19.95 # Verizon's stated value
+    upgrade: {bundle: apple_one_family, extra_monthly: 5}
+    conditions: One per line. If you already pay Apple for Apple One Individual on the same Apple ID, it is suspended while the perk is active.
+    source_url: https://espanol.verizon.com/support/apple-one-perk-faqs/
+    terms_url: https://www.verizon.com/support/apple-one-perk-legal/
+    as_of: 2026-12-05
+  - target: {bundle: disney_hulu_espn_select_ads}
+    eligible_products: *myplan
+    monthly_price: 12
+    value_monthly_stated: 21.99
+    conditions: With ads. One per line. An existing directly billed Disney subscription is paused while the perk is active.
+    source_url: https://www.verizon.com/solutions-and-services/disneyplus
+    as_of: 2026-12-05
+  - target: {bundle: verizon_netflix_hbo_max_ads}
+    eligible_products: *myplan
+    monthly_price: 13
+    conditions: With ads. One per line.
+    source_url: https://www.verizon.com/plans/unlimited/
+    as_of: 2026-12-05

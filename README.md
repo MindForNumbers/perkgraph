@@ -1,0 +1,64 @@
+# PerkGraph
+
+Everything you're entitled to (from your cards, your job, your phone plan, your memberships, your insurer and your
+library) in one private graph. PerkGraph finds what you pay for twice, what you're leaving unused, what expires soon,
+and what you'd lose if you cancel something. Every finding shows the graph path that proves it.
+
+Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/). Work in progress: build session 1.
+
+> Findings are informational, not financial advice. Demo data is a synthetic persona.
+
+## Status
+
+| Step | State |
+| --- | --- |
+| Repo layout, docs, Makefile stubs | done |
+| Relate smoke tests (`make smoke`) | script ready, results in `docs/smoke-test-results.md` once run |
+| Curated providers | 4 of ~7: Chase Sapphire Reserve, Verizon perks, Apple One, Disney bundles |
+| Importer, queries, server, page | not started |
+| Ember agent (Intake, Watcher, Advisor, What-if), keep/cancel scores, life events, example Stacks | planned (spec) |
+
+## Try it (so far)
+
+```bash
+pip install -r requirements.txt    # Python 3.11+
+make check                         # validates data/providers/*.yaml
+make smoke                         # Relate feature smoke tests
+```
+
+## How PerkGraph uses Relate, and why
+
+Overlaps sit *between* providers: a duplicate is two different paths from you to the same service. That's a graph
+question. Relate keeps the whole graph in one local file (`graph.rl`, single-file storage mode), so your benefits stay
+private and portable, with no server to run, and an agent can query it over MCP.
+
+## What the graph models
+
+See `docs/perkgraph-spec.md` (Graph model). In short: `Person`, `Provider`, `Product`, `Bundle`, `Service`,
+`Protection`, `Credit`, `Stipend`, `Discount`, `Category`, `Usage`, linked by `HAS`, `PAYS_FOR`, `INCLUDES`,
+`ADD_ON`, `CONTAINS`, `APPLIES_TO`, `SUPERSET_OF` and others.
+
+## Where the data lives
+
+- `data/providers/*.yaml`: one file per provider, hand-curated from public benefit pages.
+- `data/persona.yaml`: the synthetic demo persona (coming in session 2).
+- `graph.rl`: the built store (committed once the importer lands).
+
+## Data freshness
+
+Every product, bundle and perk records `source_url` and `as_of` (the date the page was read). Perks and prices change
+often; values are correct only as of the date shown. To refresh, re-read each `source_url`, update the value and
+`as_of`, then run `make check && make graph`.
+
+## Relate version
+
+Pinned after the smoke tests: _TBD_.
+
+## AI tools used
+
+Claude (Anthropic) helped write the spec, scaffold this repo, write the smoke tests, and curate provider data from
+public pages. Every curated value links to its source.
+
+## License
+
+MIT

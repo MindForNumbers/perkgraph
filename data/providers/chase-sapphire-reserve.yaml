@@ -1,0 +1,169 @@
+# Chase Sapphire Reserve — curated from Chase's public product page.
+# Every perk carries source_url + as_of (the date the page content was read).
+# Values change often; re-check before relying on them. Informational only, not financial advice.
+#
+# Not on the product page (TODO, needs Chase's Guide to Benefits): rental car coverage,
+# purchase protection, extended warranty, trip insurance, cell phone protection.
+
+provider:
+  id: chase
+  name: Chase
+  kind: card_issuer
+
+products:
+  - id: chase_sapphire_reserve
+    name: Chase Sapphire Reserve
+    kind: credit_card
+    annual_fee: 795
+    authorized_user_fee: 195
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+
+services:
+  - id: apple_tv
+    name: Apple TV
+    category: streaming
+  - id: apple_music
+    name: Apple Music
+    category: music
+  - id: dashpass
+    name: DashPass
+    category: delivery
+  - id: priority_pass_select
+    name: Priority Pass Select
+    category: travel
+    retail_annual: 469          # value cited on the Chase page
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+  - id: peloton_app_membership
+    name: Peloton membership
+    category: fitness
+
+includes:                       # (Product)-[:INCLUDES]->(Service)
+  - product: chase_sapphire_reserve
+    service: apple_tv
+    value_annual: 162           # Chase values Apple TV + Apple Music at $324/yr combined; split evenly here
+    min_months: 12              # "at least 12 months"
+    needs_activation: true
+    activate_by: 2027-06-22
+    notes: Chase values Apple TV + Apple Music together at $324/yr.
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+  - product: chase_sapphire_reserve
+    service: apple_music
+    value_annual: 162
+    min_months: 12
+    needs_activation: true
+    activate_by: 2027-06-22
+    notes: Chase values Apple TV + Apple Music together at $324/yr.
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+  - product: chase_sapphire_reserve
+    service: dashpass
+    min_months: 12              # 12 months or through 12/31/2029, whichever is longer
+    until: 2029-12-31
+    needs_activation: true
+    activate_by: 2029-12-31
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+  - product: chase_sapphire_reserve
+    service: priority_pass_select
+    needs_activation: false     # activates automatically
+    notes: Includes Chase Sapphire Lounges; two guests each for primary and authorized users.
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+
+credits:                        # (Product)-[:INCLUDES]->(Credit)-[:APPLIES_TO]->(Service|Category)
+  - id: csr_travel_credit
+    product: chase_sapphire_reserve
+    name: Annual travel credit
+    amount: 300
+    period: annual              # per account anniversary year
+    needs_activation: false
+    applies_to: {category: travel}
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+  - id: csr_the_edit_credit
+    product: chase_sapphire_reserve
+    name: The Edit hotel credit
+    amount: 250                 # per prepaid 2+ night booking
+    period: per_booking
+    cap_per_year: 500           # calendar year
+    needs_activation: false
+    applies_to: {category: travel}
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+  - id: csr_dining_credit
+    product: chase_sapphire_reserve
+    name: Exclusive Tables dining credit
+    amount: 150
+    period: half_year           # Jan–Jun and Jul–Dec
+    cap_per_year: 300
+    needs_activation: false
+    expires_on: 2030-06-30      # Exclusive Tables program end
+    applies_to: {category: dining}
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+  - id: csr_stubhub_credit
+    product: chase_sapphire_reserve
+    name: StubHub / viagogo credit
+    amount: 150
+    period: half_year           # Jan–Jun and Jul–Dec
+    cap_per_year: 300
+    needs_activation: true      # one-time activation
+    expires_on: 2027-12-31
+    applies_to: {category: events}
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+  - id: csr_lyft_credit
+    product: chase_sapphire_reserve
+    name: Lyft credit
+    amount: 10
+    period: monthly
+    cap_per_year: 120
+    needs_activation: true      # add the card in the Lyft app
+    expires_on: 2027-09-30
+    applies_to: {category: rideshare}
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+  - id: csr_peloton_credit
+    product: chase_sapphire_reserve
+    name: Peloton membership credit
+    amount: 10
+    period: monthly
+    cap_per_year: 120
+    needs_activation: true      # one-time activation plus Peloton sign-up
+    expires_on: 2027-12-31
+    applies_to: {service: peloton_app_membership}
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+  - id: csr_doordash_promos
+    product: chase_sapphire_reserve
+    name: DoorDash promos
+    amount: 35                  # one $15 restaurant promo + two $10 non-restaurant promos
+    period: monthly
+    cap_per_year: 420
+    needs_activation: false
+    expires_on: 2029-12-31
+    applies_to: {service: dashpass}
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+  - id: csr_global_entry_credit
+    product: chase_sapphire_reserve
+    name: Global Entry / TSA PreCheck / NEXUS fee credit
+    amount: 120
+    period: every_4_years
+    needs_activation: false
+    applies_to: {category: travel}
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+
+discounts:                      # (Product)-[:INCLUDES]->(Discount)-[:APPLIES_TO]->(Bundle)
+  - id: csr_apple_one_discount
+    product: chase_sapphire_reserve
+    name: Apple One discount for cardmembers
+    amount_monthly: 8.00
+    applies_to: {bundle: apple_one_individual}   # page says "Apple One subscribers"; plan tier not specified
+    conditions: Apple One subscribers, with the Apple TV + Apple Music benefit activated
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05

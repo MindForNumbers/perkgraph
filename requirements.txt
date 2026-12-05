@@ -1,0 +1,4 @@
+# pin the exact relate-db version after the smoke tests (see README)
+relate-db
+PyYAML>=6
+pytest>=8
