@@ -214,7 +214,7 @@ def relate_version() -> str:
     parts = [f"relate-db {getattr(relate, '__version__', '?')}"]
     try:
         out = subprocess.run(["relate", "--version"], capture_output=True, text=True, timeout=10)
-        parts.append((out.stdout or out.stderr).strip() or "CLI: no output")
+        parts.append(((out.stdout or out.stderr).strip() or "CLI: no output").splitlines()[0])
     except FileNotFoundError:
         parts.append("CLI: not on PATH")
     return "; ".join(parts) + f"; Python {sys.version.split()[0]}"

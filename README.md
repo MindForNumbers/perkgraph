@@ -13,7 +13,7 @@ Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/). Work in 
 | Step | State |
 | --- | --- |
 | Repo layout, docs, Makefile stubs | done |
-| Relate smoke tests (`make smoke`) | script ready, results in `docs/smoke-test-results.md` once run |
+| Relate smoke tests (`make smoke`) | done: all pass on Relate 1.5.0, see `docs/smoke-test-results.md` |
 | Curated providers | 4 of ~7: Chase Sapphire Reserve, Verizon perks, Apple One, Disney bundles |
 | Importer, queries, server, page | not started |
 | Ember agent (Intake, Watcher, Advisor, What-if), keep/cancel scores, life events, example Stacks | planned (spec) |
@@ -52,7 +52,9 @@ often; values are correct only as of the date shown. To refresh, re-read each `s
 
 ## Relate version
 
-Pinned after the smoke tests: _TBD_.
+Pinned: **relate-db 1.5.0** (Python client) with the **Relate 1.5.0** CLI. All smoke tests passed on Dec 5, 2026
+(`make smoke`, results in `docs/smoke-test-results.md`). Relate store formats migrate forward only, so use this exact
+version to open the committed `graph.rl`.
 
 ## AI tools used
 

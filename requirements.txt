@@ -1,4 +1,4 @@
-# pin the exact relate-db version after the smoke tests (see README)
-relate-db
+# pinned after smoke tests on 2026-12-05 (docs/smoke-test-results.md); store formats migrate forward only
+relate-db==1.5.0
 PyYAML>=6
 pytest>=8
