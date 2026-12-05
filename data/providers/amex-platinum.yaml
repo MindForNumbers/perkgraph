@@ -1,0 +1,176 @@
+# American Express Platinum Card — curated from Amex's public product page. Informational only.
+
+provider:
+  id: amex
+  name: American Express
+  kind: card_issuer
+
+products:
+  - id: amex_platinum
+    name: American Express Platinum Card
+    kind: credit_card
+    annual_fee: 895
+    authorized_user_fee: 195
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+
+services:
+  - {id: priority_pass_select, name: Priority Pass Select, category: travel}
+  - {id: centurion_lounge, name: Centurion Lounges, category: travel}
+  - {id: clear_plus, name: CLEAR+, category: travel, retail_annual: 219}
+  - {id: trusted_traveler_fee, name: Global Entry / TSA PreCheck application fee, category: travel}
+
+includes:
+  - product: amex_platinum
+    service: priority_pass_select
+    needs_activation: true          # enrollment required
+    notes: Page says "Priority Pass" within the Global Lounge Collection; modeled as Priority Pass Select.
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+  - product: amex_platinum
+    service: centurion_lounge
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+
+credits:
+  - id: amex_plat_digital_entertainment
+    product: amex_platinum
+    name: Digital entertainment credit
+    amount: 25
+    period: monthly
+    cap_per_year: 300
+    needs_activation: true          # enrollment
+    applies_to_services: [disney_plus_ads, disney_plus_no_ads, hulu_ads, hulu_no_ads, espn_select_ads,
+                          espn_unlimited_ads, paramount_plus_essential, paramount_plus_premium,
+                          peacock_premium, peacock_premium_plus, youtube_premium]
+    applies_to: {category: streaming}
+    notes: Also NYT, WSJ and YouTube TV.
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+  - id: amex_plat_uber_cash
+    product: amex_platinum
+    name: Uber Cash
+    amount: 15
+    period: monthly
+    cap_per_year: 200               # $15/mo + $20 bonus in December
+    needs_activation: true          # add card to Uber account
+    applies_to: {category: rideshare}
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+  - id: amex_plat_uber_one
+    product: amex_platinum
+    name: Uber One membership credit
+    amount: 120
+    period: annual
+    needs_activation: true          # buy auto-renewing Uber One with the card
+    applies_to: {product: uber_one}
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+  - id: amex_plat_walmart_plus
+    product: amex_platinum
+    name: Walmart+ membership credit
+    amount: 12.95
+    period: monthly
+    cap_per_year: 155
+    needs_activation: true          # pay a monthly Walmart+ membership with the card
+    conditions: Monthly (not annual) Walmart+ membership only
+    applies_to: {product: walmart_plus}
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+  - id: amex_plat_hotel
+    product: amex_platinum
+    name: Fine Hotels + Resorts / The Hotel Collection credit
+    amount: 300
+    period: half_year
+    cap_per_year: 600
+    needs_activation: false
+    applies_to: {category: travel}
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+  - id: amex_plat_airline
+    product: amex_platinum
+    name: Airline fee credit
+    amount: 200
+    period: annual
+    needs_activation: true          # select one airline
+    applies_to: {category: travel}
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+  - id: amex_plat_clear
+    product: amex_platinum
+    name: CLEAR+ credit
+    amount: 219
+    period: annual
+    needs_activation: false
+    applies_to: {service: clear_plus}
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+  - id: amex_plat_resy
+    product: amex_platinum
+    name: Resy dining credit
+    amount: 100
+    period: quarterly
+    cap_per_year: 400
+    needs_activation: true
+    applies_to: {category: dining}
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+  - id: amex_plat_lululemon
+    product: amex_platinum
+    name: lululemon credit
+    amount: 75
+    period: quarterly
+    cap_per_year: 300
+    needs_activation: true
+    applies_to: {category: fitness}
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+  - id: amex_plat_oura
+    product: amex_platinum
+    name: Oura Ring credit
+    amount: 200
+    period: annual
+    needs_activation: true
+    applies_to: {category: fitness}
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+  - id: amex_plat_global_entry
+    product: amex_platinum
+    name: Global Entry / TSA PreCheck credit
+    amount: 120
+    period: every_4_years
+    needs_activation: false
+    applies_to: {service: trusted_traveler_fee}
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+
+protections:                    # (Product)-[:INCLUDES]->(Protection)-[:REQUIRES]->(Product)
+  - id: amex_plat_cell_phone
+    product: amex_platinum
+    kind: phone
+    limit: 800                  # per claim
+    deductible: 50
+    max_claims_per_year: 2
+    requires: Pay the wireless bill with the card
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+  - id: amex_plat_car_rental
+    product: amex_platinum
+    kind: rental_car
+    coverage: secondary
+    requires: Reserve and pay for the entire rental with the card; decline the rental company's CDW
+    conditions: No liability coverage; not available in Australia, Italy or New Zealand
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+  - id: amex_plat_purchase
+    product: amex_platinum
+    kind: purchase
+    limit: 10000                # per purchase; $50,000 per calendar year; 90 days
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27
+  - id: amex_plat_extended_warranty
+    product: amex_platinum
+    kind: extended_warranty
+    limit: 10000                # adds up to 1 year to warranties of 5 years or less
+    source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
+    as_of: 2026-10-27

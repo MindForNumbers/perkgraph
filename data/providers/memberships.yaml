@@ -1,0 +1,170 @@
+# Retail and delivery memberships — curated from public pages. Informational only.
+# Amazon's own pages block automated reading; Prime figures come from Amazon's newsroom (aboutamazon.com).
+# DashPass standalone pricing could not be read (doordash.com refused); DashPass appears only via Sapphire Reserve.
+
+provider:
+  id: memberships
+  name: Retail and delivery memberships
+  kind: membership
+
+providers:                      # one Provider node each; products below name their provider
+  - {id: amazon, name: Amazon, kind: membership}
+  - {id: walmart, name: Walmart, kind: membership}
+  - {id: costco, name: Costco, kind: membership}
+  - {id: uber, name: Uber, kind: membership}
+  - {id: instacart, name: Instacart, kind: membership}
+
+products:
+  - id: amazon_prime
+    provider: amazon
+    name: Amazon Prime
+    kind: membership
+    annual_fee: 139
+    monthly_price: 14.99
+    source_url: https://www.aboutamazon.com/news/entertainment/prime-video-ultra-ad-free-streaming-subscription
+    as_of: 2026-12-05
+  - id: walmart_plus
+    provider: walmart
+    name: Walmart+
+    kind: membership
+    annual_fee: 98
+    source_url: https://www.walmart.com/plus
+    as_of: 2026-10-23
+  - id: costco_gold_star
+    provider: costco
+    name: Costco Gold Star
+    kind: membership
+    annual_fee: 65
+    source_url: https://www.costco.com/join-costco.html
+    as_of: 2026-12-05
+  - id: costco_executive
+    provider: costco
+    name: Costco Executive
+    kind: membership
+    annual_fee: 130
+    source_url: https://www.costco.com/join-costco.html
+    as_of: 2026-12-05
+  - id: uber_one
+    provider: uber
+    name: Uber One
+    kind: membership
+    monthly_price: 9.99
+    source_url: https://www.uber.com/us/en/u/uber-one/
+    as_of: 2026-12-05
+  - id: instacart_plus
+    provider: instacart
+    name: Instacart+
+    kind: membership
+    annual_fee: 99
+    source_url: https://www.instacart.com/p/peacock
+    as_of: 2026-12-05
+
+services:
+  - {id: prime_video_ads, name: Prime Video (With Ads), category: streaming}
+  - {id: prime_video_ultra, name: Prime Video Ultra (ad-free + 4K), category: streaming}
+  - {id: amazon_music_prime, name: Amazon Music Prime, category: music}
+  - {id: grubhub_plus, name: Grubhub+, category: delivery}
+  - {id: peacock_premium, name: Peacock Premium (With Ads), category: streaming}
+  - {id: paramount_plus_essential, name: Paramount+ Essential (With Ads), category: streaming}
+  - {id: walmart_free_delivery, name: Walmart+ free delivery ($35+), category: delivery}
+  - {id: uber_one_benefits, name: Uber One member benefits, category: delivery}
+  - {id: instacart_free_delivery, name: Instacart free delivery ($35+), category: delivery}
+  - {id: costco_member_pricing, name: Costco warehouse access, category: shopping}
+
+superset_of:
+  - [prime_video_ultra, prime_video_ads]
+
+includes:
+  - product: amazon_prime
+    service: prime_video_ads
+    source_url: https://www.aboutamazon.com/news/entertainment/prime-video-ultra-ad-free-streaming-subscription
+    as_of: 2026-12-05
+  - product: amazon_prime
+    service: amazon_music_prime
+    source_url: https://www.aboutamazon.com/news/retail/amazon-prime-benefits
+    as_of: 2026-12-05
+  - product: amazon_prime
+    service: grubhub_plus
+    value_annual: 120
+    notes: Amazon lists free Grubhub+ (a $120/yr value) with Prime; re-check, partner perks change.
+    source_url: https://www.aboutamazon.com/news/retail/amazon-prime-benefits
+    as_of: 2026-12-05
+  - product: walmart_plus
+    service: peacock_premium
+    choice_group: walmart_streaming        # pick ONE of the group; switch every 90 days
+    value_annual: 129                      # "worth up to $129/year" for the streaming pick
+    source_url: https://www.walmart.com/plus
+    as_of: 2026-10-23
+  - product: walmart_plus
+    service: paramount_plus_essential
+    choice_group: walmart_streaming
+    value_annual: 129
+    source_url: https://www.walmart.com/plus
+    as_of: 2026-10-23
+  - product: walmart_plus
+    service: walmart_free_delivery
+    source_url: https://www.walmart.com/plus
+    as_of: 2026-10-23
+  - product: instacart_plus
+    service: peacock_premium
+    needs_activation: true
+    notes: Peacock Premium only (not Premium Plus); activate in the Instacart account.
+    source_url: https://www.instacart.com/peacock
+    as_of: 2026-12-05
+  - product: instacart_plus
+    service: instacart_free_delivery
+    source_url: https://www.instacart.com/p/peacock
+    as_of: 2026-12-05
+  - product: uber_one
+    service: uber_one_benefits
+    notes: $0 delivery fee over store minimum, 5% back in Uber One credits on rides, up to 10% off orders.
+    source_url: https://www.uber.com/us/en/u/uber-one/
+    as_of: 2026-12-05
+  - product: costco_gold_star
+    service: costco_member_pricing
+    source_url: https://www.costco.com/join-costco.html
+    as_of: 2026-12-05
+  - product: costco_executive
+    service: costco_member_pricing
+    source_url: https://www.costco.com/join-costco.html
+    as_of: 2026-12-05
+
+credits:
+  - id: costco_executive_reward
+    product: costco_executive
+    name: Executive 2% annual reward
+    rate_pct: 2
+    cap_per_year: 1250
+    period: annual
+    needs_activation: false
+    applies_to: {category: shopping}
+    source_url: https://www.costco.com/join-costco.html
+    as_of: 2026-12-05
+  - id: costco_executive_delivery_credit
+    product: costco_executive
+    name: Same-day delivery credit
+    amount: 10
+    period: monthly
+    conditions: Orders of $150+
+    needs_activation: false
+    applies_to: {category: delivery}
+    source_url: https://www.costco.com/join-costco.html
+    as_of: 2026-12-05
+
+discounts:
+  - id: walmart_plus_fuel
+    product: walmart_plus
+    name: Fuel savings
+    amount: 0.10
+    unit: per_gallon
+    conditions: Participating Walmart, Murphy, Exxon, Mobil and CITGO stations
+    applies_to: {category: fuel}
+    source_url: https://www.walmart.com/plus
+    as_of: 2026-10-23
+
+add_ons:
+  - target: {service: prime_video_ultra}
+    eligible_products: [amazon_prime]
+    monthly_price: 4.99
+    source_url: https://www.aboutamazon.com/news/entertainment/prime-video-ultra-ad-free-streaming-subscription
+    as_of: 2026-12-05

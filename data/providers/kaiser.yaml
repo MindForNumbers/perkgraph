@@ -1,0 +1,53 @@
+# Kaiser Permanente (example insurer) — member extras from Kaiser's public wellness pages.
+# These extras are NOT health plan benefits (Kaiser says so) and vary by region and plan. Informational only.
+
+provider:
+  id: kaiser
+  name: Kaiser Permanente
+  kind: insurer
+
+products:
+  - id: kaiser_health_plan
+    name: Kaiser Permanente health plan (member extras)
+    kind: health_plan
+    monthly_price: null         # premiums vary by employer and plan; not modeled
+    source_url: https://healthy.kaiserpermanente.org/health-wellness/fitness-deals
+    as_of: 2026-12-05
+
+services:
+  - {id: calm_premium, name: Calm, category: wellness}
+  - {id: headspace, name: Headspace, category: wellness}
+  - {id: classpass_on_demand, name: ClassPass on-demand video workouts, category: fitness}
+
+includes:
+  - product: kaiser_health_plan
+    service: calm_premium
+    notes: Members 13+; not for Dental-only members; some members may not have access.
+    source_url: https://healthy.kaiserpermanente.org/health-wellness/mental-health/tools-resources/digital
+    as_of: 2026-12-05
+  - product: kaiser_health_plan
+    service: headspace
+    notes: Members 13+; not for fee-for-service Medicaid/Medi-Cal or Dental-only members.
+    source_url: https://healthy.kaiserpermanente.org/health-wellness/mental-health/tools-resources/digital
+    as_of: 2026-12-05
+  - product: kaiser_health_plan
+    service: classpass_on_demand
+    notes: On-demand video workouts at no cost; reduced rates on in-person classes. Not for Medi-Cal/Medicaid.
+    source_url: https://wa.kaiserpermanente.org/html/public/services/fitness
+    as_of: 2026-12-05
+
+discounts:
+  - id: kaiser_one_pass_select
+    product: kaiser_health_plan
+    name: One Pass Select Affinity gym network (reduced rates)
+    conditions: 5 tiers with different monthly fees; 19,000+ gyms and studios
+    applies_to: {category: fitness}
+    source_url: https://healthy.kaiserpermanente.org/health-wellness/fitness-deals
+    as_of: 2026-12-05
+  - id: kaiser_complementary_care
+    product: kaiser_health_plan
+    name: 20% off chiropractors, acupuncturists and massage therapists
+    pct: 20
+    applies_to: {category: wellness}
+    source_url: https://healthy.kaiserpermanente.org/nevada/health-wellness/fitness-offerings
+    as_of: 2026-12-05

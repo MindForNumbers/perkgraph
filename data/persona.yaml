@@ -1,0 +1,83 @@
+# SYNTHETIC demo persona. Not a real person. Holds only WHICH products Alex has, plus made-up usage.
+# No account numbers, balances or identifiers. Product, service and credit ids refer to data/providers/*.yaml.
+# "Today" for the demo is 2026-12-05.
+
+person:
+  id: alex
+  name: Alex (demo persona)
+  is_me: true
+  synthetic: true
+  role: Marketing manager
+  goal: save_most                  # save_most | keep_favorites | travel | fewest_products
+  nudge_style: monthly_checkin     # early | monthly_checkin | just_tell_me
+
+holds:                             # (Person)-[:HAS {since, renews_on}]->(Product)
+  - {product: chase_sapphire_reserve, since: 2025-03-10, renews_on: 2027-03-10}
+  - {product: verizon_unlimited_plus, since: 2024-06-01}
+  - {product: amazon_prime, since: 2021-04-01, renews_on: 2027-04-01}
+  - {product: costco_gold_star, since: 2022-09-15, renews_on: 2027-09-15}
+  - {product: walmart_plus, since: 2025-11-20, renews_on: 2026-12-20}
+  - {product: kaiser_health_plan, since: 2024-01-01}
+  - {product: sjpl_card, since: 2023-05-02}
+
+chosen_add_ons:                    # carrier perks Alex pays for: (Person)-[:PAYS_FOR]->(Bundle) via the product's ADD_ON
+  - {product: verizon_unlimited_plus, bundle: apple_one_individual}
+  - {product: verizon_unlimited_plus, bundle: disney_hulu_espn_select_ads}
+
+choices:                           # pick-one perks
+  - {product: walmart_plus, choice_group: walmart_streaming, picked: peacock_premium, since: 2025-11-20}
+
+pays_for:                          # direct subscriptions: (Person)-[:PAYS_FOR {monthly}]->(Service)
+  - {service: netflix_standard, monthly: 19.99}
+  - {service: peacock_premium, monthly: 12.99}       # also included with Walmart+ → duplicate
+  - {service: spotify_premium, monthly: 12.99}       # music overlap with Apple Music (different service)
+  - {service: local_gym_membership, monthly: 45.00, synthetic: true}
+
+synthetic_services:                # services that exist only in the persona
+  - {id: local_gym_membership, name: Neighborhood gym membership (synthetic), category: fitness, synthetic: true}
+
+works_at: northwind_labs           # synthetic employer
+member_of: [sjpl]
+
+uses:                              # (Person)-[:USES {freq, strength, last_used}]->(Service)
+  - {service: apple_music, freq: daily, strength: 8, last_used: 2026-12-05}
+  - {service: apple_tv, freq: weekly, strength: 5, last_used: 2026-12-02}
+  - {service: icloud_plus_50gb, freq: daily, strength: 6, last_used: 2026-12-05}
+  - {service: netflix_standard, freq: weekly, strength: 6, last_used: 2026-12-01}
+  - {service: prime_video_ads, freq: weekly, strength: 4, last_used: 2026-11-29}
+  - {service: peacock_premium, freq: monthly, strength: 2, last_used: 2026-11-16}
+  - {service: disney_plus_ads, freq: rarely, strength: 2, last_used: 2026-08-15}   # fading: 112 days
+  - {service: hulu_ads, freq: rarely, strength: 1, last_used: 2026-07-30}
+  - {service: spotify_premium, freq: rarely, strength: 2, last_used: 2026-09-01}   # fading: 95 days
+  - {service: dashpass, freq: weekly, strength: 5, last_used: 2026-12-03}
+  - {service: priority_pass_select, freq: rarely, strength: 1, last_used: 2026-06-10}
+  - {service: local_gym_membership, freq: weekly, strength: 5, last_used: 2026-12-04}
+  - {service: amazon_music_prime, freq: never, strength: 0}
+
+activated:                         # (Person)-[:ACTIVATED {on}]->(Credit) or included service
+  - {perk: apple_tv, product: chase_sapphire_reserve, on: 2025-03-15}
+  - {perk: apple_music, product: chase_sapphire_reserve, on: 2025-03-15}
+  - {perk: dashpass, product: chase_sapphire_reserve, on: 2025-03-20}
+  - {perk: csr_lyft_credit, on: 2025-04-02}
+  # Not activated (on purpose): csr_stubhub_credit, csr_peloton_credit
+
+usage:                             # (Usage {period, used_amount})-[:OF]->(Credit|Stipend). Synthetic.
+  - {of: csr_travel_credit, period: 2025-03..2026-03, used_amount: 300}
+  - {of: csr_travel_credit, period: 2026-03..2027-03, used_amount: 140}
+  - {of: csr_dining_credit, period: 2026-H1, used_amount: 150}
+  - {of: csr_dining_credit, period: 2026-H2, used_amount: 0}       # $150 expires Dec 31
+  - {of: csr_stubhub_credit, period: 2026-H2, used_amount: 0}      # not activated; $150 expires Dec 31
+  - {of: csr_lyft_credit, period: 2026-11, used_amount: 10}
+  - {of: csr_lyft_credit, period: 2026-12, used_amount: 0}
+  - {of: csr_doordash_promos, period: 2026-12, used_amount: 15}
+  - {of: nw_wellness_stipend, period: 2026-12, used_amount: 0}     # $50 lapses Dec 31
+  - {of: nw_learning_budget, period: 2026, used_amount: 250}       # $750 lapses Dec 31
+  - {of: nw_fsa, period: 2026, used_amount: 2100}                  # $1,100 lapses Dec 31
+
+life_events:
+  - id: hawaii_trip_2027
+    kind: trip
+    start: 2027-03-12
+    end: 2027-03-19
+    place: Maui, Hawaii
+    categories: [travel, rental_car, dining]

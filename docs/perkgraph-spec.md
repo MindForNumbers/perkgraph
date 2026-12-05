@@ -33,15 +33,22 @@ Changed Dec 5 (session 1): added the agent jobs, Tapin-derived scoring and mecha
    with, and what to activate first (spreading out ≤3 hops from the event's categories).
 10. Stack match: which community Stacks overlap my holdings (Jaccard over products/services) and what each would save.
 
-## Perk sources (demo scope: ~7)
-- Cards: Chase Sapphire Reserve, First Tech Choice Rewards (cash back), a Bank of America card (cash back/travel points).
-- Carrier: Verizon (myPlan / Unlimited + perks) — or the user's real carrier.
-- Memberships: Costco, Amazon Prime, Walmart+.
-- Streaming (paid directly): Netflix, Disney+/Hulu, Max, Apple One, Spotify, YouTube Premium.
-- Employer: a TYPICAL synthetic benefits package (wellness/gym stipend, learning budget, meditation app, commuter, phone
-  stipend, FSA with year-end deadline, 401(k) match, discount portal, EAP).
-- Health insurer: gym discount program, telehealth.
-- Library card: free ebooks/audiobooks/streaming (varies by library; demo uses a labeled example).
+## Perk sources (curated Dec 5: 11 files, 25 providers, 16 products, 54 services in `data/providers/`)
+- Cards: Chase Sapphire Reserve, Amex Platinum, Capital One Venture X, Bank of America Premium Rewards,
+  First Tech Choice Rewards (no fee; cell phone protection).
+- Carrier: Verizon myPlan perks. T-Mobile skipped: its T-Mix plans let you choose "Picks", so no service is fixed to a
+  plan (roadmap: model Picks as a choice group).
+- Memberships: Amazon Prime, Walmart+ (pick Peacock OR Paramount+), Costco Gold Star/Executive, Uber One, Instacart+
+  (includes Peacock Premium).
+- Streaming direct: Netflix, Spotify (Student includes Hulu), YouTube Premium, Peacock, Paramount+, HBO Max, Apple One,
+  Disney bundles.
+- Employer: SYNTHETIC "Northwind Labs" package (wellness, learning, phone, commuter stipends, FSA, 401(k) match, EAP,
+  Headspace, LinkedIn Learning, gym discount), every item marked synthetic.
+- Insurer (example): Kaiser Permanente member extras (Calm, Headspace, ClassPass on-demand, One Pass gym rates).
+- Library (example): San José Public Library (LinkedIn Learning, The Great Courses, Tutor.com, O'Reilly, Libby).
+Built-in overlaps for the demo: Apple TV/Music (Chase vs Verizon Apple One), Peacock (Walmart+ vs Instacart+ vs paid),
+Priority Pass (Chase, Amex, Venture X), cell phone protection (Amex, Venture X, First Tech), Global Entry credits
+(Chase, Amex, BofA), Headspace and LinkedIn Learning (Kaiser/library vs employer), Walmart+ and Uber One paid by Amex.
 
 ## Data policy
 - Provider perks are hand-curated from PUBLIC benefit pages. Every perk edge stores `source_url` and `as_of` (date
@@ -65,8 +72,11 @@ Examples re-checked on live pages Dec 5, 2026 (curated in `data/providers/`; cor
   perk $13/mo. myPlan plan prices not yet verified. Sources: verizon.com perk pages and terms.
 - Apple One (apple.com): Individual $21.95, Family $27.95, Premier $39.95.
 - Disney bundles (disneyplus.com): Disney+/Hulu with ads $12.99; ESPN Select bundle with ads $21.99; others in YAML.
-- First Tech Choice Rewards: points redeem as cash back (statement credit or deposit); 20,000 pts = $160.
-- Bank of America cards: no airline/hotel transfer partners.
+- First Tech Choice Rewards: no annual fee (firsttechfed.com rates page); cell phone protection up to $600 per CNBC
+  Select (confirm in First Tech's benefits guide). Point redemption value not yet verified*.
+- Bank of America Premium Rewards: $95 fee, $100/yr airline incidental credit, $100 Global Entry/TSA credit.
+- Amex Platinum ($895): $25/mo digital entertainment (Disney+, Hulu, ESPN, Peacock, Paramount+, YouTube Premium…),
+  Walmart+ up to $12.95/mo, Uber One up to $120/yr, Uber Cash $200/yr, phone protection $800/claim (pay bill with card).
 → Demo "aha": Sapphire Reserve already includes Apple TV + Apple Music, so a Verizon Apple One perk pays twice for both.
 
 ## Graph model
@@ -82,7 +92,7 @@ Nodes (every node: stable `id`, `source`):
 - `Stipend` {id, name, amount, period, use_by}                      — employer wellness/learning/phone, FSA
 - `Discount` {id, name, pct_or_amount, conditions}
 - `Category` {id, name}                                             — streaming, delivery, travel, fitness, learning, …
-- `Usage` {id, month, used_amount, activated}                       — synthetic usage history for the persona
+- `Usage` {id, period, used_amount}                                — synthetic usage history (period: 2026-12, 2026-H2, 2026)
 - `LifeEvent` {id, kind: trip|move|new_job|baby|big_purchase, start, end, place}  — e.g. Hawaii trip in March
 - `Stack` {id, title, summary, example: true}                        — a shared product combo (community)
 - `Tip` {id, text, example: true}                                   — a tip attached to a perk
@@ -95,14 +105,19 @@ Relationships:
 - `(Product)-[:ADD_ON {monthly_price, savings, source_url, as_of}]->(Bundle|Service)`  — e.g. carrier perks
 - `(Bundle)-[:CONTAINS]->(Service)`
 - `(Provider {employer})-[:PROVIDES]->(Stipend|Service|Discount)`
-- `(Credit|Stipend|Discount)-[:APPLIES_TO]->(Service|Bundle|Category)`  — e.g. Sapphire's $8/mo off Apple One
+- `(Credit|Stipend|Discount)-[:APPLIES_TO]->(Service|Bundle|Product|Category)`  — e.g. Sapphire's $8/mo off Apple One,
+  Amex Platinum's Walmart+ and Uber One credits (a credit that pays for another product)
+- `INCLUDES {choice_group}`: pick-one perks (Walmart+ streaming: Peacock Premium OR Paramount+ Essential). Only the
+  persona's `(Person)-[:CHOSE {since}]->(Service)` pick counts as a path for duplicates.
+- `(Provider {employer})-[:PROVIDES {synthetic}]->(Service)` for employer-provided apps (Headspace, LinkedIn Learning).
 - `(Service|Protection)-[:IN_CATEGORY]->(Category)`, `(Service)-[:SAME_AS|SUPERSET_OF]->(Service)` (tiers: ad-free ⊃ ads)
 - `(Person)-[:USES {freq, strength, last_used}]->(Service)`, `(Person)-[:ACTIVATED {on}]->(Credit)`,
   `(Usage)-[:OF]->(Credit|Stipend)`
 - `(Person)-[:PLANS]->(LifeEvent)`, `(LifeEvent)-[:IN_CATEGORY]->(Category)`
 - `(Person)-[:SHARED]->(Stack)`, `(Stack)-[:HOLDS]->(Product)`, `(Stack)-[:PAYS_FOR]->(Service|Bundle)`,
   `(Tip)-[:ABOUT]->(Credit|Service|Protection|Product)`, `(Stack)-[:HAS_TIP]->(Tip)`
-- `(Protection)-[:REQUIRES {condition}]->(Product)`  — e.g. "pay phone bill with this card", "pay rental with this card"
+- `(Protection)-[:REQUIRES {condition}]->(Product)`  — e.g. "pay phone bill with this card", "pay rental with this card".
+  In YAML the condition is the protection's `requires` text; the importer links it to the card that offers it.
 
 Duplicate = 2+ distinct paths from `(me)` to the same `Service`/`Protection` (or a SUPERSET_OF tier) where at least
 one path costs money. Waste = cost of the redundant paid path(s), annualized.
@@ -169,7 +184,12 @@ Screens (priority):
 
 ## Demo persona & story (2-min video)
 "Alex, marketing manager, holds Sapphire Reserve + Verizon Unlimited Plus with Apple One and Disney perks + Prime +
-Costco + Netflix direct; employer gives $50/mo wellness stipend and FSA."
+Costco + Walmart+ (picked Peacock) + Kaiser + a San José library card, and pays Netflix, Peacock, Spotify and a gym
+directly; the (synthetic) employer gives a $50/mo wellness stipend, learning budget and FSA." (`data/persona.yaml`)
+Expected findings: Peacock paid twice (Walmart+ pick + $12.99/mo direct); Apple TV/Music via Chase AND Verizon Apple
+One (cancelling Apple One would lose iCloud+ 50GB, which Alex uses daily: cancel ripple shows it); StubHub and dining
+credits ($150 each) + wellness stipend + $750 learning budget + $1,100 FSA lapse Dec 31; Peloton credit never activated;
+Disney bundle and Spotify fading (90+ days unused).
 1. Summary: "$700+/yr found."  2. Duplicate: Apple TV + Apple Music via Sapphire Reserve AND Verizon Apple One (path shown).
 3. Use it or lose it: StubHub $150 half-year credit + FSA balance + wellness stipend before Dec 31.
 4. Paste employer benefits guide → Ember (Intake) adds perks → new duplicate appears (gym discount vs paid gym).
@@ -192,8 +212,8 @@ label nodes, bound var-length paths, LIMIT agent reads; no secrets in repo.
 1. Sat Dec 5: Relate smoke tests (MERGE, var-length `*1..4`, SHORTEST 1, reduce(), properties on rels in WHERE,
    multiple path matching for duplicates); repo skeleton; curate ~4 providers (Sapphire Reserve, Verizon, Apple One,
    Disney Bundle) with source_url/as_of.
-2. Sun: finish curation (~7 providers, ~250–300 edges) + persona (goal, nudge_style, usage with last_used); importer;
-   queries 1–3 and 7 (keep/cancel score, goal presets, usage fade) + tests.
+   DONE early on Sat: all 11 provider files + `data/persona.yaml` (validated by `make check`).
+2. Sat PM / Sun: importer; queries 1–3 and 7 (keep/cancel score, goal presets, usage fade) + tests.
 3. Mon: queries 4–6, 8 (what-if), 9 (life event); single process HTTP + MCP tools; Ember's four jobs in Claude Desktop
    (Intake, Watcher, Advisor, What-if); `make demo`. If time: `data/stacks.yaml` (3–5 labeled example Stacks) + query 10.
 4. Tue: page (MUST screens, then SHOULD, then Stacks feed if query 10 landed); README. Feature freeze tonight.

@@ -154,7 +154,7 @@ credits:                        # (Product)-[:INCLUDES]->(Credit)-[:APPLIES_TO]-
     amount: 120
     period: every_4_years
     needs_activation: false
-    applies_to: {category: travel}
+    applies_to: {service: trusted_traveler_fee}
     source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
     as_of: 2026-12-05
 

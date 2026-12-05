@@ -1,0 +1,29 @@
+# San José Public Library (example library) — free digital services listed on the eLibrary page.
+# Requires a San José library card and PIN. Hoopla/Kanopy not listed on that page, so not modeled. Informational only.
+
+provider:
+  id: sjpl
+  name: San José Public Library
+  kind: library
+
+products:
+  - id: sjpl_card
+    name: San José Public Library card
+    kind: library_card
+    annual_fee: 0
+    source_url: https://www.sjpl.org/elibrary
+    as_of: 2026-12-05
+
+services:
+  - {id: linkedin_learning, name: LinkedIn Learning, category: learning}
+  - {id: great_courses, name: The Great Courses (via Libby), category: learning}
+  - {id: tutor_com, name: Tutor.com, category: learning}
+  - {id: oreilly_learning, name: O'Reilly eBooks and videos, category: learning}
+  - {id: library_ebooks, name: eBooks and audiobooks (Libby), category: reading}
+
+includes:
+  - {product: sjpl_card, service: linkedin_learning, source_url: "https://www.sjpl.org/elibrary", as_of: 2026-12-05}
+  - {product: sjpl_card, service: great_courses, source_url: "https://www.sjpl.org/elibrary", as_of: 2026-12-05}
+  - {product: sjpl_card, service: tutor_com, source_url: "https://www.sjpl.org/elibrary", as_of: 2026-12-05}
+  - {product: sjpl_card, service: oreilly_learning, source_url: "https://www.sjpl.org/elibrary", as_of: 2026-12-05}
+  - {product: sjpl_card, service: library_ebooks, source_url: "https://www.sjpl.org/elibrary", as_of: 2026-12-05}

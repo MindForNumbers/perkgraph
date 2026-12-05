@@ -1,0 +1,72 @@
+# SYNTHETIC employer benefits package — a typical tech-employer package written for the demo.
+# Not a real company and not from any real benefits guide. Every item is marked synthetic.
+# Users can replace this with their own pasted benefits guide (Ember Intake); that stays local.
+
+provider:
+  id: northwind_labs
+  name: Northwind Labs (synthetic example employer)
+  kind: employer
+  synthetic: true
+
+services:
+  - {id: headspace, name: Headspace, category: wellness}
+  - {id: linkedin_learning, name: LinkedIn Learning, category: learning}
+  - {id: eap_counseling, name: Employee Assistance Program (counseling sessions), category: wellness}
+
+provides_services:              # (Provider {employer})-[:PROVIDES]->(Service)
+  - {service: headspace, synthetic: true}
+  - {service: linkedin_learning, synthetic: true}
+  - {service: eap_counseling, synthetic: true, notes: "5 sessions per issue per year"}
+
+stipends:                       # (Provider {employer})-[:PROVIDES]->(Stipend)-[:APPLIES_TO]->(Category)
+  - id: nw_wellness_stipend
+    name: Wellness stipend
+    amount: 50
+    period: monthly
+    use_by: monthly             # use-it-or-lose-it each month
+    applies_to: {category: fitness}
+    synthetic: true
+  - id: nw_learning_budget
+    name: Learning budget
+    amount: 1000
+    period: annual
+    use_by: 2026-12-31
+    applies_to: {category: learning}
+    synthetic: true
+  - id: nw_phone_stipend
+    name: Phone stipend
+    amount: 50
+    period: monthly
+    applies_to: {category: phone}
+    synthetic: true
+  - id: nw_commuter
+    name: Commuter benefit (pre-tax)
+    amount: 325
+    period: monthly
+    applies_to: {category: commute}
+    synthetic: true
+  - id: nw_fsa
+    name: Health FSA
+    amount: 3200
+    period: annual
+    use_by: 2026-12-31
+    notes: "Plan-year deadline; carryover rules vary by employer. Synthetic plan has no carryover."
+    applies_to: {category: health}
+    synthetic: true
+  - id: nw_401k_match
+    name: 401(k) match
+    rate_pct: 4
+    period: annual
+    applies_to: {category: retirement}
+    synthetic: true
+
+discounts:
+  - id: nw_discount_portal
+    name: Employee discount portal
+    applies_to: {category: shopping}
+    synthetic: true
+  - id: nw_gym_discount
+    name: Corporate gym network rate
+    pct: 25
+    applies_to: {category: fitness}
+    synthetic: true

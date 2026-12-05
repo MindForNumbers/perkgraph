@@ -1,0 +1,147 @@
+# Streaming services paid directly — US monthly prices from official pages where readable.
+# YouTube Premium and Paramount+ official pages could not be read automatically; their prices come from
+# news coverage of the official price changes (noted per item). Informational only.
+
+provider:
+  id: streaming_direct
+  name: Streaming services (direct)
+  kind: streaming
+
+providers:
+  - {id: netflix, name: Netflix, kind: streaming}
+  - {id: spotify, name: Spotify, kind: streaming}
+  - {id: youtube, name: YouTube, kind: streaming}
+  - {id: peacock, name: Peacock, kind: streaming}
+  - {id: paramount, name: Paramount+, kind: streaming}
+  - {id: hbo_max, name: HBO Max, kind: streaming}
+
+services:
+  - id: netflix_ads
+    name: Netflix Standard with ads
+    provider: netflix
+    category: streaming
+    retail_monthly: 8.99
+    source_url: https://help.netflix.com/en/node/24926
+    as_of: 2026-12-05
+  - id: netflix_standard
+    name: Netflix Standard
+    provider: netflix
+    category: streaming
+    retail_monthly: 19.99
+    source_url: https://help.netflix.com/en/node/24926
+    as_of: 2026-12-05
+  - id: netflix_premium
+    name: Netflix Premium
+    provider: netflix
+    category: streaming
+    retail_monthly: 26.99
+    source_url: https://help.netflix.com/en/node/24926
+    as_of: 2026-12-05
+  - id: spotify_premium
+    name: Spotify Premium
+    provider: spotify
+    category: music
+    retail_monthly: 12.99      # Individual
+    source_url: https://www.spotify.com/us/premium/
+    as_of: 2026-10-27
+  - id: youtube_premium
+    name: YouTube Premium
+    provider: youtube
+    category: streaming
+    retail_monthly: 15.99
+    notes: Includes YouTube Music Premium. Price from coverage of YouTube's April 2026 US increase (MacRumors).
+    source_url: https://www.macrumors.com/2026/04/10/youtube-premium-price-increase/
+    as_of: 2026-12-05
+  - id: youtube_music_premium
+    name: YouTube Music Premium
+    provider: youtube
+    category: music
+    retail_monthly: 11.99
+    source_url: https://9to5google.com/2026/04/10/youtube-premium-us-price-hike/
+    as_of: 2026-12-05
+  - id: peacock_premium
+    name: Peacock Premium (With Ads)
+    provider: peacock
+    category: streaming
+    retail_monthly: 12.99
+    source_url: https://www.peacocktv.com/help/article/price-increase
+    as_of: 2026-12-05
+  - id: peacock_premium_plus
+    name: Peacock Premium Plus
+    provider: peacock
+    category: streaming
+    retail_monthly: 19.99
+    source_url: https://www.peacocktv.com/help/article/price-increase
+    as_of: 2026-12-05
+  - id: paramount_plus_essential
+    name: Paramount+ Essential (With Ads)
+    provider: paramount
+    category: streaming
+    retail_monthly: 8.99
+    notes: Price from coverage of Paramount's Jan 15, 2026 US increase.
+    source_url: https://9to5mac.com/2025/11/11/paramount-announces-price-increases-for-every-streaming-plan/
+    as_of: 2026-12-05
+  - id: paramount_plus_premium
+    name: Paramount+ Premium
+    provider: paramount
+    category: streaming
+    retail_monthly: 13.99
+    source_url: https://9to5mac.com/2025/11/11/paramount-announces-price-increases-for-every-streaming-plan/
+    as_of: 2026-12-05
+  - id: hbo_max_ads
+    name: HBO Max Basic with Ads
+    provider: hbo_max
+    category: streaming
+    retail_monthly: 10.99
+    source_url: https://help.hbomax.com/Answer/detail/000002547
+    as_of: 2026-12-05
+  - id: hbo_max_no_ads
+    name: HBO Max Standard
+    provider: hbo_max
+    category: streaming
+    retail_monthly: 18.49
+    source_url: https://help.hbomax.com/Answer/detail/000002547
+    as_of: 2026-12-05
+  - id: hbo_max_premium
+    name: HBO Max Premium
+    provider: hbo_max
+    category: streaming
+    retail_monthly: 22.99
+    source_url: https://help.hbomax.com/Answer/detail/000002547
+    as_of: 2026-12-05
+  - {id: hulu_ads, name: Hulu (With Ads), category: streaming}
+
+superset_of:
+  - [netflix_premium, netflix_standard]
+  - [netflix_standard, netflix_ads]
+  - [peacock_premium_plus, peacock_premium]
+  - [paramount_plus_premium, paramount_plus_essential]
+  - [hbo_max_premium, hbo_max_no_ads]
+  - [youtube_premium, youtube_music_premium]
+
+bundles:
+  - id: spotify_premium_student
+    name: Spotify Premium Student (includes Hulu)
+    monthly_price: 6.99
+    contains: [spotify_premium, hulu_ads]
+    notes: Hulu tier not named on the page; modeled as with ads. Students at eligible schools only.
+    source_url: https://www.spotify.com/us/premium/
+    as_of: 2026-10-27
+  - id: spotify_premium_duo
+    name: Spotify Premium Duo
+    monthly_price: 18.99
+    contains: [spotify_premium]
+    source_url: https://www.spotify.com/us/premium/
+    as_of: 2026-10-27
+  - id: spotify_premium_family
+    name: Spotify Premium Family
+    monthly_price: 21.99
+    contains: [spotify_premium]
+    source_url: https://www.spotify.com/us/premium/
+    as_of: 2026-10-27
+  - id: youtube_premium_family
+    name: YouTube Premium Family
+    monthly_price: 26.99
+    contains: [youtube_premium]
+    source_url: https://www.macrumors.com/2026/04/10/youtube-premium-price-increase/
+    as_of: 2026-12-05
