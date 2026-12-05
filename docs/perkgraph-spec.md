@@ -92,13 +92,16 @@ Nodes (every node: stable `id`, `source`):
 - `Stipend` {id, name, amount, period, use_by}                      — employer wellness/learning/phone, FSA
 - `Discount` {id, name, pct_or_amount, conditions}
 - `Category` {id, name}                                             — streaming, delivery, travel, fitness, learning, …
-- `Usage` {id, period, used_amount}                                — synthetic usage history (period: 2026-12, 2026-H2, 2026)
+- `Usage` {id, period, used_amount}                                — synthetic usage history (period: 2026-12, 2026-H2, 2026);
+  id = `usage:<person>:<credit_or_stipend>:<period>`
 - `LifeEvent` {id, kind: trip|move|new_job|baby|big_purchase, start, end, place}  — e.g. Hawaii trip in March
 - `Stack` {id, title, summary, example: true}                        — a shared product combo (community)
 - `Tip` {id, text, example: true}                                   — a tip attached to a perk
 
 Relationships:
 - `(Person)-[:HAS {since, renews_on}]->(Product)`, `(Person)-[:PAYS_FOR {monthly}]->(Service|Bundle)` (direct subs)
+- A carrier perk the person took is `(Person)-[:PAYS_FOR {monthly, via_product, via: 'add_on'}]->(Bundle)`, priced from
+  the product's `ADD_ON`. A held product's `ADD_ON` edge alone is only an offer and never counts as a path for duplicates.
 - `(Person)-[:WORKS_AT]->(Provider {kind:'employer'})`, `(Person)-[:MEMBER_OF]->(Provider {kind:'library'|...})`
 - `(Provider)-[:OFFERS]->(Product)`
 - `(Product)-[:INCLUDES {until, value, needs_activation, source_url, as_of}]->(Service|Protection|Credit|Discount)`
@@ -108,16 +111,22 @@ Relationships:
 - `(Credit|Stipend|Discount)-[:APPLIES_TO]->(Service|Bundle|Product|Category)`  — e.g. Sapphire's $8/mo off Apple One,
   Amex Platinum's Walmart+ and Uber One credits (a credit that pays for another product)
 - `INCLUDES {choice_group}`: pick-one perks (Walmart+ streaming: Peacock Premium OR Paramount+ Essential). Only the
-  persona's `(Person)-[:CHOSE {since}]->(Service)` pick counts as a path for duplicates.
+  persona's `(Person)-[:CHOSE {since, choice_group, via_product}]->(Service)` pick counts as a path for duplicates.
 - `(Provider {employer})-[:PROVIDES {synthetic}]->(Service)` for employer-provided apps (Headspace, LinkedIn Learning).
 - `(Service|Protection)-[:IN_CATEGORY]->(Category)`, `(Service)-[:SAME_AS|SUPERSET_OF]->(Service)` (tiers: ad-free ⊃ ads)
 - `(Person)-[:USES {freq, strength, last_used}]->(Service)`, `(Person)-[:ACTIVATED {on}]->(Credit)`,
+  `(Person)-[:ACTIVATED {on, via_product}]->(Service)` (an included service that needs activation, e.g. Apple TV via Chase),
   `(Usage)-[:OF]->(Credit|Stipend)`
 - `(Person)-[:PLANS]->(LifeEvent)`, `(LifeEvent)-[:IN_CATEGORY]->(Category)`
 - `(Person)-[:SHARED]->(Stack)`, `(Stack)-[:HOLDS]->(Product)`, `(Stack)-[:PAYS_FOR]->(Service|Bundle)`,
   `(Tip)-[:ABOUT]->(Credit|Service|Protection|Product)`, `(Stack)-[:HAS_TIP]->(Tip)`
 - `(Protection)-[:REQUIRES {condition}]->(Product)`  — e.g. "pay phone bill with this card", "pay rental with this card".
   In YAML the condition is the protection's `requires` text; the importer links it to the card that offers it.
+- Import notes (`importers/import_all.py`): `(Product)-[:INCLUDES]->(Credit|Discount|Protection)` carries `source_url`,
+  `as_of`, `needs_activation`; a Service's paying provider is the `provider_id` property (no edge); a file's top-level
+  `provider` that only groups `providers:` (memberships, other_cards, streaming_direct) is not a node; a service defined
+  in several files is one node, fields from the definition with a `source_url` win; nested YAML maps are flattened
+  (`upgrade_bundle`) because Relate refuses map properties.
 
 Duplicate = 2+ distinct paths from `(me)` to the same `Service`/`Protection` (or a SUPERSET_OF tier) where at least
 one path costs money. Waste = cost of the redundant paid path(s), annualized.

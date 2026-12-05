@@ -55,10 +55,10 @@ uses:                              # (Person)-[:USES {freq, strength, last_used}
   - {service: amazon_music_prime, freq: never, strength: 0}
 
 activated:                         # (Person)-[:ACTIVATED {on}]->(Credit) or included service
-  - {perk: apple_tv, product: chase_sapphire_reserve, on: 2025-03-15}
-  - {perk: apple_music, product: chase_sapphire_reserve, on: 2025-03-15}
-  - {perk: dashpass, product: chase_sapphire_reserve, on: 2025-03-20}
-  - {perk: csr_lyft_credit, on: 2025-04-02}
+  - {perk: apple_tv, product: chase_sapphire_reserve, "on": 2025-03-15}
+  - {perk: apple_music, product: chase_sapphire_reserve, "on": 2025-03-15}
+  - {perk: dashpass, product: chase_sapphire_reserve, "on": 2025-03-20}
+  - {perk: csr_lyft_credit, "on": 2025-04-02}
   # Not activated (on purpose): csr_stubhub_credit, csr_peloton_credit
 
 usage:                             # (Usage {period, used_amount})-[:OF]->(Credit|Stipend). Synthetic.

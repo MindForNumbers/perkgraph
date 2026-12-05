@@ -8,8 +8,8 @@ smoke:  ## Relate feature smoke tests (in-memory)
 check:  ## validate data/providers/*.yaml (source_url, as_of, references)
 	$(PY) scripts/check_data.py
 
-graph: check  ## build graph.rl from data/ (importer lands in session 2)
-	@echo "TODO: $(PY) importers/import_all.py --out graph.rl"; exit 1
+graph: check  ## build graph.rl from data/providers/*.yaml + data/persona.yaml
+	$(PY) importers/import_all.py --out graph.rl
 
 demo:   ## print every finding with its path
 	@echo "TODO: session 3"; exit 1

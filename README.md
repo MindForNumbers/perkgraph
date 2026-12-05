@@ -15,7 +15,8 @@ Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/). Work in 
 | Repo layout, docs, Makefile stubs | done |
 | Relate smoke tests (`make smoke`) | done: all pass on Relate 1.5.0, see `docs/smoke-test-results.md` |
 | Curated providers | 4 of ~7: Chase Sapphire Reserve, Verizon perks, Apple One, Disney bundles |
-| Importer, queries, server, page | not started |
+| Importer (`make graph` → `graph.rl`) | done: 189 nodes, 313 relationships |
+| Queries, server, page | not started |
 | Ember agent (Intake, Watcher, Advisor, What-if), keep/cancel scores, life events, example Stacks | planned (spec) |
 
 ## Try it (so far)
@@ -24,6 +25,7 @@ Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/). Work in 
 pip install -r requirements.txt    # Python 3.11+
 make check                         # validates data/providers/*.yaml
 make smoke                         # Relate feature smoke tests
+make graph                         # check, then build graph.rl from data/ (fresh build each time)
 ```
 
 ## How PerkGraph uses Relate, and why
@@ -41,8 +43,8 @@ See `docs/perkgraph-spec.md` (Graph model). In short: `Person`, `Provider`, `Pro
 ## Where the data lives
 
 - `data/providers/*.yaml`: one file per provider, hand-curated from public benefit pages.
-- `data/persona.yaml`: the synthetic demo persona (coming in session 2).
-- `graph.rl`: the built store (committed once the importer lands).
+- `data/persona.yaml`: the synthetic demo persona Alex (products held, choices, usage, a Hawaii trip). Not a real person.
+- `graph.rl`: the built store, committed. `make graph` rebuilds it from scratch into a temp `.rl` file and swaps it in.
 
 ## Data freshness
 
