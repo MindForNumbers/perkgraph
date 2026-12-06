@@ -247,3 +247,12 @@ details.behind pre { margin: 10px 0 0; white-space: pre-wrap; font-family: var(-
   .koc-score { min-width: 0; text-align: left; }
   .verdict { min-width: 0; }
 }
+
+/* Cancel ripple */
+.ripple-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: start; }
+.ripple-cols .card.lg { padding: 18px; gap: 10px; }
+.label.lbl-lost { color: #9F1D12; } .label.lbl-kept { color: var(--save); }
+.tile { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 12px; }
+.tile-lost { background: #FBEDE8; } .tile-kept { background: #E9F3EC; } .tile-kept .body { color: #35503F; }
+.tile-name { font-weight: 700; font-size: 15px; }
+.saving { font-family: var(--display); font-weight: 800; font-size: 36px; color: var(--save); }

@@ -509,6 +509,88 @@ screens.keep = async () => {
   ];
 };
 
+const RIPPLE_ITEMS = ['apple_one_individual', 'verizon_unlimited_plus', 'peacock_premium', 'walmart_plus'];
+function rippleRoutes(rip) {
+  // still-covered services that share the same routes (minus the service itself) are drawn as one graph
+  const sig = (x) => JSON.stringify([x.remaining_routes.map((r) => r.slice(0, -1)), x.lost_routes.map((r) => r.slice(0, -1))]);
+  const groups = new Map();
+  for (const x of rip.still_covered) (groups.get(sig(x)) || groups.set(sig(x), []).get(sig(x))).push(x);
+  const fee = rip.stops_paying.find((x) => x.id === rip.item);
+  const cutLabel = fee && fee.annual_amount ? `CANCELLED · ${money(fee.annual_amount / 12)}/MO` : 'CANCELLED';
+  const out = [...groups.values()].map((xs) => {
+    const x = xs[0];
+    return { target: xs.map((y) => shortName(y.name)).join(', '), routes: [
+      ...x.remaining_routes.map((r) => r.length === 2
+        ? { kind: 'paid', label: 'STAYS · YOU PAY FOR IT DIRECTLY', via: [], ids: r }
+        : { kind: 'keep', label: `STAYS · VIA ${r.slice(1, -1).map(nm).join(' → ').toUpperCase()}`, via: r.slice(1, -1).map(nm), ids: r }),
+      ...x.lost_routes.map((r) => ({ kind: 'cut', label: r.length === 2 || r[1] === rip.item ? cutLabel : `CANCELLED WITH ${nm(rip.item).toUpperCase()}`,
+        via: (r.length > 2 && r[1] !== rip.item && !r.includes(rip.item) ? [rip.item] : []).concat(r.slice(1, -1)).map(nm), ids: r })),
+    ] };
+  });
+  if (!out.length && rip.lost.length) {
+    const used = rip.lost.filter((x) => x.you_use);
+    const xs = used.length ? used : rip.lost;
+    out.push({ target: xs.map((y) => shortName(y.name)).join(', '),
+      routes: [{ kind: 'cut', label: 'GOES WITH IT', via: xs[0].lost_routes[0].slice(1, -1).map(nm), ids: xs[0].lost_routes[0] }] });
+  }
+  return out;
+}
+screens.ripple = async () => {
+  let item = RIPPLE_ITEMS.includes(hashParams().get('product')) ? hashParams().get('product') : RIPPLE_ITEMS[0];
+  const best = await api('best_setup');
+  const title = h('h1', { class: 'h1' });
+  const body = h('div', { class: 'stack-lg' });
+  const buttons = RIPPLE_ITEMS.map((id) => h('button', { type: 'button', class: 'toggle', 'aria-pressed': String(id === item),
+    onclick: () => { item = id; fill(); } }, nm(id)));
+  async function fill() {
+    buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(RIPPLE_ITEMS[k] === item)));
+    history.replaceState(null, '', `#/cancel-ripple?product=${item}`);
+    const rip = await api('cancel_ripple', { product: item });
+    title.textContent = `If you cancel ${nm(item)}…`;
+    const drop = best.drop.find((d) => d.item === item);
+    const kept = best.kept_to_avoid_losing.find((k) => k.item === item);
+    const guards = rip.still_covered.flatMap((x) => x.remaining_routes.flatMap((r) => r.slice(1, -1)))
+      .map((id) => best.kept_to_avoid_losing.find((k) => k.item === id)).filter(Boolean);
+    const usedLost = rip.lost.filter((x) => x.you_use);
+    const tips = [
+      kept && `Best setup keeps ${nm(item)}: ${kept.why}.`,
+      usedLost.length && `You use ${listText(usedLost.map((x) => `${shortName(x.name)} (${x.you_use})`))}, and ${usedLost.length > 1 ? 'they go' : 'it goes'} with ${nm(item)}.`,
+      drop && drop.replace.length && `${cap(drop.replace.map((r) => r.text).join('; '))}, so ${nm(item)} saves ${money(drop.saving)}/yr.`,
+      ...[...new Map(guards.map((g) => [g.item, g])).values()].map((g) => `Keep ${nm(g.item)}: it's ${g.why}.`),
+      !drop && !kept && best.drop.length && `Best setup (${GOALS[best.goal]}) drops ${listText(best.drop.map((d) => shortName(d.name)))} instead.`,
+    ].filter(Boolean);
+    const lostCard = (x) => h('div', { class: 'tile tile-lost' }, h('span', { class: 'tile-name' }, shortName(x.name)),
+      h('span', { class: 'body' }, (x.you_use ? `You use it ${x.you_use}${x.last_used ? `, last on ${day(x.last_used)}` : ''}.` : 'Not used.')
+        + ` Via ${x.lost_routes[0].slice(1, -1).map(nm).join(' → ')}.`));
+    const keptCard = (x) => h('div', { class: 'tile tile-kept' }, h('span', { class: 'tile-name' }, shortName(x.name)),
+      h('span', { class: 'body' }, x.remaining_routes.map((r) => [shortName(me().name), ...r.slice(1).map(nm)].join(' → ')).join('; ')));
+    const unknown = rip.unknown_costs.map(nm);
+    body.replaceChildren(...[
+      ...rippleRoutes(rip).map((g, k) => h('section', { 'aria-labelledby': `rt${k}`, class: 'card lg' },
+        h('h2', { id: `rt${k}`, class: 'label' }, `Routes to ${g.target}`), renderRoute(g.routes, g.target))),
+      h('div', { class: 'ripple-cols' },
+        h('section', { 'aria-labelledby': 'lost', class: 'card lg' }, h('h2', { id: 'lost', class: 'label lbl-lost' }, "You'd lose"),
+          rip.lost.length ? rip.lost.map(lostCard) : h('p', { class: 'body' }, 'Nothing. Everything stays covered another way.')),
+        h('section', { 'aria-labelledby': 'kept', class: 'card lg' }, h('h2', { id: 'kept', class: 'label lbl-kept' }, 'Still covered'),
+          rip.still_covered.length ? rip.still_covered.map(keptCard) : h('p', { class: 'body' }, 'Nothing else covers what this gives you.')),
+        h('section', { 'aria-labelledby': 'stop', class: 'card lg' }, h('h2', { id: 'stop', class: 'label' }, 'You stop paying'),
+          h('span', { class: 'saving' }, `${money(rip.annual_saving)}/yr`),
+          h('span', { class: 'body' }, rip.stops_paying.filter((x) => x.annual_amount).map((x) => `${shortName(x.name)} ${money(x.annual_amount)}/yr`).join(' + ')
+            + (unknown.length ? `. Not in the data yet: the price of ${listText(unknown)}.` : '.')),
+          sourceLine(rip.stops_paying.map((x) => x.id)))),
+      tips.length ? h('p', { class: 'notice' }, h('strong', null, "Ember's tip: "), tips.join(' ')) : null,
+    ].filter(Boolean));
+    $('#status').textContent = `Showing what cancelling ${nm(item)} would change`;
+  }
+  await fill();
+  return [
+    head('Cancel ripple', title,
+      h('p', { class: 'lede' }, 'Pick something you pay for. PerkGraph follows every route through it and shows what goes, what stays covered another way, and what you stop paying. Nothing is cancelled here.')),
+    h('div', { class: 'toggles', role: 'group', 'aria-label': 'Cancel' }, buttons),
+    body,
+  ];
+};
+
 const GOALS = { save_most: 'Save the most', keep_favorites: 'Keep my favorites', travel: 'Travel-heavy', fewest_products: 'Fewest products' };
 const numberWord = (n) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n);
 function shortSources(ids) {
