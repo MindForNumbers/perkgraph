@@ -2,8 +2,8 @@
 # Every perk carries source_url + as_of (the date the page content was read).
 # Values change often; re-check before relying on them. Informational only, not financial advice.
 #
-# Not on the product page (TODO, needs Chase's Guide to Benefits): rental car coverage,
-# purchase protection, extended warranty, trip insurance, cell phone protection.
+# Protections: rental car, purchase and trip/baggage from Chase's product page; trip delay and extended warranty
+# from third-party coverage (marked in notes). No cell phone protection. Confirm in Chase's Guide to Benefits.
 
 provider:
   id: chase
@@ -170,4 +170,43 @@ discounts:                      # (Product)-[:INCLUDES]->(Discount)-[:APPLIES_TO
     applies_to: {bundle: apple_one_individual}   # page says "Apple One subscribers"; plan tier not specified
     conditions: Apple One subscribers, with the Apple TV + Apple Music benefit activated
     source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+
+protections:                    # (Product)-[:INCLUDES]->(Protection)-[:REQUIRES]->(Product)
+  - id: csr_rental_car
+    product: chase_sapphire_reserve
+    kind: rental_car
+    coverage: primary
+    limit: 75000
+    requires: Decline the rental company's collision insurance and charge the entire rental cost to your card
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+  - id: csr_purchase
+    product: chase_sapphire_reserve
+    kind: purchase
+    limit: 10000                # per item
+    conditions: Up to $10,000 per item, within 120 days of purchase
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+  - id: csr_trip_insurance
+    product: chase_sapphire_reserve
+    kind: travel
+    limit: 10000                # lost luggage per trip
+    conditions: Trip cancellation / interruption; lost luggage up to $2,000 per bag and $10,000 per trip
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-05
+  - id: csr_trip_delay
+    product: chase_sapphire_reserve
+    kind: travel
+    limit: 500                  # per ticket
+    conditions: Trip delay over 6 hours, up to $500 per ticket
+    notes: Third-party source (LendingTree), not Chase's page; confirm in the Guide to Benefits.
+    source_url: https://www.lendingtree.com/credit-cards/guides/chase-sapphire-reserve-travel-insurance-benefits
+    as_of: 2026-12-05
+  - id: csr_extended_warranty
+    product: chase_sapphire_reserve
+    kind: extended_warranty
+    conditions: Adds 1 year to eligible manufacturer warranties of 3 years or less
+    notes: Third-party source (The Motley Fool), not Chase's page; confirm in the Guide to Benefits.
+    source_url: https://fool.com/the-ascent/credit-cards/articles/3-little-known-perks-of-the-chase-sapphire-reserve
     as_of: 2026-12-05

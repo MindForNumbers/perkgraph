@@ -18,7 +18,7 @@ holds:                             # (Person)-[:HAS {since, renews_on}]->(Produc
   - {product: verizon_unlimited_plus, since: 2024-06-01}
   - {product: amazon_prime, since: 2021-04-01, renews_on: 2027-04-01}
   - {product: costco_gold_star, since: 2022-09-15, renews_on: 2027-09-15}
-  - {product: walmart_plus, since: 2025-11-20, renews_on: 2026-12-20}
+  - {product: walmart_plus, since: 2025-11-20, renews_on: 2026-12-20, billing: annual}
   - {product: kaiser_health_plan, since: 2024-01-01}
   - {product: sjpl_card, since: 2023-05-02}
 

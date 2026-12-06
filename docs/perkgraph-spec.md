@@ -40,7 +40,10 @@ Implemented Dec 5 (queries 4–6, 8, 9; same route rules and `$today` as Q1–Q7
   the lowest-scoring "consider cancelling" item and re-scores (Q7 rules, in Python, nothing written). It never drops
   the last remaining route to a used service that had 2+ routes today ("not both" pairs: keeps Walmart+ for
   Peacock). A used service with a single route may be dropped (Q7 already weighed it); each drop lists what it
-  loses. "not enough data", "close call" and "keep" items are never dropped.
+  loses. "not enough data", "close call" and "keep" items are never dropped. A drop that would lose a favorite
+  (effective strength >= 4) happens only if that service has its own retail price: the plan says "replace with
+  <service> at $X/yr" and counts saving = fee − replacement (Apple One: $180 − iCloud+ $11.88 = $168.12);
+  otherwise the item is kept.
 - Q5 `q5_am_i_covered.cypher($kind)`: protections in Category `$kind` with limit, deductible, coverage, conditions
   and REQUIRES; `held` marks products I hold. Products I don't hold are listed for information only.
 - Q6 `q6_product_value.cypher($item)`: worth to me (perks used, Q7 value x use, $0 when covered elsewhere, plus
@@ -50,8 +53,11 @@ Implemented Dec 5 (queries 4–6, 8, 9; same route rules and `$today` as Q1–Q7
   pick-one perks only if already CHOSE), Bundle or Service (direct subscription at listed price) would bring.
   `what_if(add, remove)` drops removed items and add-ons taken via them, then diffs duplicates (Q1 rules), waste,
   services, used services lost, coverage by kind and annual cost. Never writes `graph.rl` (a test checks its hash).
-  Limits: credits are not netted against costs (e.g. Amex's Walmart+ credit), and a superset-tier duplicate counts
-  the whole higher-tier price as waste.
+  Cost is reported gross first, then "credits toward things you already pay for": credits (held or added) that
+  APPLIES_TO a Product, Bundle or Service I pay for directly (not an add-on through another product), each with its
+  conditions. A credit is netted only if its structured condition is met (`requires_billing` on the Credit vs
+  `billing` on my HAS edge): Amex's Walmart+ credit needs a monthly membership, Alex's is annual, so it is listed
+  but not netted. Netted amount = min(credit per year, what I pay for its targets per year).
 - Q9 `q9_life_event.cypher($event)`: from the event's categories, <= 3 hops: services on my routes, credits that
   apply to the category (or to a service in it), protections and stipends. Each credit is evaluated as of `$today`
   and as of the event start. `plan_event` returns: use before it resets (left now, resets before the trip),
@@ -100,6 +106,11 @@ Examples re-checked on live pages Dec 5, 2026 (curated in `data/providers/`; cor
 - First Tech Choice Rewards: no annual fee (firsttechfed.com rates page); cell phone protection up to $600 per CNBC
   Select (confirm in First Tech's benefits guide). Point redemption value not yet verified*.
 - Bank of America Premium Rewards: $95 fee, $100/yr airline incidental credit, $100 Global Entry/TSA credit.
+- Sapphire Reserve protections (Dec 5): rental car primary up to $75,000 (decline the rental company's collision
+  insurance, charge the whole rental to the card), purchase protection $10,000 per item / 120 days, trip
+  cancellation/interruption and lost luggage ($2,000 per bag, $10,000 per trip) from Chase's page; trip delay $500 per
+  ticket after 6 hours (LendingTree) and extended warranty +1 year on warranties of 3 years or less (Motley Fool),
+  both third-party. No cell phone protection.
 - Amex Platinum ($895): $25/mo digital entertainment (Disney+, Hulu, ESPN, Peacock, Paramount+, YouTube Premium…),
   Walmart+ up to $12.95/mo, Uber One up to $120/yr, Uber Cash $200/yr, phone protection $800/claim (pay bill with card).
 → Demo "aha": Sapphire Reserve already includes Apple TV + Apple Music, so a Verizon Apple One perk pays twice for both.
@@ -113,7 +124,7 @@ Nodes (every node: stable `id`, `source`):
 - `Bundle` {id, name, monthly_price}                                — e.g. Apple One, Disney Bundle
 - `Service` {id, name, tier, retail_monthly}                        — e.g. Apple TV, Disney+ (ads), DashPass, Priority Pass
 - `Protection` {id, kind: rental_car|phone|extended_warranty|purchase|travel|roadside, limit, conditions}
-- `Credit` {id, name, amount, period: monthly|quarterly|half_year|annual|anniversary_year|every_4_years|per_booking|once,
+- `Credit` {id, name, amount, requires_billing (structured condition), period: monthly|quarterly|half_year|annual|anniversary_year|every_4_years|per_booking|once,
   resets_on, needs_activation, expires_on}
 - `Stipend` {id, name, amount, period, use_by}                      — employer wellness/learning/phone, FSA
   Deadline rule (Credit and Stipend): `use_by` is a date or absent. When absent, the deadline is the end of the current
@@ -129,7 +140,7 @@ Nodes (every node: stable `id`, `source`):
 - `Tip` {id, text, example: true}                                   — a tip attached to a perk
 
 Relationships:
-- `(Person)-[:HAS {since, renews_on}]->(Product)`, `(Person)-[:PAYS_FOR {monthly}]->(Service|Bundle)` (direct subs)
+- `(Person)-[:HAS {since, renews_on, billing: monthly|annual}]->(Product)`, `(Person)-[:PAYS_FOR {monthly}]->(Service|Bundle)` (direct subs)
 - A carrier perk the person took is `(Person)-[:PAYS_FOR {monthly, via_product, via: 'add_on'}]->(Bundle)`, priced from
   the product's `ADD_ON`. A held product's `ADD_ON` edge alone is only an offer and never counts as a path for duplicates.
 - `(Person)-[:WORKS_AT]->(Provider {kind:'employer'})`, `(Person)-[:MEMBER_OF]->(Provider {kind:'library'|...})`
@@ -169,8 +180,11 @@ annual waste, and mark the cheapest route as the one to keep.
 Route cost (implemented Dec 5, `queries/q1_duplicates.cypher`): a route's cost is the `PAYS_FOR.monthly` on it x 12
 (direct subscription or add-on taken); a perk included with a held product or provided by the employer costs $0 extra,
 because the product is held for other reasons. Keep = cheapest route (ties: item id). The summary total counts each
-redundant paid route once (Apple One duplicates Apple TV and Apple Music: $180, not $360). Protections overlap by
-`kind` across held products and are always "covered twice, nothing to cancel".
+redundant paid route once (Apple One duplicates Apple TV and Apple Music: $180, not $360). A redundant route that
+reaches the service through SUPERSET_OF (I pay for a higher tier) wastes only the overlap: min(its cost, the lower
+tier's retail price); a route's total waste is min(its cost, the sum of its overlaps). Protections overlap by `kind`
+across two different held products (one card with trip insurance + trip delay is not an overlap) and are always
+"covered twice, nothing to cancel".
 Q2 statuses (`q2_unused_expiring.cypher`): not_activated | unused | partly_used | no_usage_logged (no Usage record for the
 current period label: `2026-12`, `2026-H2`, `2026-Q4`, `2026`, `2026-03-10..2027-03-10`). "At stake" sums the first three; no_usage_logged is
 listed but not counted.
@@ -261,15 +275,20 @@ Screens (priority):
 Costco + Walmart+ (picked Peacock) + Kaiser + a San José library card, and pays Netflix, Peacock, Spotify and a gym
 directly; the (synthetic) employer gives a $50/mo wellness stipend, learning budget and FSA." (`data/persona.yaml`)
 Expected findings: Peacock paid twice (Walmart+ pick + $12.99/mo direct); Apple TV/Music via Chase AND Verizon Apple
-One (cancelling Apple One would lose iCloud+ 50GB, which Alex uses daily: cancel ripple shows it); StubHub and dining
-credits ($150 each) + wellness stipend + $750 learning budget + $1,100 FSA lapse Dec 31; Peloton credit never activated;
-Disney bundle and Spotify fading (90+ days unused).
+One (cancelling Apple One would lose iCloud+ 50GB, which Alex uses daily: cancel ripple shows it; best setup replaces it
+at $0.99/mo); StubHub and dining credits ($150 each) + wellness stipend + $750 learning budget + $1,100 FSA lapse Dec 31;
+Peloton credit never activated; Disney bundle and Spotify fading (90+ days unused); $160 travel credit resets Mar 10,
+two days before the Hawaii trip.
 1. Summary: "$700+/yr found."  2. Duplicate: Apple TV + Apple Music via Sapphire Reserve AND Verizon Apple One (path shown).
 3. Use it or lose it: StubHub $150 half-year credit + FSA balance + wellness stipend before Dec 31.
 4. Paste employer benefits guide → Ember (Intake) adds perks → new duplicate appears (gym discount vs paid gym).
-5. Keep or cancel Verizon Apple One: score with reasons; switch goal → verdict changes.
-6. "Hawaii trip in March" → checklist: travel credit, lounge, rental coverage, which card to pay with.
-7. (If built) Example Stack → "Try on my graph" → What-if shows $/yr saved.  8. With/without graph comparison.
+5. Keep or cancel Verizon Apple One: score with reasons (−$180 fee, +$45 iCloud+, Apple TV/Music "also via Sapphire
+   Reserve"); switch goal save_most → keep_favorites: "consider cancelling" (−135) → "close call" (0).
+6. "Hawaii trip in March" → checklist: use the $160 travel credit before it resets Mar 10 (a fresh $300 covers the
+   trip), Priority Pass, The Edit, rental car covered by Sapphire Reserve (primary, $75k: decline the rental
+   company's collision insurance, pay with the card), trip delay/lost luggage; pay with Sapphire Reserve.
+7. Best setup (save_most): drop Peacock direct, Apple One (replace iCloud+ at $11.88/yr), Disney add-on, Spotify;
+   keep Walmart+ (last route to Peacock): $624/yr. (If built) Example Stack → "Try on my graph" → What-if.  8. With/without graph comparison.
 9. Close: "Everything you're entitled to. One private file."
 
 ## Judge experience

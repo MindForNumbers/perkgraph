@@ -10,9 +10,14 @@ def test_best_setup(conn):
     assert "Peacock Premium (With Ads)" in b["kept_to_avoid_losing"][0]["why"]
     # drops report what they lose; dropping Peacock direct loses nothing (still via Walmart+)
     loses = {x["item"]: x["loses"] for x in b["drop"]}
-    assert loses["peacock_premium"] == [] and loses["apple_one_individual"] == ["iCloud+ 50GB (daily)"]
-    assert b["annual_saving"] == 635.76
-    assert b["annual_cost_after"] == round(b["annual_cost_today"] - 635.76, 2)
+    assert loses["peacock_premium"] == [] and loses["apple_one_individual"] == []
+    # iCloud+ is a favorite (daily) with its own price: drop Apple One, replace iCloud+ at $0.99/mo
+    a1 = next(x for x in b["drop"] if x["item"] == "apple_one_individual")
+    assert [r["text"] for r in a1["replace"]] == ["replace with iCloud+ 50GB at $11.88/yr"]
+    assert a1["saving"] == 168.12
+    assert loses["disney_hulu_espn_select_ads"] == ["Disney+ (With Ads) (rarely)", "Hulu (With Ads) (rarely)"]
+    assert b["annual_saving"] == round(155.88 + 168.12 + 144 + 155.88, 2) == 623.88
+    assert b["annual_cost_after"] == round(b["annual_cost_today"] - 623.88, 2)
     # never drops "not enough data" items (Costco, Prime) or keepers
     assert not {"costco_gold_star", "amazon_prime", "chase_sapphire_reserve", "local_gym_membership"} & set(loses)
     # goal changes the plan: keep_favorites keeps Apple One (close call) and saves less

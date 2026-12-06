@@ -70,8 +70,15 @@ def duplicates(conn, person: str | None = None) -> dict:
     rows = run(conn, "q1_duplicates", person=person or me())
     paid = [r for r in rows if r["status"] == "paid_duplicate"]
     free = [r for r in rows if r["status"] == "covered_twice_nothing_to_cancel"]
-    # A redundant paid route can duplicate several services (Apple One → Apple TV and Apple Music): count it once.
-    redundant = {x["item"]: x["annual_cost"] for r in paid for x in r["redundant"] if x["annual_cost"] > 0}
+    # A redundant paid route can duplicate several services (Apple One → Apple TV and Apple Music): count it once,
+    # at most its cost: min(route cost, sum of its overlap costs).
+    cost, overlap = {}, {}
+    for r in paid:
+        for x in r["redundant"]:
+            if x["annual_cost"] > 0:
+                cost[x["item"]] = x["annual_cost"]
+                overlap[x["item"]] = overlap.get(x["item"], 0) + x["overlap_cost"]
+    redundant = {k: round(min(cost[k], overlap[k]), 2) for k in cost}
     return {"paid": paid, "free_overlaps": free, "redundant_routes": redundant,
             "annual_waste_total": round(sum(redundant.values()), 2)}
 
@@ -223,7 +230,9 @@ def keep_or_cancel(conn, goal: str | None = None, item: str | None = None,
 # Q4 ------------------------------------------------------------------------------------------------------------------
 def best_setup(conn, goal: str | None = None, person: str | None = None, on: date | None = None) -> dict:
     """Greedy keep/drop over Q7 scores; re-scores after each drop. Never drops the last remaining route to a used
-    service that had 2+ routes today ("not both" pairs). Pure Python over query results; never writes."""
+    service that had 2+ routes today ("not both" pairs), nor one that loses a favorite (effective strength >= 4)
+    unless that service has its own retail price: then it is dropped with "replace with <service> at $X/yr" and
+    saving = fee - replacement. Pure Python over query results; never writes."""
     goal = goal or _persona()["person"]["goal"]
     who = person or me()
     rows = q7_rows(conn, who, on)
@@ -241,17 +250,24 @@ def best_setup(conn, goal: str | None = None, person: str | None = None, on: dat
         gone = [u for u in used if any(now.alive(r["item"]) for r in u["routes"])
                 and not any(after.alive(r["item"]) for r in u["routes"])]
         pair = [u for u in gone if len({r["item"] for r in u["routes"]}) >= 2]
-        if pair:
-            u = pair[0]
+        favs = [u for u in gone if u["effective_strength"] >= FAVORITE_STRENGTH]
+        unpriced = [u for u in favs if u["retail_annual"] is None]
+        if pair or unpriced:
+            u = (pair or unpriced)[0]
             kept[c["item"]] = {"item": c["item"], "name": c["name"], "score": c["score"],
-                               "why": f"last remaining route to {u['name']}, which you use ({u['freq']})"}
+                               "why": (f"last remaining route to {u['name']}, which you use ({u['freq']})" if pair
+                                       else f"you use {u['name']} a lot ({u['freq']}) and it has no price of its own")}
             continue
+        replace = [{"service": u["name"], "annual": u["retail_annual"],
+                    "text": f"replace with {u['name']} at {money(u['retail_annual'])}/yr"} for u in favs]
         removed.append(c["item"])
-        steps.append({"item": c["item"], "name": c["name"], "score": c["score"], "annual_fee": c["fee"] or 0,
-                      "loses": [f"{u['name']} ({u['freq']})" for u in gone]})
+        fee = c["fee"] or 0
+        steps.append({"item": c["item"], "name": c["name"], "score": c["score"], "annual_fee": fee,
+                      "replace": replace, "saving": round(fee - sum(x["annual"] for x in replace), 2),
+                      "loses": [f"{u['name']} ({u['freq']})" for u in gone if u not in favs]})
     fees = {k: v["fee"] for k, v in before.items()}
     known_today = sum(f for f in fees.values() if f)
-    saving = round(sum(s["annual_fee"] for s in steps), 2)
+    saving = round(sum(s["saving"] for s in steps), 2)
     return {"goal": goal, "drop": steps, "kept_to_avoid_losing": list(kept.values()),
             "annual_cost_today": round(known_today, 2), "annual_cost_after": round(known_today - saving, 2),
             "annual_saving": saving, "unpriced_items": [k for k, f in fees.items() if f is None]}
@@ -301,33 +317,68 @@ def product_value(conn, item: str, person: str | None = None, on: date | None = 
 
 # Q8 ------------------------------------------------------------------------------------------------------------------
 def _setup(rows: list[dict], removed: set[str], hypothetical: bool) -> dict:
-    """Routes, duplicates (Q1 rules), coverage and cost for one side of a what-if."""
+    """Routes, duplicates (Q1 rules), coverage, gross cost and credits for one side of a what-if."""
     def alive(r):
         return (hypothetical or not r["hypothetical"]) and r["item"] not in removed and r["owner"] not in removed
     routes: dict[str, list] = {}
     for r in rows:
         if r["row"] == "route" and alive(r):
             routes.setdefault(r["target"], []).append(r)
-    dups, redundant = {}, {}
+    dups, cost, overlap = {}, {}, {}
     for sid, rs in routes.items():
         firsts = {}
         for r in sorted(rs, key=lambda r: (r["annual_cost"], r["item"])):
-            firsts.setdefault(r["item"], r)                # one route per item (Q1 counts paths; items match for Alex)
+            firsts.setdefault(r["item"], r)                # one route per item, cheapest
         rs = list(firsts.values())
-        if len(rs) >= 2:
-            waste = sum(r["annual_cost"] for r in rs[1:])
-            dups[sid] = {"name": rs[0]["target_name"], "keep": rs[0]["item"], "redundant": [r["item"] for r in rs[1:]],
-                         "annual_waste": round(waste, 2)}
-            for r in rs[1:]:
-                if r["annual_cost"] > 0:
-                    redundant[r["item"]] = r["annual_cost"]
+        if len(rs) < 2:
+            continue
+        waste = 0.0
+        for r in rs[1:]:
+            d = r["detail"] or {}
+            ov = d["retail"] if d.get("superset") and d.get("retail") is not None and d["retail"] < r["annual_cost"] \
+                else r["annual_cost"]
+            waste += ov
+            if r["annual_cost"] > 0:
+                cost[r["item"]] = r["annual_cost"]
+                overlap[r["item"]] = overlap.get(r["item"], 0) + ov
+        dups[sid] = {"name": rs[0]["target_name"], "keep": rs[0]["item"], "redundant": [r["item"] for r in rs[1:]],
+                     "annual_waste": round(waste, 2)}
+    redundant = {k: min(cost[k], overlap[k]) for k in cost}
     coverage: dict[str, list] = {}
     for r in rows:
-        if r["row"] == "protection" and alive(r):
+        if r["row"] == "protection" and alive(r) and r["item"] not in coverage.get(r["target"], []):
             coverage.setdefault(r["target"], []).append(r["item"])
-    fees = {r["item"]: r["annual_cost"] for r in rows if r["row"] == "fee" and alive(r)}
+    fee_rows = [r for r in rows if r["row"] == "fee" and alive(r)]
+    fees = {r["item"]: r["annual_cost"] for r in fee_rows}
+    direct = {r["item"]: r for r in fee_rows if r["detail"]["direct"] and r["annual_cost"]}
+    # Credits toward things I pay for directly. Net one only if its conditions are met (structured: requires_billing).
+    by_credit: dict[str, dict] = {}
+    for r in rows:
+        if r["row"] == "credit" and alive(r) and r["target"] in direct:
+            c = by_credit.setdefault(r["target_name"], {"credit": r["target_name"], "name": r["detail"]["name"],
+                                                        "from": r["item_name"], "from_id": r["item"],
+                                                        "conditions": r["detail"]["conditions"],
+                                                        "needs_activation": r["detail"]["needs_activation"],
+                                                        "per_year": r["detail"]["per_year"], "pays_for": [],
+                                                        "requires_billing": r["detail"]["requires_billing"],
+                                                        "route": r["route"]})
+            c["pays_for"].append(r["target"])
+    credits = []
+    for c in by_credit.values():
+        need = c.pop("requires_billing")
+        bad = [t for t in c["pays_for"] if need and direct[t]["detail"]["billing"] != need]
+        paid = sum(direct[t]["annual_cost"] for t in c["pays_for"] if t not in bad)
+        if bad:
+            c["status"] = (f"not counted: requires {need} billing, yours is "
+                           f"{direct[bad[0]]['detail']['billing'] or 'unknown'}")
+        c["netted"] = round(min(c["per_year"] or 0, paid), 2) if not bad else 0.0
+        c.setdefault("status", "counted" + (" (needs enrollment/activation)" if c["needs_activation"] else ""))
+        c["pays_for"] = [direct[t]["item_name"] for t in c["pays_for"]]
+        credits.append(c)
+    gross = round(sum(f for f in fees.values() if f), 2)
+    netted = round(sum(c["netted"] for c in credits), 2)
     return {"services": set(routes), "duplicates": dups, "waste": round(sum(redundant.values()), 2),
-            "coverage": coverage, "annual_cost": round(sum(f for f in fees.values() if f), 2),
+            "coverage": coverage, "annual_cost": gross, "credits": credits, "net_cost": round(gross - netted, 2),
             "unpriced": sorted(k for k, f in fees.items() if f is None), "items": set(fees)}
 
 
@@ -339,18 +390,22 @@ def what_if(conn, add: list[str] = (), remove: list[str] = (), person: str | Non
     names.update({r["target"]: r["target_name"] for r in rows if r["row"] in ("route", "uses")})
     unknown = [x for x in add if x not in names]
     b, a = _setup(rows, set(), False), _setup(rows, set(remove), True)
-    used = {r["target"]: r["detail"] for r in rows if r["row"] == "uses"}
+    used = {r["target"] for r in rows if r["row"] == "uses"}
+    before_credits = {c["credit"] for c in b["credits"]}
     return {
         "add": list(add), "remove": list(remove), "unknown_ids": unknown,
         "annual_cost": {"before": b["annual_cost"], "after": a["annual_cost"],
                         "change": round(a["annual_cost"] - b["annual_cost"], 2),
                         "unpriced": sorted(set(b["unpriced"]) | set(a["unpriced"]))},
+        "credits_toward_what_you_pay": [c for c in a["credits"] if c["credit"] not in before_credits],
+        "net_cost": {"before": b["net_cost"], "after": a["net_cost"],
+                     "change": round(a["net_cost"] - b["net_cost"], 2)},
         "waste": {"before": b["waste"], "after": a["waste"]},
         "duplicates_added": {k: v for k, v in a["duplicates"].items() if k not in b["duplicates"]},
         "duplicates_resolved": {k: v for k, v in b["duplicates"].items() if k not in a["duplicates"]},
         "services_gained": sorted(names.get(s, s) for s in a["services"] - b["services"]),
         "services_lost": sorted(names.get(s, s) for s in b["services"] - a["services"]),
-        "used_services_lost": sorted(names.get(s, s) for s in (b["services"] - a["services"]) & set(used)),
+        "used_services_lost": sorted(names.get(s, s) for s in (b["services"] - a["services"]) & used),
         "coverage_gained": sorted(set(a["coverage"]) - set(b["coverage"])),
         "coverage_lost": sorted(set(b["coverage"]) - set(a["coverage"])),
         "coverage_after": a["coverage"],
@@ -434,7 +489,9 @@ def main() -> int:
         b = best_setup(conn)
         print(f"\nQ4 BEST SETUP ({b['goal']}) — save {money(b['annual_saving'])}/yr")
         for x in b["drop"]:
-            print(f"  drop {x['name']} ({x['score']})" + (f" — loses {', '.join(x['loses'])}" if x["loses"] else ""))
+            print(f"  drop {x['name']} ({x['score']}) saves {money(x['saving'])}/yr"
+                  + "".join(f" — {r['text']}" for r in x["replace"])
+                  + (f" — loses {', '.join(x['loses'])}" if x["loses"] else ""))
         for k in b["kept_to_avoid_losing"]:
             print(f"  keep {k['name']} ({k['score']}) — {k['why']}")
         for kind in ("rental_car", "phone"):

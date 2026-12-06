@@ -19,6 +19,9 @@ services:
   - id: icloud_plus_50gb
     name: iCloud+ 50GB
     category: cloud_storage
+    retail_monthly: 0.99
+    source_url: https://support.apple.com/en-us/108047
+    as_of: 2026-12-05
   - id: icloud_plus_200gb
     name: iCloud+ 200GB
     category: cloud_storage
