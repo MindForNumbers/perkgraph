@@ -109,6 +109,11 @@ def cancel_ripple(conn, item: str, person: str | None = None) -> dict:
 
 
 # Q7 ------------------------------------------------------------------------------------------------------------------
+def _how_often(freq: str | None) -> str:
+    """How often you use something, as words for a sentence: " daily", " rarely", or "" when not recorded."""
+    return f" {freq.replace('_', ' ')}" if freq else ""
+
+
 GOAL_WHEN = {"save_most": "saving the most", "keep_favorites": "keeping favorites", "travel": "travel-heavy",
              "fewest_products": "keeping fewest products"}
 _FRACTION = {0.25: "¼", 0.5: "½", 0.75: "¾"}
@@ -141,13 +146,13 @@ def _reason(r: dict, w: dict, goal: str | None = None) -> tuple[float, str, str 
     if eff == 0:
         return 0.0, f"$0 {name}: not used", None
     if amt is None:
-        return 0.0, f"$0 {name}: you use it ({r['freq']}), value not listed", "no_value"
+        return 0.0, f"$0 {name}: you use it{_how_often(r['freq'])}, value not listed", "no_value"
     favorite = eff >= FAVORITE_STRENGTH
     use = 1.0 if favorite else min(1.0, eff / FULL_USE_STRENGTH)
     k = w["perk"] * (w["favorite"] if favorite else 1) * (w["travel"] if r["travel"] else 1)
     pts = min(k, PERK_CAP) * amt * use
     faded = r["days_since"] is not None and r["days_since"] >= 60
-    how = f"not used in {r['days_since']} days" if faded else f"you use it ({r['freq']})"
+    how = f"not used in {r['days_since']} days" if faded else f"you use it{_how_often(r['freq'])}"
     return pts, f"+{money(pts)} {name}, {how}", None
 
 
@@ -266,8 +271,8 @@ def best_setup(conn, goal: str | None = None, person: str | None = None, on: dat
         if pair or unpriced:
             u = (pair or unpriced)[0]
             kept[c["item"]] = {"item": c["item"], "name": c["name"], "score": c["score"],
-                               "why": (f"last remaining route to {u['name']}, which you use ({u['freq']})" if pair
-                                       else f"you use {u['name']} a lot ({u['freq']}) and it has no price of its own")}
+                               "why": (f"last remaining route to {u['name']}, which you use{_how_often(u['freq'])}" if pair
+                                       else f"you use {u['name']}{_how_often(u['freq']) or ' a lot'} and it has no price of its own")}
             continue
         replace = [{"service": u["name"], "annual": u["retail_annual"],
                     "text": f"replace with {u['name']} at {money(u['retail_annual'])}/yr"} for u in favs]

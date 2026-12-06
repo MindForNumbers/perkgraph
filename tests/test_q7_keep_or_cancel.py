@@ -12,7 +12,7 @@ def test_keep_or_cancel(conn):
     assert save["owner"] == "verizon_unlimited_plus"
     texts = [r["text"] for r in save["reasons"]]
     assert texts[0] == "−$180/yr fee"
-    assert "+$45 iCloud+ 50GB, you use it (daily)" in texts
+    assert "+$45 iCloud+ 50GB, you use it daily" in texts
     tv = next(r for r in save["reasons"] if "Apple TV" in r["text"])
     assert tv["points"] == 0 and "also via Chase Sapphire Reserve" in tv["text"]
     assert tv["route"] == ["alex", "apple_one_individual", "apple_tv"]

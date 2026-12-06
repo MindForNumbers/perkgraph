@@ -7,7 +7,8 @@ def test_best_setup(conn):
                                               "disney_hulu_espn_select_ads", "spotify_premium"]
     # "not both": Walmart+ is kept because dropping it too would lose Peacock, which Alex uses
     assert [k["item"] for k in b["kept_to_avoid_losing"]] == ["walmart_plus"]
-    assert "Peacock Premium (With Ads)" in b["kept_to_avoid_losing"][0]["why"]
+    assert b["kept_to_avoid_losing"][0]["why"] == ("last remaining route to Peacock Premium (With Ads), "
+                                                   "which you use monthly")
     # drops report what they lose; dropping Peacock direct loses nothing (still via Walmart+)
     loses = {x["item"]: x["loses"] for x in b["drop"]}
     assert loses["peacock_premium"] == [] and loses["apple_one_individual"] == []
