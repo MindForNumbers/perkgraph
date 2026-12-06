@@ -313,3 +313,8 @@ body.ember-open .ember-fab { display: none; }
   body.ember-open { overflow: hidden; }
 }
 .ember-slot[hidden] { display: none; }
+
+/* Static copy (make export) */
+.static-note { display: none; margin: 0; padding: 10px 40px; background: #FBF1DE; color: #6B4600; font-size: 13px; line-height: 1.45; }
+body.static .static-note { display: block; }
+@media (max-width: 760px) { .static-note { padding: 10px 16px; } }

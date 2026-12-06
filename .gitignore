@@ -7,3 +7,6 @@ __pycache__/
 private/
 # partial build of graph.rl
 *.building.rl
+# make export: generated API responses and the static site
+web/data/
+dist/

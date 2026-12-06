@@ -43,3 +43,19 @@ def test_intake_sample_guide_flow(conn):
     assert p["ok"] and p["questions"][0]["existing_id"] == "local_gym_membership" and p["questions"][0]["you_pay_for_it"]
     p2 = api.propose_perks(conn, [{**item, "id": "local_gym_membership"}])
     assert p2["ok"] and p2["preview"][0].startswith("link Service") and "questions" not in p2
+
+
+def test_export_covers_every_api_call_in_the_page():
+    """make export writes a response for every endpoint web/app.js GETs, so dist/ works without the API."""
+    import re
+    import sys
+    from server.main import WEB as web
+    sys.path.insert(0, str(web.parent / "scripts"))
+    import export_web
+    js = (web / "app.js").read_text()
+    called = set(re.findall(r"\bapi\('([a-z_]+)'", js))
+    exported = {name for name, _ in export_web.GETS} | {"am_i_covered"}
+    assert called and called <= exported, called - exported
+    assert export_web.key("expiring", {"days": 30}) == "expiring__days-30"          # same as apiKey() in app.js
+    assert "name + (p.length ? '__' + p.map(([k, v]) => `${k}-${v}`).join('_') : '')" in js
+    assert export_web.EVENT in js and all(i in js for i in export_web.RIPPLE_ITEMS)

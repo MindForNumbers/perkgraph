@@ -18,7 +18,7 @@ Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/). Work in 
 | Importer (`make graph` → `graph.rl`) | done: 189 nodes, 313 relationships |
 | Queries 1–9 + tests (`make test`) | done: duplicates, use it or lose it, cancel ripple, best setup, am I covered, product value, keep or cancel, what-if, life event |
 | Server: one worker thread + queue, HTTP JSON, MCP stdio tools, Intake (`make serve`, `make demo`) | done |
-| Web page (`web/`, served by `make serve` at `/`) | in progress: Nav, Summary, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple, Hawaii trip, Add a benefits guide, Ember panel |
+| Web page (`web/`, served by `make serve` at `/`; `make export` → static `dist/`) | done: Nav, Summary, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple, Hawaii trip, Add a benefits guide, Ember panel |
 | Query 10 (Stacks) | not started |
 | Ember agent (Intake, Watcher, Advisor, What-if), keep/cancel scores, life events, example Stacks | planned (spec) |
 
@@ -32,6 +32,7 @@ make graph                         # check, then build graph.rl from data/ (fres
 make reset                         # delete private/user_perks.yaml and rebuild graph.rl: the demo starts clean
 make test                          # one pytest per core question, against graph.rl
 make serve                         # the page at http://127.0.0.1:8765/ and JSON at /api
+make export                        # static copy: API responses to web/data/, web/ copied to dist/ (stop the server first)
 python3 -m server.core             # questions 1–9 for the demo persona
 PERKGRAPH_TODAY=2026-12-20 python3 -m server.core   # "today" defaults to demo_today in data/persona.yaml
 ```
@@ -79,6 +80,11 @@ the designs in `docs/design/` are layout references only. Response shapes: `docs
 the path behind it, and the tool it came from ("Called duplicates() on graph.rl"). The page makes no model calls:
 follow-up questions go to Ember in Claude Code (the PerkGraph MCP server), which answers from the same tools.
 
+Static copy: `make export` writes every response the page uses to `web/data/<key>.json` (from a temporary copy of
+`graph.rl`) and copies `web/` to `dist/` (both gitignored). Served without the API (e.g. GitHub Pages), the page reads
+those files and says it is a static copy; Add a benefits guide shows the flow read-only. Re-run `make export` after
+the data changes.
+
 Every finding is drawn as a route graph (`renderRoute` in `web/app.js`): you on the left, each route through its
 providers, joining at the service on the right. Green solid = keep, brick solid = paid, brick dashed = would be cut,
 amber = deadline, coral dashed = proposed by Ember, gray = plain. Under 600px wide each route becomes a vertical trail;
@@ -98,6 +104,12 @@ private and portable, with no server to run, and an agent can query it over MCP.
 See `docs/perkgraph-spec.md` (Graph model). In short: `Person`, `Provider`, `Product`, `Bundle`, `Service`,
 `Protection`, `Credit`, `Stipend`, `Discount`, `Category`, `Usage`, linked by `HAS`, `PAYS_FOR`, `INCLUDES`,
 `ADD_ON`, `CONTAINS`, `APPLIES_TO`, `SUPERSET_OF` and others.
+
+On the page: Paid twice is two paths from `Person` to one `Service` (through `HAS`/`PAYS_FOR`, `INCLUDES`,
+`CONTAINS`, `WORKS_AT`/`PROVIDES`); Use it or lose it is each `Credit`/`Stipend` with its `Usage` this period; Cancel
+ripple removes one `Product`/`Bundle` and re-checks every path; Keep or cancel scores each paid item from the
+services it reaches and how you use them (`USES`); the trip follows a `LifeEvent`'s `IN_CATEGORY` links to the
+credits and `Protection`s that apply. Every screen shows the path (node ids from the API, named via `nodes`).
 
 ## Where the data lives
 

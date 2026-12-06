@@ -54,18 +54,46 @@ function apiKey(name, params) {
   const p = Object.entries(params || {}).filter(([, v]) => v != null);
   return name + (p.length ? '__' + p.map(([k, v]) => `${k}-${v}`).join('_') : '');
 }
+/* Live: GET api/<name>. Static (make export, e.g. GitHub Pages): when the API isn't there, read data/<key>.json, the
+   same responses written by scripts/export_web.py. Relative URLs, so both work under any base path. */
+function isMissingApi(r) {
+  return r.status === 404 || !(r.headers.get('Content-Type') || '').includes('application/json');
+}
+async function fromStatic(key) {
+  const r = await fetch(`data/${key}.json`);
+  if (!r.ok) throw new Error(`no API and no exported data/${key}.json (run make serve, or make export)`);
+  return r.json();
+}
+async function fetchApi(name, params, key) {
+  if (STATIC) return fromStatic(key);
+  const qs = new URLSearchParams(Object.entries(params || {}).filter(([, v]) => v != null)).toString();
+  let r;
+  try { r = await fetch(`api/${name}${qs ? '?' + qs : ''}`, { headers: { Accept: 'application/json' } }); }
+  catch { r = null; }                                     // network error: no server
+  if (!r || isMissingApi(r)) { goStatic(); return fromStatic(key); }
+  const body = await r.json();
+  if (!r.ok) throw new Error(body.error || r.statusText);
+  return body;
+}
+function goStatic() {
+  if (STATIC) return;
+  STATIC = true;
+  document.body.classList.add('static');
+  fetch('data/meta.json').then((r) => r.json()).then((m) => {
+    $('#static-note').textContent = `Static copy: every figure was exported from graph.rl through the PerkGraph API on ${day(m.exported_at.slice(0, 10), { year: true })} (demo today: ${day(m.today, { year: true })}). Saving is off; run make serve for the live app.`;
+  }).catch(() => {});
+}
 async function api(name, params) {
   const key = apiKey(name, params);
-  if (!cache.has(key)) {
-    const qs = new URLSearchParams(Object.entries(params || {}).filter(([, v]) => v != null)).toString();
-    cache.set(key, fetch(`/api/${name}${qs ? '?' + qs : ''}`, { headers: { Accept: 'application/json' } })
-      .then((r) => r.ok ? r.json() : r.json().then((b) => { throw new Error(b.error || r.statusText); }))
-      .catch((e) => { cache.delete(key); throw e; }));
-  }
+  if (!cache.has(key)) cache.set(key, fetchApi(name, params, key).catch((e) => { cache.delete(key); throw e; }));
   return cache.get(key);
 }
 async function post(name, body) {
-  const r = await fetch(`/api/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (STATIC) {
+    if (name === 'propose_perks') return fromStatic(body.items.some((i) => i.id) ? 'propose_perks__sample_linked' : 'propose_perks__sample');
+    throw new Error('this static copy cannot save: run make serve for the live app');
+  }
+  const r = await fetch(`api/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const out = await r.json();
   if (!r.ok) throw new Error(out.error || r.statusText);
   return out;
