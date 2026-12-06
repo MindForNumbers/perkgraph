@@ -591,6 +591,89 @@ screens.ripple = async () => {
   ];
 };
 
+const PROTECTION_KINDS = ['rental_car', 'phone', 'travel', 'purchase', 'extended_warranty', 'roadside'];
+function dateRange(a, b) {
+  if (!b || a === b) return day(a, { year: true });
+  const [ya, yb] = [a.slice(0, 4), b.slice(0, 4)];
+  if (ya === yb && a.slice(5, 7) === b.slice(5, 7)) return `${day(a)}–${Number(b.slice(8, 10))}, ${yb}`;
+  return ya === yb ? `${day(a)} – ${day(b)}, ${yb}` : `${day(a, { year: true })} – ${day(b, { year: true })}`;
+}
+const the = (name) => /^the /i.test(name) ? name : 'the ' + name;
+const catName = (id) => (N[id] && N[id].name) || String(id).replace(/_/g, ' ');
+screens.trip = async () => {
+  const [ev, wb] = await Promise.all([api('plan_event', { event: EVENT }), api('weekly_brief')]);
+  const E = N[ev.event] || { start: ev.start };
+  const covered = await Promise.all(ev.categories.filter((c) => PROTECTION_KINDS.includes(c)).map((kind) => api('am_i_covered', { kind })));
+  const prot = new Map(covered.flatMap((c) => c.covered).map((p) => [p.protection, p]));
+  const away = daysBetween(wb.today, ev.start);
+  const where = E.place || eventLabel(E);
+  const ids = ev.checklist.flatMap((c) => [c.id, c.from_id]);
+
+  // Pay with: one card per set of categories it covers
+  const byCard = new Map();
+  for (const [cat, card] of Object.entries(ev.pay_with)) (byCard.get(card) || byCard.set(card, []).get(card)).push(cat);
+  const paySections = [...byCard.entries()].map(([cardName, cats], k) => {
+    const items = ev.checklist.filter((c) => c.from_name === cardName);
+    const cardId = items[0] && items[0].from_id;
+    const needPay = items.filter((c) => c.kind === 'Protection');
+    const first = needPay.find((c) => (prot.get(c.id) || {}).requires) || needPay[0] || items[0];
+    return h('section', { 'aria-labelledby': `pay${k}`, class: 'card lg' },
+      h('div', { class: 'card-row' }, h('h2', { id: `pay${k}`, class: 'h2' }, `Pay with ${shortName(cardName)}`),
+        h('span', { class: 'amount save' }, cats.length === ev.categories.length ? `Covers all ${ev.categories.length} trip categories` : `For ${listText(cats.map(catName))}`)),
+      needPay.length ? h('p', { class: 'body' }, `Its ${listText(needPay.map((c) => shortName(c.name).toLowerCase()))} cover what you pay for with it.`
+        + [...new Set(needPay.map((c) => (prot.get(c.id) || {}).requires).filter(Boolean))].map((r) => ` ${r}.`).join('')) : null,
+      first ? renderRoute([
+        { kind: 'plain', label: 'YOUR TRIP NEEDS', via: [eventLabel(E), cap(catName(first.category))], ids: [ev.event, first.category] },
+        { kind: 'keep', label: 'YOUR CARD PROVIDES', via: [nm(cardId)], ids: first.route },
+      ], shortName(first.name)) : null,
+      sourceLine([cardId, ...needPay.map((c) => c.id)]));
+  });
+
+  // Do these first: use before it resets, activate, credits to use when booking, conditions to meet when paying
+  const todo = [
+    ...ev.use_before_it_resets.map((u) => {
+      const c = ev.checklist.find((x) => x.name === u.name && x.from_name === u.from) || {};
+      return { when: `By ${day(u.by)}`, due: true, sort: u.by, title: `Use the ${money(u.remaining)} left on your ${shortName(u.name)}`,
+        body: `It resets ${day(u.by)}${u.by < ev.start ? `, ${plural(daysBetween(u.by, ev.start), 'day')} before you go` : ''}. A fresh ${money(u.fresh_at_event)} is there for the trip.`,
+        bar: c.now ? [c.now.used, c.amount] : null };
+    }),
+    ...ev.activate_first.map((a) => ({ when: 'First', sort: '0', title: `Activate ${the(shortName(a.name))}`, body: `From ${shortName(a.from || a.from_name || '')}.` })),
+    ...ev.checklist.filter((c) => c.kind === 'Credit' && c.now && !c.now.deadline).map((c) => ({ when: 'When booking', sort: '9',
+      title: `Use ${the(shortName(c.name))}`, body: `${money(c.now.remaining)} ${PERIOD_WORD[c.at_event?.period] || PERIOD_WORD[node(c.id).period] ? 'per ' + (PERIOD_WORD[node(c.id).period] || '') : ''} from ${shortName(c.from_name)}${node(c.id).cap_per_year ? `, up to ${money(node(c.id).cap_per_year)} a year` : ''}.`, amount: money(c.now.remaining) })),
+    ...ev.checklist.filter((c) => c.kind === 'Protection' && (prot.get(c.id) || {}).requires).map((c) => ({ when: 'When you pay', sort: '9z',
+      title: prot.get(c.id).requires, body: `${shortName(c.name)}${prot.get(c.id).coverage ? `, ${prot.get(c.id).coverage}` : ''}, up to ${money(c.amount)}.`, amount: money(c.amount) })),
+  ].sort((a, b) => a.sort.localeCompare(b.sort));
+
+  // Covered on this trip: protections and services, then credits as they'll stand at the trip
+  const tile = (top, title, text, cls = '') => h('div', { class: 'card trip-tile ' + cls }, h('span', { class: 'label' }, top), h('span', { class: 'tile-name' }, title), text ? h('span', { class: 'body' }, text) : null);
+  const coveredTiles = [
+    ...ev.checklist.filter((c) => c.kind === 'Protection').map((c) => {
+      const p = prot.get(c.id) || node(c.id);
+      return tile(catName(c.category), `${p.coverage ? cap(p.coverage) + ', up' : 'Up'} to ${money(p.limit ?? c.amount)}`,
+        [shortName(c.name) + '.', p.conditions ? cap(p.conditions) + '.' : '', p.notes || ''].filter(Boolean).join(' '));
+    }),
+    ...ev.checklist.filter((c) => c.kind === 'Service').map((c) => tile(catName(c.category), shortName(c.name), `Included with ${shortName(c.from_name)}.`)),
+    ...ev.checklist.filter((c) => c.kind === 'Credit' && c.at_event && c.at_event.deadline).map((c) =>
+      tile(catName(c.category), shortName(c.name), `${money(c.at_event.remaining)} available on the trip, use by ${day(c.at_event.deadline, { year: true })}.`)),
+    ...ev.nothing_covers.map((cat) => tile('Not in your graph', cap(catName(cat)), 'Nothing you hold covers this trip category.', 'tile-gap')),
+    ...ev.no_protection_for.map((cat) => tile('No protection in your graph', cap(catName(cat)), `Perks apply to ${catName(cat)}, but nothing you hold protects it.`, 'tile-gap')),
+  ];
+  return [
+    head(`Plan a ${E.kind || 'trip'} · ${plural(away, 'day')} away`,
+      h('h1', { class: 'h1' }, `${where}, ${dateRange(ev.start, E.end)}`),
+      h('p', { class: 'lede' }, `PerkGraph followed your trip's categories (${listText(ev.categories.map(catName))}) through everything you hold. Here's what applies, what to do first, and which card to pay with.`),
+      sourceLine(ids, { extra: 'confirm limits in the card\'s Guide to Benefits before you travel' })),
+    paySections,
+    todo.length ? h('section', { 'aria-labelledby': 'first', class: 'stack' }, h('h2', { id: 'first', class: 'h2' }, 'Do these first'),
+      h('ol', { class: 'xlist' }, todo.map((t) => h('li', { class: 'xrow' },
+        h('span', { class: 'todo-when' + (t.due ? ' due' : '') }, t.when),
+        h('div', { class: 'xmain' }, h('span', { class: 'xname' }, t.title), h('span', { class: 'body' }, t.body), t.bar ? usageBar(...t.bar) : null),
+        t.amount ? h('span', { class: 'xamount' }, t.amount) : null)))) : null,
+    h('section', { 'aria-labelledby': 'covered', class: 'stack' }, h('h2', { id: 'covered', class: 'h2' }, 'Covered on this trip'),
+      h('div', { class: 'tiles' }, coveredTiles)),
+  ];
+};
+
 const GOALS = { save_most: 'Save the most', keep_favorites: 'Keep my favorites', travel: 'Travel-heavy', fewest_products: 'Fewest products' };
 const numberWord = (n) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n);
 function shortSources(ids) {
