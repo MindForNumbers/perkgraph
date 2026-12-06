@@ -44,20 +44,20 @@ CALL () {
          CASE WHEN i > 0 THEN nodes(paths[0])[1].name END AS covered_by,
          null AS needs_activation, null AS activated,
          [n IN nodes(p) | n.id] AS route,
-         [x IN paths | nodes(x)[1].id] AS route_items
+         [x IN paths | nodes(x)[1].id] AS route_items, [x IN paths | nodes(x)[1].name] AS route_names
   UNION ALL
   MATCH (me:Person {id: $person})-[:HAS]->(pr:Product)
   WHERE NOT pr.kind IN ['phone_plan', 'health_plan', 'library_card']
   RETURN pr.id AS item_owner, pr.id AS item, pr.name AS item_name, 'fee' AS reason, pr.id AS target,
          pr.name AS target_name, coalesce(pr.annual_fee, pr.monthly_price * 12) AS amount,
          null AS effective_strength, null AS days_since, null AS freq, false AS travel, null AS covered_by,
-         null AS needs_activation, null AS activated, [me.id, pr.id] AS route, null AS route_items
+         null AS needs_activation, null AS activated, [me.id, pr.id] AS route, null AS route_items, null AS route_names
   UNION ALL
   MATCH (me:Person {id: $person})-[r:PAYS_FOR]->(t:Bundle|Service)
   RETURN coalesce(r.via_product, t.id) AS item_owner, t.id AS item, t.name AS item_name, 'fee' AS reason,
          t.id AS target, t.name AS target_name, round(r.monthly * 12, 2) AS amount,
          null AS effective_strength, null AS days_since, null AS freq, false AS travel, null AS covered_by,
-         null AS needs_activation, null AS activated, [me.id, t.id] AS route, null AS route_items
+         null AS needs_activation, null AS activated, [me.id, t.id] AS route, null AS route_items, null AS route_names
   UNION ALL
   MATCH (me:Person {id: $person})-[h:HAS]->(pr:Product)-[i:INCLUDES]->(c:Credit)
   WHERE NOT pr.kind IN ['phone_plan', 'health_plan', 'library_card']
@@ -75,9 +75,9 @@ CALL () {
          c.name AS target_name, used AS amount, null AS effective_strength, null AS days_since, null AS freq,
          EXISTS { (c)-[:APPLIES_TO]->(:Category {id: 'travel'}) } AS travel, null AS covered_by,
          coalesce(i.needs_activation, c.needs_activation, false) AS needs_activation,
-         EXISTS { (me)-[:ACTIVATED]->(c) } AS activated, [me.id, pr.id, c.id] AS route, null AS route_items
+         EXISTS { (me)-[:ACTIVATED]->(c) } AS activated, [me.id, pr.id, c.id] AS route, null AS route_items, null AS route_names
 }
 RETURN item_owner, item, item_name, reason, target, target_name, amount, effective_strength, days_since, freq, travel,
-       covered_by, needs_activation, activated, route, route_items
+       covered_by, needs_activation, activated, route, route_items, route_names
 ORDER BY item, reason, target
 LIMIT 500

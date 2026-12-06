@@ -3,7 +3,7 @@
 The graph does the facts (every row carries its route); this module only adds what the spec allows in "small Python
 over query results": summary totals, goal weights and plain-language reasons. Never writes to graph.rl.
 
-    python -m server.core                       # prints questions 1, 2, 3 and 7 for the demo persona
+    python -m server.core                       # prints questions 1-9 for the demo persona
     PERKGRAPH_TODAY=2026-12-20 python -m server.core
 
 Informational only, not financial advice.
@@ -133,19 +133,51 @@ def _reason(r: dict, w: dict) -> tuple[float, str, str | None]:
     return pts, f"+{money(pts)} {name}, {how}", None
 
 
-def keep_or_cancel(conn, goal: str | None = None, item: str | None = None,
-                   person: str | None = None, on: date | None = None) -> list[dict]:
-    goal = goal or _persona()["person"]["goal"]
+def q7_rows(conn, person: str | None = None, on: date | None = None) -> list[dict]:
+    return run(conn, "q7_keep_or_cancel", person=person or me(), today=on or today())
+
+
+class Routes:
+    """Which route items are still alive once `removed` items are gone (an add-on dies with its via_product)."""
+
+    def __init__(self, rows: list[dict], removed=frozenset()):
+        self.removed = set(removed)
+        self.owner = {r["item"]: r["item_owner"] for r in rows}
+        self.names = {}
+        for r in rows:
+            if r.get("route_items"):
+                self.names.update(zip(r["route_items"], r["route_names"]))
+
+    def alive(self, item: str) -> bool:
+        return item not in self.removed and self.owner.get(item, item) not in self.removed
+
+    def of(self, row: dict) -> list[str]:
+        """Alive first hops of every route to this row's service, cheapest first (Q1 order)."""
+        return [i for i in row["route_items"] if self.alive(i)]
+
+
+def score_items(rows: list[dict], goal: str, removed=frozenset(), who: str | None = None) -> list[dict]:
+    """Q7 scoring over q7_rows, optionally with items removed (Q4 greedy, Q8 what-if). Pure Python, no writes."""
     w = GOALS[goal]
-    who = person or me()
-    rows = run(conn, "q7_keep_or_cancel", person=who, today=on or today())
-    items: dict[str, dict] = {}
+    who = who or me()
+    rt = Routes(rows, removed)
+    live = []
     for r in rows:
+        if not rt.alive(r["item"]):
+            continue
+        if r["reason"] == "perk":          # the cheapest remaining route keeps the value; the others are covered_by it
+            first = rt.of(r)[0]
+            r = {**r, "covered_by": None if first == r["item"] else rt.names.get(first, first)}
+        live.append(r)
+    items: dict[str, dict] = {}
+    for r in live:
         it = items.setdefault(r["item"], {"item": r["item"], "name": r["item_name"], "owner": r["item_owner"],
-                                          "goal": goal, "score": 0.0, "reasons": [], "flags": set()})
+                                          "goal": goal, "score": 0.0, "reasons": [], "flags": set(), "fee": None})
         pts, text, flag = _reason(r, w)
         it["score"] += pts
         it["reasons"].append({"points": round(pts, 2), "text": text, "route": r["route"]})
+        if r["reason"] == "fee":
+            it["fee"] = r["amount"]
         if flag:
             it["flags"].add(flag)
     for it in items.values():
@@ -154,8 +186,7 @@ def keep_or_cancel(conn, goal: str | None = None, item: str | None = None,
             it["reasons"].append({"points": -w["product"], "text": f"−{w['product']} one more product to manage",
                                   "route": [who, it["item"]]})
         it["score"] = round(it["score"], 2)
-        fee = next((r["amount"] for r in rows if r["item"] == it["item"] and r["reason"] == "fee"), None) or 0
-        close = max(CLOSE_CALL_MIN, CLOSE_CALL_PCT * fee)
+        close = max(CLOSE_CALL_MIN, CLOSE_CALL_PCT * (it["fee"] or 0))
         it["verdict"] = ("price not listed" if "unpriced" in it["flags"]
                          else "not enough data" if "no_value" in it["flags"]
                          else "close call" if abs(it["score"]) <= close
@@ -163,10 +194,10 @@ def keep_or_cancel(conn, goal: str | None = None, item: str | None = None,
     # Two "consider cancelling" items that are each other's only other route to a service I use: warn on both.
     cancel = {k for k, v in items.items() if v["verdict"] == "consider cancelling"}
     seen = set()
-    for r in rows:
+    for r in live:
         if r["reason"] != "perk" or not (r["effective_strength"] or 0) or not r["route_items"]:
             continue
-        routes = set(r["route_items"])
+        routes = set(rt.of(r))
         if len(routes) == 2 and routes <= cancel and (r["target"], *sorted(routes)) not in seen:
             seen.add((r["target"], *sorted(routes)))
             a, b = sorted(routes)
@@ -179,8 +210,182 @@ def keep_or_cancel(conn, goal: str | None = None, item: str | None = None,
     for it in items.values():
         it["reasons"].sort(key=lambda x: -abs(x["points"]))
         del it["flags"]
-    out = sorted(items.values(), key=lambda x: x["score"])
+    return sorted(items.values(), key=lambda x: x["score"])
+
+
+def keep_or_cancel(conn, goal: str | None = None, item: str | None = None,
+                   person: str | None = None, on: date | None = None, removed=frozenset()) -> list[dict]:
+    goal = goal or _persona()["person"]["goal"]
+    out = score_items(q7_rows(conn, person, on), goal, removed, person)
     return [x for x in out if x["item"] == item] if item else out
+
+
+# Q4 ------------------------------------------------------------------------------------------------------------------
+def best_setup(conn, goal: str | None = None, person: str | None = None, on: date | None = None) -> dict:
+    """Greedy keep/drop over Q7 scores; re-scores after each drop. Never drops the last remaining route to a used
+    service that had 2+ routes today ("not both" pairs). Pure Python over query results; never writes."""
+    goal = goal or _persona()["person"]["goal"]
+    who = person or me()
+    rows = q7_rows(conn, who, on)
+    used = run(conn, "q4_best_setup", person=who, today=on or today())
+    before = {x["item"]: x for x in score_items(rows, goal, who=who)}
+    removed: list[str] = []
+    steps, kept = [], {}
+    while True:
+        scored = score_items(rows, goal, removed, who)
+        cands = [x for x in scored if x["verdict"] == "consider cancelling" and x["item"] not in kept]
+        if not cands:
+            break
+        c = cands[0]                                   # lowest score first
+        now, after = Routes(rows, removed), Routes(rows, set(removed) | {c["item"]})
+        gone = [u for u in used if any(now.alive(r["item"]) for r in u["routes"])
+                and not any(after.alive(r["item"]) for r in u["routes"])]
+        pair = [u for u in gone if len({r["item"] for r in u["routes"]}) >= 2]
+        if pair:
+            u = pair[0]
+            kept[c["item"]] = {"item": c["item"], "name": c["name"], "score": c["score"],
+                               "why": f"last remaining route to {u['name']}, which you use ({u['freq']})"}
+            continue
+        removed.append(c["item"])
+        steps.append({"item": c["item"], "name": c["name"], "score": c["score"], "annual_fee": c["fee"] or 0,
+                      "loses": [f"{u['name']} ({u['freq']})" for u in gone]})
+    fees = {k: v["fee"] for k, v in before.items()}
+    known_today = sum(f for f in fees.values() if f)
+    saving = round(sum(s["annual_fee"] for s in steps), 2)
+    return {"goal": goal, "drop": steps, "kept_to_avoid_losing": list(kept.values()),
+            "annual_cost_today": round(known_today, 2), "annual_cost_after": round(known_today - saving, 2),
+            "annual_saving": saving, "unpriced_items": [k for k, f in fees.items() if f is None]}
+
+
+# Q5 ------------------------------------------------------------------------------------------------------------------
+def am_i_covered(conn, kind: str, person: str | None = None) -> dict:
+    rows = run(conn, "q5_am_i_covered", person=person or me(), kind=kind)
+    return {"kind": kind, "covered": [r for r in rows if r["held"]],
+            "not_held": [r for r in rows if not r["held"]]}       # informational only, not a recommendation
+
+
+# Q6 ------------------------------------------------------------------------------------------------------------------
+def _use(eff: float) -> float:
+    return 1.0 if eff >= FAVORITE_STRENGTH else min(1.0, eff / FULL_USE_STRENGTH)
+
+
+def product_value(conn, item: str, person: str | None = None, on: date | None = None) -> dict:
+    rows = run(conn, "q6_product_value", person=person or me(), item=item, today=on or today())
+    fee = next((r["amount"] for r in rows if r["reason"] == "fee"), None)
+    lines, worth, available, unvalued = [], 0.0, 0.0, []
+    for r in rows:
+        if r["reason"] == "perk":
+            amt, eff = r["amount"], r["effective_strength"] or 0
+            if amt is None:
+                if eff > 0 and not r["covered_by"]:
+                    unvalued.append(r["target_name"])
+                continue
+            available += amt
+            got = 0.0 if r["covered_by"] else round(amt * _use(eff), 2)
+            worth += got
+            lines.append({"name": r["target_name"], "kind": "perk", "worth": got, "available": amt,
+                          "note": f"also via {r['covered_by']}" if r["covered_by"] else
+                                  ("not used" if eff == 0 else r["freq"]), "route": r["route"]})
+        elif r["reason"] == "credit":
+            available += r["max_per_year"] or 0
+            worth += r["amount"] or 0
+            lines.append({"name": r["target_name"], "kind": "credit", "worth": r["amount"] or 0,
+                          "available": r["max_per_year"],
+                          "note": "not activated" if r["needs_activation"] and not r["activated"] else "",
+                          "route": r["route"]})
+    lines.sort(key=lambda x: -(x["worth"] or 0))
+    return {"item": item, "name": rows[0]["item_name"] if rows else item, "annual_fee": fee,
+            "worth_to_you": round(worth, 2), "available": round(available, 2),
+            "net": None if fee is None else round(worth - fee, 2), "used_without_value": unvalued, "lines": lines}
+
+
+# Q8 ------------------------------------------------------------------------------------------------------------------
+def _setup(rows: list[dict], removed: set[str], hypothetical: bool) -> dict:
+    """Routes, duplicates (Q1 rules), coverage and cost for one side of a what-if."""
+    def alive(r):
+        return (hypothetical or not r["hypothetical"]) and r["item"] not in removed and r["owner"] not in removed
+    routes: dict[str, list] = {}
+    for r in rows:
+        if r["row"] == "route" and alive(r):
+            routes.setdefault(r["target"], []).append(r)
+    dups, redundant = {}, {}
+    for sid, rs in routes.items():
+        firsts = {}
+        for r in sorted(rs, key=lambda r: (r["annual_cost"], r["item"])):
+            firsts.setdefault(r["item"], r)                # one route per item (Q1 counts paths; items match for Alex)
+        rs = list(firsts.values())
+        if len(rs) >= 2:
+            waste = sum(r["annual_cost"] for r in rs[1:])
+            dups[sid] = {"name": rs[0]["target_name"], "keep": rs[0]["item"], "redundant": [r["item"] for r in rs[1:]],
+                         "annual_waste": round(waste, 2)}
+            for r in rs[1:]:
+                if r["annual_cost"] > 0:
+                    redundant[r["item"]] = r["annual_cost"]
+    coverage: dict[str, list] = {}
+    for r in rows:
+        if r["row"] == "protection" and alive(r):
+            coverage.setdefault(r["target"], []).append(r["item"])
+    fees = {r["item"]: r["annual_cost"] for r in rows if r["row"] == "fee" and alive(r)}
+    return {"services": set(routes), "duplicates": dups, "waste": round(sum(redundant.values()), 2),
+            "coverage": coverage, "annual_cost": round(sum(f for f in fees.values() if f), 2),
+            "unpriced": sorted(k for k, f in fees.items() if f is None), "items": set(fees)}
+
+
+def what_if(conn, add: list[str] = (), remove: list[str] = (), person: str | None = None,
+            on: date | None = None) -> dict:
+    """Hypothetical add/remove, computed in Python over q8 rows. Never writes to graph.rl."""
+    rows = run(conn, "q8_what_if", person=person or me(), add=list(add), today=on or today())
+    names = {r["item"]: r["item_name"] for r in rows if r["item"]}
+    names.update({r["target"]: r["target_name"] for r in rows if r["row"] in ("route", "uses")})
+    unknown = [x for x in add if x not in names]
+    b, a = _setup(rows, set(), False), _setup(rows, set(remove), True)
+    used = {r["target"]: r["detail"] for r in rows if r["row"] == "uses"}
+    return {
+        "add": list(add), "remove": list(remove), "unknown_ids": unknown,
+        "annual_cost": {"before": b["annual_cost"], "after": a["annual_cost"],
+                        "change": round(a["annual_cost"] - b["annual_cost"], 2),
+                        "unpriced": sorted(set(b["unpriced"]) | set(a["unpriced"]))},
+        "waste": {"before": b["waste"], "after": a["waste"]},
+        "duplicates_added": {k: v for k, v in a["duplicates"].items() if k not in b["duplicates"]},
+        "duplicates_resolved": {k: v for k, v in b["duplicates"].items() if k not in a["duplicates"]},
+        "services_gained": sorted(names.get(s, s) for s in a["services"] - b["services"]),
+        "services_lost": sorted(names.get(s, s) for s in b["services"] - a["services"]),
+        "used_services_lost": sorted(names.get(s, s) for s in (b["services"] - a["services"]) & set(used)),
+        "coverage_gained": sorted(set(a["coverage"]) - set(b["coverage"])),
+        "coverage_lost": sorted(set(b["coverage"]) - set(a["coverage"])),
+        "coverage_after": a["coverage"],
+    }
+
+
+# Q9 ------------------------------------------------------------------------------------------------------------------
+def plan_event(conn, event: str | None = None, person: str | None = None, on: date | None = None) -> dict:
+    who = person or me()
+    event = event or _persona()["life_events"][0]["id"]
+    rows = run(conn, "q9_life_event", person=who, event=event, today=on or today())
+    cats = [r["id"] for r in rows if r["kind"] == "Category"]
+    perks = [r for r in rows if r["kind"] != "Category"]
+    start = rows[0]["event_start"] if rows else None
+    use_before = [r for r in perks if r["kind"] == "Credit" and r["now"]["deadline"] and start
+                  and r["now"]["deadline"] < start and (r["now"]["remaining"] or 0) > 0]
+    activate = [r for r in perks if r["needs_activation"] and not r["activated"]]
+    pay_with = {}
+    for c in cats:
+        score: dict[str, float] = {}
+        for r in perks:
+            if r["category"] == c and r["from_kind"] == "credit_card" and r["kind"] in ("Credit", "Protection"):
+                v = (r["at_event"]["remaining"] or 0) if r["kind"] == "Credit" else (r["amount"] or 1)
+                score[r["from_name"]] = score.get(r["from_name"], 0) + v
+        pay_with[c] = max(score, key=score.get) if score else None
+    return {"event": event, "start": start, "categories": cats,
+            "checklist": perks,
+            "use_before_it_resets": [{"name": r["name"], "from": r["from_name"], "remaining": r["now"]["remaining"],
+                                      "by": r["now"]["deadline"], "fresh_at_event": r["at_event"]["remaining"],
+                                      "route": r["route"]} for r in use_before],
+            "activate_first": activate,
+            "pay_with": pay_with,
+            "nothing_covers": [c for c in cats if not any(r["category"] == c for r in perks)],
+            "no_protection_for": [c for c in cats if not any(r["category"] == c and r["kind"] == "Protection"
+                                                             for r in perks)]}
 
 
 # CLI -----------------------------------------------------------------------------------------------------------------
@@ -225,6 +430,31 @@ def main() -> int:
         print(f"\n  Reasons for {a1['name']} (save_most, score {a1['score']}):")
         for r in a1["reasons"]:
             print(f"    {r['text']}   [{_route(r['route'])}]")
+
+        b = best_setup(conn)
+        print(f"\nQ4 BEST SETUP ({b['goal']}) — save {money(b['annual_saving'])}/yr")
+        for x in b["drop"]:
+            print(f"  drop {x['name']} ({x['score']})" + (f" — loses {', '.join(x['loses'])}" if x["loses"] else ""))
+        for k in b["kept_to_avoid_losing"]:
+            print(f"  keep {k['name']} ({k['score']}) — {k['why']}")
+        for kind in ("rental_car", "phone"):
+            cv = am_i_covered(conn, kind)
+            print(f"\nQ5 AM I COVERED: {kind} — " + (", ".join(r['product_name'] for r in cv['covered'])
+                                                  or "nothing you hold covers this"))
+            for r in cv["not_held"]:
+                print(f"  (not held, info only) {r['product_name']}: limit {r['limit']}; {r['requires'] or ''}")
+        v = product_value(conn, "chase_sapphire_reserve")
+        print(f"\nQ6 VALUE {v['name']}: worth {money(v['worth_to_you'])} vs fee {money(v['annual_fee'])} "
+              f"(net {money(v['net'])}; {money(v['available'])} available)")
+        for add, rem in (([], ["apple_one_individual"]), (["amex_platinum"], [])):
+            w = what_if(conn, add, rem)
+            print(f"\nQ8 WHAT IF +{add} -{rem}: cost {w['annual_cost']['change']:+}/yr, waste "
+                  f"{w['waste']['before']} -> {w['waste']['after']}, lose {w['used_services_lost']}, "
+                  f"coverage +{w['coverage_gained']}")
+        e = plan_event(conn)
+        print(f"\nQ9 {e['event']} ({e['start']}): pay with {e['pay_with']}; nothing covers {e['nothing_covers']}")
+        for u in e["use_before_it_resets"]:
+            print(f"  use {money(u['remaining'])} {u['name']} by {u['by']} (fresh {money(u['fresh_at_event'])} at the trip)")
     return 0
 
 

@@ -35,6 +35,29 @@ Changed Dec 5 (session 1): added the agent jobs, Tapin-derived scoring and mecha
    with, and what to activate first (spreading out ≤3 hops from the event's categories).
 10. Stack match: which community Stacks overlap my holdings (Jaccard over products/services) and what each would save.
 
+Implemented Dec 5 (queries 4–6, 8, 9; same route rules and `$today` as Q1–Q7):
+- Q4 `q4_best_setup.cypher` lists the services I use with every route to each. `best_setup(goal)` repeatedly drops
+  the lowest-scoring "consider cancelling" item and re-scores (Q7 rules, in Python, nothing written). It never drops
+  the last remaining route to a used service that had 2+ routes today ("not both" pairs: keeps Walmart+ for
+  Peacock). A used service with a single route may be dropped (Q7 already weighed it); each drop lists what it
+  loses. "not enough data", "close call" and "keep" items are never dropped.
+- Q5 `q5_am_i_covered.cypher($kind)`: protections in Category `$kind` with limit, deductible, coverage, conditions
+  and REQUIRES; `held` marks products I hold. Products I don't hold are listed for information only.
+- Q6 `q6_product_value.cypher($item)`: worth to me (perks used, Q7 value x use, $0 when covered elsewhere, plus
+  credits used this year) vs fee, and available value (every perk's full value + each credit's yearly maximum).
+  Net equals the Q7 save_most score.
+- Q8 `q8_what_if.cypher($add)`: today's routes plus the routes, protections and fees an added Product (INCLUDES;
+  pick-one perks only if already CHOSE), Bundle or Service (direct subscription at listed price) would bring.
+  `what_if(add, remove)` drops removed items and add-ons taken via them, then diffs duplicates (Q1 rules), waste,
+  services, used services lost, coverage by kind and annual cost. Never writes `graph.rl` (a test checks its hash).
+  Limits: credits are not netted against costs (e.g. Amex's Walmart+ credit), and a superset-tier duplicate counts
+  the whole higher-tier price as waste.
+- Q9 `q9_life_event.cypher($event)`: from the event's categories, <= 3 hops: services on my routes, credits that
+  apply to the category (or to a service in it), protections and stipends. Each credit is evaluated as of `$today`
+  and as of the event start. `plan_event` returns: use before it resets (left now, resets before the trip),
+  activate first, pay with (per category, the held card with the most credit value or protections), and categories
+  nothing covers.
+
 ## Perk sources (curated Dec 5: 11 files, 25 providers, 16 products, 54 services in `data/providers/`)
 - Cards: Chase Sapphire Reserve, Amex Platinum, Capital One Venture X, Bank of America Premium Rewards,
   First Tech Choice Rewards (no fee; cell phone protection).

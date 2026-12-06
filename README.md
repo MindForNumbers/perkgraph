@@ -16,8 +16,8 @@ Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/). Work in 
 | Relate smoke tests (`make smoke`) | done: all pass on Relate 1.5.0, see `docs/smoke-test-results.md` |
 | Curated providers | 4 of ~7: Chase Sapphire Reserve, Verizon perks, Apple One, Disney bundles |
 | Importer (`make graph` → `graph.rl`) | done: 189 nodes, 313 relationships |
-| Queries 1–3 and 7 + tests (`make test`) | done: duplicates, use it or lose it, cancel ripple, keep or cancel |
-| Queries 4–6, 8–10, server, page | not started |
+| Queries 1–9 + tests (`make test`) | done: duplicates, use it or lose it, cancel ripple, best setup, am I covered, product value, keep or cancel, what-if, life event |
+| Query 10 (Stacks), server, page | not started |
 | Ember agent (Intake, Watcher, Advisor, What-if), keep/cancel scores, life events, example Stacks | planned (spec) |
 
 ## Try it (so far)
@@ -28,7 +28,7 @@ make check                         # validates data/providers/*.yaml
 make smoke                         # Relate feature smoke tests
 make graph                         # check, then build graph.rl from data/ (fresh build each time)
 make test                          # one pytest per core question, against graph.rl
-python3 -m server.core             # questions 1, 2, 3, 7 for the demo persona
+python3 -m server.core             # questions 1–9 for the demo persona
 PERKGRAPH_TODAY=2026-12-20 python3 -m server.core   # "today" defaults to demo_today in data/persona.yaml
 ```
 
@@ -42,6 +42,16 @@ relate --database ./graph.rl --read-only --mode table --param person=alex --para
   "$(cat queries/q3_cancel_ripple.cypher)"
 relate --database ./graph.rl --read-only --mode table --param person=alex --param 'today="2026-12-05"' \
   "$(cat queries/q7_keep_or_cancel.cypher)"
+relate --database ./graph.rl --read-only --mode table --param person=alex --param 'today="2026-12-05"' \
+  "$(cat queries/q4_best_setup.cypher)"
+relate --database ./graph.rl --read-only --mode table --param person=alex --param kind=rental_car \
+  "$(cat queries/q5_am_i_covered.cypher)"
+relate --database ./graph.rl --read-only --mode table --param person=alex --param item=chase_sapphire_reserve \
+  --param 'today="2026-12-05"' "$(cat queries/q6_product_value.cypher)"
+relate --database ./graph.rl --read-only --mode table --param person=alex --param 'add=["amex_platinum"]' \
+  --param 'today="2026-12-05"' "$(cat queries/q8_what_if.cypher)"
+relate --database ./graph.rl --read-only --mode table --param person=alex --param event=hawaii_trip_2027 \
+  --param 'today="2026-12-05"' "$(cat queries/q9_life_event.cypher)"
 ```
 
 ## How PerkGraph uses Relate, and why
