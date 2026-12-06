@@ -100,17 +100,24 @@ async function post(name, body) {
 }
 
 let N = {};                                   // id -> node properties (from /api/nodes)
+let ADD = {};                                 // target id -> the ADD_ON edge of an add-on you pay for through a product
+async function loadNodes() { const r = await api('nodes'); N = r.nodes; ADD = r.paid_add_ons || {}; }
 const node = (id) => N[id] || { id, name: id };
 const shortName = (name) => String(name || '').replace(/\s*\((?:synthetic[^)]*|demo persona)\)\s*$/i, '');
 const nm = (id) => shortName(node(id).name || id);
+const fullName = (id) => shortName(node(id).name || id);
 const me = () => Object.values(N).find((n) => n.label === 'Person' && n.is_me) || { id: 'alex', name: 'Alex' };
 
-/* Source line for the nodes on a route: each distinct source_url with its as_of; synthetic nodes without a URL say so. */
+/* Source line for the nodes on a route: each distinct source_url with its as_of; synthetic nodes without a URL say so.
+   Something you pay for as an add-on through a product (Apple One via Verizon) is priced by that ADD_ON edge, so it
+   cites the add-on's source_url/as_of instead of its own page. */
 function sources(ids) {
   const seen = new Map(), notes = new Set();
   for (const id of ids) {
-    const n = node(id);
-    if (n.source_url) {
+    const n = node(id), a = ADD[id];
+    if (a && a.source_url) {
+      if (!seen.has(a.source_url)) seen.set(a.source_url, { url: a.source_url, as_of: a.as_of, name: `${fullName(id)} add-on via ${fullName(a.product)}` });
+    } else if (n.source_url) {
       if (!seen.has(n.source_url)) seen.set(n.source_url, { url: n.source_url, as_of: n.as_of, name: nm(id) });
     } else if (n.synthetic && n.label === 'Provider') notes.add(`${nm(id)} plan (synthetic)`);
     else if (n.source === 'data/persona.yaml' && n.label !== 'Person' && n.label !== 'LifeEvent') notes.add('your own entry (demo persona)');
@@ -129,8 +136,10 @@ function sourceLine(ids, { prefix = 'Source: ', extra } = {}) {
   parts.pop();
   return parts.length ? h('p', { class: 'fine src' }, prefix, parts) : null;
 }
-function asOfRange(ids) {
-  const ds = [...new Set(ids.map((id) => node(id).as_of).filter(Boolean))].sort();
+const asOfOf = (id) => (ADD[id] && ADD[id].as_of) || node(id).as_of;     // an add-on's date is its ADD_ON edge's
+function asOfRange(ids) { return asOfSpan(ids.map(asOfOf)); }
+function asOfSpan(dates) {
+  const ds = [...new Set(dates.filter(Boolean))].sort();
   if (!ds.length) return '';
   return ds.length === 1 || ds[0] === ds[ds.length - 1] ? day(ds[0], { year: true })
     : `${day(ds[0], { year: true })} to ${day(ds[ds.length - 1], { year: true })}`;
@@ -276,6 +285,7 @@ function openEmber(ask, trigger) {
         return h('div', { class: 'stack-xs' }, r.label ? h('span', { class: `rtag-inline rtag-${k}` }, r.label) : null,
           h('ol', { class: `path-list trail-${k}` }, [who, ...r.via, r.target || ask.target].map((x) => h('li', null, x))));
       }),
+      sourceLine(ask.ids || ask.routes.flatMap((r) => r.ids || [])),
       h('p', { class: 'mono fine' }, `Called ${ask.tool} on graph.rl`)),
     ask.follow && ask.follow.length ? h('div', { class: 'stack-sm' }, h('span', { class: 'label sm' }, 'Ask next'),
       ask.follow.map((f) => h('button', { type: 'button', class: 'follow', onclick: () => openEmber(f.ask()) }, f.label))) : null,
@@ -451,7 +461,7 @@ screens.duplicates = async () => {
         h('a', { class: 'btn', href: `#/cancel-ripple?product=${encodeURIComponent(g.item)}` }, 'Check what cancelling loses'),
         used.length ? h('span', { class: 'fine' }, `${nm(g.item)} also includes ${listText(used.map((x) => `${shortName(x.name)}, which you use ${x.you_use}`))}.`) : null),
       askBtn('Ask Ember why', () => ({ q: `Why drop ${nm(g.item)}?`, tool: 'duplicates()', target, routes,
-        a: [`You get ${listText(svcNames)} ${numberWord(keeps.length + 1)} ways: ${listText(keeps.map((k) => k.annual_cost ? `via ${nm(k.item)} (${money(k.annual_cost)}/yr)` : `included with ${nm(k.item)}`))}, and again through ${nm(g.item)} at ${money(r.annual_cost)}/yr${r.via_product ? `, billed through ${nm(r.via_product)}` : ''}. That's ${money(g.waste)}/yr paid twice.`,
+        a: [`You get ${listText(svcNames)} ${numberWord(keeps.length + 1)} ways: ${listText(keeps.map((k) => k.annual_cost ? `via ${nm(k.item)} (${money(k.annual_cost)}/yr)` : `included with ${nm(k.item)}`))}, and again through ${nm(g.item)} at ${money(r.annual_cost)}/yr${r.via_product ? `, billed through ${nm(r.via_product)}${ADD[g.item] ? ` as a ${money(ADD[g.item].monthly_price)}/mo add-on` : ''}` : ''}. That's ${money(g.waste)}/yr paid twice.`,
           used.length ? `It also gives you ${listText(used.map((x) => `${shortName(x.name)} (you use it ${x.you_use})`))}, which nothing else covers: Cancel ripple shows what you'd lose.` : 'Nothing you use goes away if you drop it.',
           guard ? `Keep ${nm(guard.item)}: it is ${guard.why}${renews ? `, and it renews ${day(renews.renews_on)}` : ''}.` : null] })),
       guard ? h('p', { class: 'notice warn' }, h('strong', null, 'Cancel one of these, not both.'),
@@ -546,7 +556,7 @@ screens.useit = async () => {
         a: [`${cap(plural(xs.length, 'credit or stipend', 'credits and stipends'))} reset by ${day(g0.date)}: ${listText([...xs].sort((a, b) => b.remaining - a.remaining).slice(0, 4).map((i) => `${money(i.remaining)} of ${shortName(i.name)}`))}${xs.length > 4 ? ' and a few smaller ones' : ''}.`,
           act.length ? `${cap(numberWord(act.length))} need${act.length === 1 ? 's' : ''} activating first: ${listText(act.map((i) => shortName(i.name)))}. Then the biggest: ${shortName(biggest.name)}.` : `Start with the biggest: ${shortName(biggest.name)}.`],
         routes: [...byFrom.entries()].map(([from, is]) => ({ kind: 'due', label: `FROM ${nm(from).toUpperCase()} · ${money(is.reduce((t, i) => t + i.remaining, 0))}`, via: [nm(from)],
-          target: listText(is.map((i) => shortName(i.name))) })), target: 'credits and stipends' };
+          target: listText(is.map((i) => shortName(i.name))) })), target: 'credits and stipends', ids: xs.flatMap((i) => [i.id, i.from_id]) };
     }),
     h('div', { class: 'legend', 'aria-hidden': 'true' }, h('span', null, h('span', { class: 'sw sw-used' }), 'Used'), h('span', null, h('span', { class: 'sw sw-left' }), 'Left to use')),
     h('div', { class: 'toggles', role: 'group', 'aria-label': 'Window' }, buttons),
@@ -613,7 +623,8 @@ screens.keep = async () => {
             plus.length ? `What counts: ${plus.map((r) => r.text).join('; ')}.` : 'Nothing it gives you adds value here.',
             zero.length ? `Adds nothing: ${zero.map((r) => r.text.replace(/^\$0 /, '')).join('; ')}.` : null],
           routes: it.reasons.filter((r) => r.route.length > 1).slice(0, 4).map((r) => ({ kind: r.points > 0 ? 'keep' : r.points < 0 ? 'paid' : 'plain',
-            label: r.points ? `${signed(r.points)}` : '$0', via: r.route.slice(1, -1).map(nm), target: nm(r.route[r.route.length - 1]) })) };
+            label: r.points ? `${signed(r.points)}` : '$0', via: r.route.slice(1, -1).map(nm), target: nm(r.route[r.route.length - 1]) })),
+          ids: ids };
       }),
       h('ul', { class: 'reasons' }, it.reasons.map((r) => h('li', null, h('span', { class: 'reason' }, r.text),
         h('span', { class: 'fine' }, [shortName(me().name), ...r.route.slice(1).map(nm)].join(' → '))))),
@@ -765,7 +776,7 @@ screens.trip = async () => {
           q: `Am I covered for ${catName(c.category)} in ${where}?`, tool: `am_i_covered(kind="${p.kind}")`, target: shortName(p.name),
           a: [`Yes. Your ${nm(p.product)} has ${shortName(p.name).toLowerCase()}${p.coverage ? `, ${p.coverage} coverage` : ''}${p.limit ? `, up to ${money(p.limit)}` : ''}.`,
             p.requires ? `It applies when you ${p.requires.replace(/^./, (x) => x.toLowerCase())}.` : null, p.conditions, p.notes],
-          routes: [{ kind: 'keep', label: 'YOUR CARD PROVIDES', via: [nm(p.product)] }],
+          routes: [{ kind: 'keep', label: 'YOUR CARD PROVIDES', via: [nm(p.product)] }], ids: [c.id, p.product],
           follow: todoAsks.slice(0, 1) }));
       }));
   });
@@ -878,7 +889,7 @@ screens.intake = async () => {
     try { c = await post('confirm_perks', { proposal_id: p.proposal_id }); } catch (e) { return fail(e); }
     if (!c.ok) return say(h('p', { class: 'notice warn' }, c.errors.join(' ')));
     cache.clear();
-    N = (await api('nodes')).nodes;
+    await loadNodes();
     await loadNav(); renderNav('intake');
     const fresh = c.duplicates.paid.filter((d) => c.new_duplicates.includes(d.id));
     say(h('div', { class: 'card lg saved' },
@@ -906,7 +917,7 @@ const numberWord = (n) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six',
 function shortSources(ids) {
   const { links, notes } = sources(ids);
   const hosts = [...new Set(links.map((l) => host(l.url)))];
-  const range = asOfRange(links.map((l) => [...Object.values(N)].find((n) => n.source_url === l.url)?.id).filter(Boolean));
+  const range = asOfSpan(links.map((l) => l.as_of));
   return 'Source: ' + [...hosts, ...notes].join(', ') + (range ? ' · ' + range : '');
 }
 function behind(q) {
@@ -979,7 +990,7 @@ async function render() {
   main.setAttribute('aria-busy', 'true');
   main.replaceChildren(h('p', { class: 'loading' }, 'Loading from your graph…'));
   try {
-    N = (await api('nodes')).nodes;
+    await loadNodes();
     await loadNav().catch(() => {});
     renderNav(screen.key);
     const fn = screens[screen.key];

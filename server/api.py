@@ -492,13 +492,22 @@ def plan_event(conn, event: str | None = None, kind: str | None = None, start=No
 # ---------------------------------------------------------------------------------------------------------------------
 # Thin read-only adapters for the web page (web/). They add no findings: they let the page show names, sources and
 # dates for the node ids that every route/path in the core results is made of. core.py and queries/ are unchanged.
-def nodes(conn) -> dict:
-    """{nodes: {id: {label, name, source_url, as_of, synthetic, ...}}} for every named node (no Usage rows)."""
+def nodes(conn, person: str | None = None) -> dict:
+    """{nodes: {id: {label, name, source_url, as_of, synthetic, ...}}} for every named node (no Usage rows), and
+    paid_add_ons: {target id: the ADD_ON edge's properties + product, target} for each add-on the person pays for
+    through a product (PAYS_FOR via_product). Its price is the add-on's, so the page cites the add-on's
+    source_url/as_of for it, not the bundle's own page."""
     out = {}
     for r in conn.execute("MATCH (n:Person|Provider|Product|Bundle|Service|Credit|Stipend|Protection|Discount|"
                           "LifeEvent|Category) RETURN labels(n)[0] AS label, properties(n) AS p"):
         out[r["p"]["id"]] = {**r["p"], "label": r["label"]}
-    return {"nodes": out}
+    add_ons = {}
+    for r in conn.execute("MATCH (me:Person {id: $person})-[pf:PAYS_FOR]->(t:Bundle|Service) "
+                          "WHERE pf.via_product IS NOT NULL "
+                          "MATCH (p:Product {id: pf.via_product})-[a:ADD_ON]->(t) "
+                          "RETURN p.id AS product, t.id AS target, properties(a) AS a", {"person": person or core.me()}):
+        add_ons[r["target"]] = {**r["a"], "product": r["product"], "target": r["target"]}
+    return {"nodes": out, "paid_add_ons": add_ons}
 
 
 def query_text(conn, file: str) -> dict:
@@ -540,7 +549,8 @@ REGISTRY = {
     "run_cypher": (run_cypher, "Read-only Cypher: labeled nodes only, LIMIT 100, always rolled back."),
     "propose_perks": (propose_perks, "Intake step 1: validate extracted perks, preview, proposal id. Writes nothing."),
     "confirm_perks": (confirm_perks, "Intake step 2: write a confirmed proposal (source='user')."),
-    "nodes": (nodes, "Page adapter: name, label, source_url, as_of of every node id that routes refer to."),
+    "nodes": (nodes, "Page adapter: name, label, source_url, as_of of every node id that routes refer to, and the "
+                     "ADD_ON edge (price, source_url, as_of) of each add-on the person pays for through a product."),
     "sample_guide": (sample_guide, "Page adapter: the demo benefits guide text (data/demo/northwind-benefits.txt)."),
     "query_text": (query_text, "Page adapter: the Cypher file behind a finding (queries/<file>.cypher)."),
 }

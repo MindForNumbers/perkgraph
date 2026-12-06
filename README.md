@@ -90,7 +90,9 @@ providers, joining at the service on the right. Green solid = keep, brick solid 
 amber = deadline, coral dashed = proposed by Ember, gray = plain. Under 600px wide each route becomes a vertical trail;
 screen readers get each route as a text list.
 
-The page reads route ids through `GET /api/nodes` (names, `source_url`, `as_of` of every node) and shows the Cypher
+The page reads route ids through `GET /api/nodes` (names, `source_url`, `as_of` of every node, plus the `ADD_ON` edge of
+each add-on Alex pays for through a product, so Apple One and the Disney bundle cite Verizon's add-on page and price, not
+their own) and shows the Cypher
 behind a finding through `GET /api/query_text?file=<query>`: read-only adapters in `server/api.py`.
 
 ## How PerkGraph uses Relate, and why

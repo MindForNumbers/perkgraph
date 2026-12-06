@@ -22,7 +22,9 @@ writes (source='user').
 
 - Every `route` / `lost_routes` / `remaining_routes` is a list of node **ids**, not names. `GET /api/nodes` returns
   `{nodes: {id: {label, name, source_url?, as_of?, synthetic?, ...every property}}}` for all named nodes, so the page
-  can show names and source lines.
+  can show names and source lines. It also returns `paid_add_ons: {target id: {product, target, monthly_price,
+  source_url, as_of, ...every ADD_ON property}}` for each add-on the person pays for through a product
+  (`PAYS_FOR.via_product`): the page cites that add-on's `source_url` / `as_of` for the target instead of its own page.
 - `duplicates`, `keep_or_cancel`, `cancel_ripple`, `expiring` and `plan_event` carry no `source_url` / `as_of`; the
   page looks them up in `nodes` for the products, bundles, credits and services on each route. Providers and
   Stipends have no `source_url` (the employer is synthetic), so their source line comes from `synthetic`.
