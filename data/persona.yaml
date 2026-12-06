@@ -56,6 +56,7 @@ uses:                              # (Person)-[:USES {freq, strength, last_used}
   - {service: local_gym_membership, freq: weekly, strength: 5, last_used: 2026-12-04}
   - {service: amazon_music_prime, freq: never, strength: 0}
   - {service: costco_member_pricing, freq: monthly, strength: 4}
+  - {service: prime_shipping, freq: weekly, strength: 5}
 
 activated:                         # (Person)-[:ACTIVATED {on}]->(Credit) or included service
   - {perk: apple_tv, product: chase_sapphire_reserve, "on": 2025-03-15}
@@ -70,8 +71,27 @@ usage:                             # (Usage {period, used_amount})-[:OF]->(Credi
   - {of: csr_dining_credit, period: 2026-H1, used_amount: 150}
   - {of: csr_dining_credit, period: 2026-H2, used_amount: 0}       # $150 expires Dec 31
   - {of: csr_stubhub_credit, period: 2026-H2, used_amount: 0}      # not activated; $150 expires Dec 31
+  # Jan–Nov 2026: a plausible synthetic year (Lyft skipped Apr and Aug; DoorDash skipped May)
+  - {of: csr_lyft_credit, period: 2026-01, used_amount: 10}
+  - {of: csr_lyft_credit, period: 2026-02, used_amount: 10}
+  - {of: csr_lyft_credit, period: 2026-03, used_amount: 10}
+  - {of: csr_lyft_credit, period: 2026-05, used_amount: 10}
+  - {of: csr_lyft_credit, period: 2026-06, used_amount: 10}
+  - {of: csr_lyft_credit, period: 2026-07, used_amount: 10}
+  - {of: csr_lyft_credit, period: 2026-09, used_amount: 10}
+  - {of: csr_lyft_credit, period: 2026-10, used_amount: 10}
   - {of: csr_lyft_credit, period: 2026-11, used_amount: 10}
   - {of: csr_lyft_credit, period: 2026-12, used_amount: 0}
+  - {of: csr_doordash_promos, period: 2026-01, used_amount: 35}
+  - {of: csr_doordash_promos, period: 2026-02, used_amount: 25}
+  - {of: csr_doordash_promos, period: 2026-03, used_amount: 15}
+  - {of: csr_doordash_promos, period: 2026-04, used_amount: 35}
+  - {of: csr_doordash_promos, period: 2026-06, used_amount: 20}
+  - {of: csr_doordash_promos, period: 2026-07, used_amount: 35}
+  - {of: csr_doordash_promos, period: 2026-08, used_amount: 15}
+  - {of: csr_doordash_promos, period: 2026-09, used_amount: 30}
+  - {of: csr_doordash_promos, period: 2026-10, used_amount: 25}
+  - {of: csr_doordash_promos, period: 2026-11, used_amount: 35}
   - {of: csr_doordash_promos, period: 2026-12, used_amount: 15}
   - {of: nw_wellness_stipend, period: 2026-12, used_amount: 0}     # $50 lapses Dec 31
   - {of: nw_learning_budget, period: 2026, used_amount: 250}       # $750 lapses Dec 31

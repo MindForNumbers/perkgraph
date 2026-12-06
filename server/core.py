@@ -36,6 +36,7 @@ GOALS = {
 FULL_USE_STRENGTH = 5.0    # effective strength at which a perk counts at full value (favorites always do)
 FAVORITE_STRENGTH = 4.0
 PERK_CAP = 2.0
+CLOSE_CALL_MIN, CLOSE_CALL_PCT = 25.0, 0.05   # |score| <= max($25, 5% of the item's annual fee)
 
 
 def _persona() -> dict:
@@ -153,9 +154,12 @@ def keep_or_cancel(conn, goal: str | None = None, item: str | None = None,
             it["reasons"].append({"points": -w["product"], "text": f"−{w['product']} one more product to manage",
                                   "route": [who, it["item"]]})
         it["score"] = round(it["score"], 2)
+        fee = next((r["amount"] for r in rows if r["item"] == it["item"] and r["reason"] == "fee"), None) or 0
+        close = max(CLOSE_CALL_MIN, CLOSE_CALL_PCT * fee)
         it["verdict"] = ("price not listed" if "unpriced" in it["flags"]
                          else "not enough data" if "no_value" in it["flags"]
-                         else "keep" if it["score"] >= 0 else "consider cancelling")
+                         else "close call" if abs(it["score"]) <= close
+                         else "keep" if it["score"] > 0 else "consider cancelling")
     # Two "consider cancelling" items that are each other's only other route to a service I use: warn on both.
     cancel = {k for k, v in items.items() if v["verdict"] == "consider cancelling"}
     seen = set()
