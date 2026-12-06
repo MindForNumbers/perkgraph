@@ -14,6 +14,7 @@ Findings are informational, not financial advice.
 """
 from __future__ import annotations
 
+import difflib
 import json
 import os
 import re
@@ -112,6 +113,41 @@ def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")[:48]
 
 
+# Words people (or the agent) use for a category -> the existing Category id it means. Intake maps to these before it
+# would create a category; anything not here is matched by name (plural, prefix, close spelling), and only a word with
+# nothing close becomes a new Category.
+CATEGORY_ALIASES = {
+    "gym": "fitness", "gyms": "fitness", "gym_membership": "fitness", "health_club": "fitness", "workout": "fitness",
+    "exercise": "fitness", "yoga": "fitness", "fitness_class": "fitness", "sport": "sports",
+    "mental_health": "wellness", "meditation": "wellness", "therapy": "wellness", "wellbeing": "wellness",
+    "medical": "health", "healthcare": "health", "dental": "health", "vision": "health",
+    "food_delivery": "delivery", "grocery_delivery": "delivery", "restaurant": "dining", "restaurants": "dining",
+    "food": "dining", "video": "streaming", "tv": "streaming", "video_streaming": "streaming",
+    "books": "reading", "ebooks": "reading", "audiobooks": "reading", "library": "reading",
+    "storage": "cloud_storage", "cloud": "cloud_storage", "education": "learning", "courses": "learning",
+    "training": "learning", "transit": "commute", "parking": "commute", "car": "auto", "car_rental": "rental_car",
+    "uber": "rideshare", "lyft": "rideshare", "gas": "fuel", "flights": "travel", "airline": "travel",
+    "hotel": "travel", "hotels": "travel", "lounge": "travel", "games": "gaming", "401k": "retirement",
+    "mobile": "phone", "cell_phone": "phone", "groceries": "shopping", "retail": "shopping",
+}
+
+
+def map_category(conn, raw: str) -> tuple[str, str]:
+    """(category id, how): 'exact' | 'mapped' (an existing category it means) | 'new' (nothing close exists)."""
+    want = _slug(raw)
+    known = {r["id"]: (r["name"] or "") for r in conn.execute("MATCH (c:Category) RETURN c.id AS id, c.name AS name")}
+    if want in known:
+        return want, "exact"
+    alias = CATEGORY_ALIASES.get(want) or CATEGORY_ALIASES.get(want.rstrip("s"))
+    if alias in known:
+        return alias, "mapped"
+    for k, name in known.items():                         # gyms -> gym, fitness_classes -> fitness, "Rental car"
+        if want.rstrip("s") == k.rstrip("s") or _slug(name) == want or want.startswith(k + "_"):
+            return k, "mapped"
+    close = difflib.get_close_matches(want, list(known), n=1, cutoff=0.8)   # spelling: "fitnes", "stremaing"
+    return (close[0], "mapped") if close else (want, "new")
+
+
 def _one(conn, q: str, **p):
     rows = [dict(r) for r in conn.execute(q, p)]
     return rows[0] if rows else None
@@ -194,14 +230,23 @@ def propose_perks(conn, items: list[dict], person: str | None = None) -> dict:
             errors.append(f"{where}: id {nid!r} already belongs to a curated {clash['label']}"); continue
         if create:
             ops.append({"op": "node", "label": label, "id": nid, "props": props})
-        if t == "Service" and create and it.get("category"):
+        cat_raw = it.get("kind") if t == "Protection" else it.get("category")
+        cat = None
+        if cat_raw:
+            if t == "Protection":
+                cat, how = _slug(cat_raw), "exact"      # kind is validated against PROTECTION_KINDS above
+            else:
+                cat, how = map_category(conn, cat_raw)
+            if how == "mapped":
+                warnings.append(f"{where}: category {cat_raw!r} mapped to existing category {cat!r}")
+        if t == "Service" and create and cat:
             # A service I already use or pay for in the same category may be the same one ("Is your current gym a
             # partner gym?"): ask before creating a second node; linking it is what exposes a paid duplicate.
             for s in conn.execute(
                     "MATCH (me:Person {id: $me}), (s:Service)-[:IN_CATEGORY]->(c:Category {id: $cat}) "
                     "WHERE s.id <> $id AND (EXISTS { (me)-[:USES]->(s) } OR EXISTS { (me)-[:PAYS_FOR]->(s) }) "
                     "RETURN s.id AS id, s.name AS name, EXISTS { (me)-[:PAYS_FOR]->(s) } AS paid ORDER BY s.id LIMIT 5",
-                    {"me": who, "cat": _slug(it["category"]), "id": nid}):
+                    {"me": who, "cat": cat, "id": nid}):
                 questions.append({
                     "item": n + 1, "name": name, "existing_id": s["id"], "existing_name": s["name"],
                     "you_pay_for_it": s["paid"],
@@ -210,12 +255,17 @@ def propose_perks(conn, items: list[dict], person: str | None = None) -> dict:
                     "if_no": "confirm this proposal as is"})
         ops.append({"op": "rel", "type": ATTACH[host_label], "from": [host_label, src], "to": [label, nid],
                     "props": {k: v for k, v in (("needs_activation", it.get("needs_activation")),) if v is not None}})
-        cat = it.get("kind") if t == "Protection" else it.get("category")
+        if cat and not create and _one(conn, "MATCH (s:Service {id: $id})-[:IN_CATEGORY]->(c:Category) "
+                                             "RETURN c.id AS id LIMIT 1", id=nid):
+            cat = None                                  # linking a curated service: its category stays as curated
+        cat_note = ""
         if cat:
-            cat = _slug(cat)
             if not _one(conn, "MATCH (c:Category {id: $id}) RETURN c.id AS id", id=cat):
-                warnings.append(f"{where}: new category {cat!r}")
+                warnings.append(f"{where}: creates a new category {cat!r} (no existing category is close)")
                 ops.append({"op": "node", "label": "Category", "id": cat, "props": {"name": cat.replace("_", " ")}})
+                cat_note = " (new category: nothing close exists)"
+            elif _slug(cat_raw) != cat:
+                cat_note = f" (you said {cat_raw!r})"
             rel = "IN_CATEGORY" if t in ("Service", "Protection") else "APPLIES_TO"
             ops.append({"op": "rel", "type": rel, "from": [label, nid], "to": ["Category", cat], "props": {}})
         if t == "Protection" and it.get("requires"):
@@ -223,7 +273,7 @@ def propose_perks(conn, items: list[dict], person: str | None = None) -> dict:
                         "props": {"condition": it["requires"]}})
         lines.append(f"{'create' if create else 'link'} {t} {name!r} ({nid}) from {src}"
                      + (f", {it.get('amount')}/{it.get('period')}" if it.get("amount") else "")
-                     + (f", use by {use_by}" if use_by else "") + (f", category {cat}" if cat else ""))
+                     + (f", use by {use_by}" if use_by else "") + (f", category {cat}{cat_note}" if cat else ""))
     if errors:
         return {"ok": False, "errors": errors, "warnings": warnings, "preview": lines}
     pid = uuid.uuid4().hex[:12]

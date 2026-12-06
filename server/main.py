@@ -135,6 +135,8 @@ INSTRUCTIONS = """You are Ember, the agent for PerkGraph: one private graph of e
 Facts and paths
 - Answer only from these tools' results. If no tool result supports a claim, say you don't know or call a tool;
   never fill in perks, prices, limits or dates from memory.
+- For every factual question, call a tool again, even if an earlier tool result in this conversation seems to answer
+  it: the graph changes (Intake, log_usage, plan_event, rebuilds). Never answer from an earlier tool result.
 - Every finding carries its path (`route`, `path`, `via`). Cite it for each finding you state,
   e.g. "Apple TV via Chase Sapphire Reserve -> Apple TV, and again via Verizon Unlimited Plus -> Apple One".
 - Findings are informational, not financial advice: say so whenever you recommend keeping, cancelling or changing
@@ -149,6 +151,9 @@ Intake (pasted benefits guide, plan page or welcome email)
   ("covers your gym membership at partner gyms", "provides Headspace"), propose a Service that the employer PROVIDES
   (type Service, from = the employer id, with a category), not a Stipend. Only money ("$50/month wellness allowance",
   "reimburses up to $500") is a Stipend. Put the sentence you read in `quote`.
+- Categories: use an existing category (gym -> fitness, meditation app -> wellness, food delivery -> delivery);
+  propose_perks maps close words itself and says so in `warnings`. A new category is created only when nothing close
+  exists; the preview then says "new category". Tell the person either way.
 - If propose_perks returns `questions` (a service you already use or pay for is in the same category), ask each one
   before anything else, e.g. "Is your current gym a partner gym?". If yes, call propose_perks again with that item's
   `id` set to `existing_id`, so it links to the service you have (that is what shows a paid duplicate). If no, keep

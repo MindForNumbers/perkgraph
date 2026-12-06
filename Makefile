@@ -1,6 +1,6 @@
 PY ?= python3
 
-.PHONY: smoke check graph demo serve test
+.PHONY: smoke check graph reset demo serve test
 
 smoke:  ## Relate feature smoke tests (in-memory)
 	$(PY) scripts/smoke_test.py --write
@@ -10,6 +10,12 @@ check:  ## validate data/providers/*.yaml (source_url, as_of, references)
 
 graph: check  ## build graph.rl from data/providers/*.yaml + data/persona.yaml
 	$(PY) importers/import_all.py --out graph.rl
+
+reset:  ## demo starts clean: delete private/user_perks.yaml (your confirmed Intake perks) and rebuild graph.rl
+	@[ ! -e graph.rl ] || relate --database graph.rl --read-only --mode table "RETURN 1" >/dev/null 2>&1 || \
+	  { echo "graph.rl is open in another process (the MCP server or make serve): stop it first" >&2; exit 1; }
+	rm -f private/user_perks.yaml
+	$(MAKE) graph
 
 demo:   ## print every finding with its path (reads graph.rl; stop the server first)
 	$(PY) -m server.demo

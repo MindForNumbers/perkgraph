@@ -137,3 +137,42 @@ def test_plan_event_creates_life_event(conn):
                 {"kind": "trip", "start": "2027-01-01", "categories": ["unicorns"]},
                 {"kind": "trip", "start": "2027-01-05", "end": "2027-01-01", "categories": ["travel"]}):
         assert not api.plan_event(conn, **bad)["ok"]
+
+
+def test_persona_synthetic_service_keeps_its_category(conn):
+    # importer: a persona synthetic_service gets IN_CATEGORY to its category (gym -> fitness)
+    sys.path.insert(0, str(core.ROOT / "importers"))
+    import import_all
+    g = import_all.Graph()
+    files = sorted((core.ROOT / "data" / "providers").glob("*.yaml"))
+    import_all.load_persona(g, core.ROOT / "data" / "persona.yaml", files,
+                            import_all.load_providers(g, files))
+    assert {"a": "local_gym_membership", "b": "fitness", "props": {"source": "data/persona.yaml"}} \
+        in g.rels[("IN_CATEGORY", "Service", "Category")]
+    # and in graph.rl (a copy of the committed store)
+    cats = [r["c"] for r in conn.execute("MATCH (:Service {id: 'local_gym_membership'})-[:IN_CATEGORY]->(c:Category) "
+                                         "RETURN c.id AS c")]
+    assert cats == ["fitness"]
+
+
+def test_intake_maps_to_existing_category(conn):
+    # "gym" is not a category: map to fitness, say so, and still ask about the gym I pay for
+    p = api.propose_perks(conn, [{**PARTNER_GYM, "category": "Gym memberships"}])
+    assert p["ok"] and "category fitness (you said 'Gym memberships')" in p["preview"][0]
+    assert any("mapped to existing category 'fitness'" in w for w in p["warnings"])
+    assert [q["existing_id"] for q in p["questions"]] == ["local_gym_membership"]
+    assert not [op for op in api._proposals[p["proposal_id"]]["ops"] if op.get("label") == "Category"]
+    # close spelling and plural
+    assert api.map_category(conn, "fitnes") == ("fitness", "mapped")
+    assert api.map_category(conn, "Meditation") == ("wellness", "mapped")
+    assert api.map_category(conn, "dining") == ("dining", "exact")
+
+    # linking an existing curated service never adds a category to it
+    p = api.propose_perks(conn, [{**PARTNER_GYM, "id": "local_gym_membership", "category": "gym"}])
+    assert p["ok"] and not [op for op in api._proposals[p["proposal_id"]]["ops"] if op.get("type") == "IN_CATEGORY"]
+
+    # nothing close: a new category, and the preview says so
+    p = api.propose_perks(conn, [{"type": "Service", "name": "Pet insurance", "from": "northwind_labs",
+                                  "category": "pet insurance", "quote": "Northwind provides pet insurance."}])
+    assert p["ok"] and "category pet_insurance (new category: nothing close exists)" in p["preview"][0]
+    assert any("creates a new category 'pet_insurance'" in w for w in p["warnings"])

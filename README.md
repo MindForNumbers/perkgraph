@@ -28,6 +28,7 @@ pip install -r requirements.txt    # Python 3.11+
 make check                         # validates data/providers/*.yaml
 make smoke                         # Relate feature smoke tests
 make graph                         # check, then build graph.rl from data/ (fresh build each time)
+make reset                         # delete private/user_perks.yaml and rebuild graph.rl: the demo starts clean
 make test                          # one pytest per core question, against graph.rl
 python3 -m server.core             # questions 1–9 for the demo persona
 PERKGRAPH_TODAY=2026-12-20 python3 -m server.core   # "today" defaults to demo_today in data/persona.yaml
@@ -114,7 +115,8 @@ findings are informational, not financial advice.
 
 Your own perks: `confirm_perks` also appends to `private/user_perks.yaml` (gitignored, local only), and `make graph`
 loads it when present, so a rebuild keeps them. A `graph.rl` built with that file holds your own perks: don't commit
-it. Logged usage and life events created by `plan_event` live only in `graph.rl`.
+it. Logged usage and life events created by `plan_event` live only in `graph.rl`. `make reset` deletes that file and
+rebuilds, so the demo starts clean (stop the MCP server or `make serve` first; it refuses while graph.rl is open).
 
 ## Relate version
 

@@ -278,6 +278,16 @@ the person says yes; never claim to cancel, buy or send anything; findings are i
   USES or PAYS_FOR comes back in `questions` ("Is your current Neighborhood gym membership the same as the Partner gym
   membership from northwind_labs?"); on yes the agent re-proposes with `id` = that service, which links it (e.g.
   linking `local_gym_membership` makes it a $540/yr paid duplicate: employer route $0 vs $45/mo direct).
+- Intake categories (Dec 6): `propose_perks` maps a category to an existing Category before it would create one:
+  exact id, then `CATEGORY_ALIASES` in `server/api.py` (gym → fitness, meditation → wellness, food delivery →
+  delivery, ...), then name match (plural, `<id>_...` prefix, close spelling via difflib, cutoff 0.8). A mapped
+  category is reported in `warnings` and the preview ("category fitness (you said 'gym')"); a new Category is created
+  only when nothing is close, and the preview says "new category: nothing close exists". Linking an existing curated
+  service never adds a category edge to it. The MCP instructions also say: for every factual question call a tool
+  again; never answer from an earlier tool result.
+- Category is an edge, not a property: every Service (provider data and persona `synthetic_services`) gets
+  `(s)-[:IN_CATEGORY]->(c:Category)`; there is no `s.category` property. Read it with
+  `MATCH (s:Service)-[:IN_CATEGORY]->(c:Category)`.
 - `log_usage(item, amount?, date?)` (Dec 6): a Service → `(me)-[:USES]->(s)` strength +1 capped at 10, `last_used` =
   date (never moved backwards; MERGE creates the edge with source='user'). A Credit (of a product I hold) or Stipend
   (from my employer) → `amount` (required) added to the Usage row for date's period (Q2 labels: `2026-12`, `2026-H2`,
