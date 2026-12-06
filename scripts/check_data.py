@@ -20,6 +20,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+PERIODS = {"monthly", "quarterly", "half_year", "annual", "anniversary_year", "every_4_years", "per_booking", "once"}
 SOURCED = ["products", "bundles", "includes", "credits", "discounts", "add_ons", "protections"]
 
 
@@ -67,6 +68,8 @@ def main() -> int:
             for i, item in enumerate(doc.get(section, [])):
                 counts[section] += 1
                 label = item.get("id") or item.get("service") or item.get("target") or i
+                if section in ("credits", "stipends") and item.get("period") not in PERIODS:
+                    errors.append(f"{f.name}: {section}[{label}] period {item.get('period')!r} not in {sorted(PERIODS)}")
                 for key in ("use_by", "expires_on"):
                     if key in item and not isinstance(item[key], date):
                         errors.append(f"{f.name}: {section}[{label}] {key} must be a date (or absent), got {item[key]!r}")

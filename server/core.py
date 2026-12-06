@@ -25,15 +25,17 @@ PERSONA = ROOT / "data" / "persona.yaml"
 
 # Goal presets ($w). fee/perk/credit scale those reasons; favorite multiplies perks I use a lot
 # (effective strength >= FAVORITE_STRENGTH); travel multiplies travel perks and credits; product is a flat
-# per-item penalty ("one more thing to manage").
+# per-item penalty ("one more thing to manage"). A perk's combined multiplier is capped at PERK_CAP, so its weighted
+# value is never more than 2x its unweighted value (value x use).
 GOALS = {
     "save_most":       {"fee": 1.0, "perk": 1.0,  "credit": 1.0,  "favorite": 1.0, "travel": 1.0, "product": 0},
-    "keep_favorites":  {"fee": 0.5, "perk": 1.0,  "credit": 1.0,  "favorite": 3.0, "travel": 1.0, "product": 0},
+    "keep_favorites":  {"fee": 0.5, "perk": 1.0,  "credit": 1.0,  "favorite": 2.0, "travel": 1.0, "product": 0},
     "travel":          {"fee": 1.0, "perk": 1.0,  "credit": 1.0,  "favorite": 1.0, "travel": 2.0, "product": 0},
-    "fewest_products": {"fee": 1.0, "perk": 0.75, "credit": 0.75, "favorite": 1.0, "travel": 1.0, "product": 50},
+    "fewest_products": {"fee": 1.0, "perk": 0.75, "credit": 0.75, "favorite": 2.0, "travel": 1.0, "product": 50},
 }
-FULL_USE_STRENGTH = 5.0    # effective strength at which a perk counts at full value
+FULL_USE_STRENGTH = 5.0    # effective strength at which a perk counts at full value (favorites always do)
 FAVORITE_STRENGTH = 4.0
+PERK_CAP = 2.0
 
 
 def _persona() -> dict:
@@ -99,57 +101,80 @@ def cancel_ripple(conn, item: str, person: str | None = None) -> dict:
 
 
 # Q7 ------------------------------------------------------------------------------------------------------------------
-def _reason(r: dict, w: dict) -> tuple[float, str]:
+def _reason(r: dict, w: dict) -> tuple[float, str, str | None]:
+    """(points, sentence, flag); flag is 'unpriced' (fee unknown) or 'no_value' (a used perk without a value)."""
     name, amt = r["target_name"], r["amount"]
     if r["reason"] == "fee":
         if amt is None:
-            return 0.0, f"{name}: price not listed yet"
-        return -w["fee"] * amt, f"−{money(amt)}/yr fee"
+            return 0.0, f"{name}: price not listed yet", "unpriced"
+        return -w["fee"] * amt, f"−{money(amt)}/yr fee", None
     if r["reason"] == "credit":
         if r["needs_activation"] and not r["activated"]:
-            return 0.0, f"$0 {name}: not activated"
+            return 0.0, f"$0 {name}: not activated", None
         if not amt:
-            return 0.0, f"$0 {name}: none used this year"
+            return 0.0, f"$0 {name}: none used this year", None
         k = w["credit"] * (w["travel"] if r["travel"] else 1)
-        return k * amt, f"+{money(k * amt)} {name} used this year"
+        return k * amt, f"+{money(k * amt)} {name} used this year", None
     # perk
     if r["covered_by"]:
-        return 0.0, f"$0 {name}: also via {r['covered_by']}, no extra value"
+        return 0.0, f"$0 {name}: also via {r['covered_by']}, no extra value", None
     eff = r["effective_strength"] or 0
     if eff == 0:
-        return 0.0, f"$0 {name}: not used"
+        return 0.0, f"$0 {name}: not used", None
     if amt is None:
-        return 0.0, f"$0 {name}: you use it ({r['freq']}), value not listed"
-    use = min(1.0, eff / FULL_USE_STRENGTH)
-    k = w["perk"] * (w["favorite"] if eff >= FAVORITE_STRENGTH else 1) * (w["travel"] if r["travel"] else 1)
-    pts = k * amt * use
+        return 0.0, f"$0 {name}: you use it ({r['freq']}), value not listed", "no_value"
+    favorite = eff >= FAVORITE_STRENGTH
+    use = 1.0 if favorite else min(1.0, eff / FULL_USE_STRENGTH)
+    k = w["perk"] * (w["favorite"] if favorite else 1) * (w["travel"] if r["travel"] else 1)
+    pts = min(k, PERK_CAP) * amt * use
     faded = r["days_since"] is not None and r["days_since"] >= 60
     how = f"not used in {r['days_since']} days" if faded else f"you use it ({r['freq']})"
-    return pts, f"+{money(pts)} {name}, {how}"
+    return pts, f"+{money(pts)} {name}, {how}", None
 
 
 def keep_or_cancel(conn, goal: str | None = None, item: str | None = None,
                    person: str | None = None, on: date | None = None) -> list[dict]:
     goal = goal or _persona()["person"]["goal"]
     w = GOALS[goal]
-    rows = run(conn, "q7_keep_or_cancel", person=person or me(), today=on or today())
+    who = person or me()
+    rows = run(conn, "q7_keep_or_cancel", person=who, today=on or today())
     items: dict[str, dict] = {}
     for r in rows:
         it = items.setdefault(r["item"], {"item": r["item"], "name": r["item_name"], "owner": r["item_owner"],
-                                          "goal": goal, "score": 0.0, "reasons": []})
-        pts, text = _reason(r, w)
+                                          "goal": goal, "score": 0.0, "reasons": [], "flags": set()})
+        pts, text, flag = _reason(r, w)
         it["score"] += pts
         it["reasons"].append({"points": round(pts, 2), "text": text, "route": r["route"]})
+        if flag:
+            it["flags"].add(flag)
     for it in items.values():
         if w["product"]:
             it["score"] -= w["product"]
             it["reasons"].append({"points": -w["product"], "text": f"−{w['product']} one more product to manage",
-                                  "route": [person or me(), it["item"]]})
+                                  "route": [who, it["item"]]})
         it["score"] = round(it["score"], 2)
-        it["reasons"].sort(key=lambda x: -abs(x["points"]))
-        unpriced = any(r["text"].endswith("price not listed yet") for r in it["reasons"])
-        it["verdict"] = ("price not listed" if unpriced
+        it["verdict"] = ("price not listed" if "unpriced" in it["flags"]
+                         else "not enough data" if "no_value" in it["flags"]
                          else "keep" if it["score"] >= 0 else "consider cancelling")
+    # Two "consider cancelling" items that are each other's only other route to a service I use: warn on both.
+    cancel = {k for k, v in items.items() if v["verdict"] == "consider cancelling"}
+    seen = set()
+    for r in rows:
+        if r["reason"] != "perk" or not (r["effective_strength"] or 0) or not r["route_items"]:
+            continue
+        routes = set(r["route_items"])
+        if len(routes) == 2 and routes <= cancel and (r["target"], *sorted(routes)) not in seen:
+            seen.add((r["target"], *sorted(routes)))
+            a, b = sorted(routes)
+            for this, other in ((a, b), (b, a)):
+                via = (f"paying for {r['target_name']} directly" if other == r["target"] else items[other]["name"])
+                items[this]["reasons"].append({
+                    "points": 0.0,
+                    "text": f"Cancel one of these, not both: {via} is your only other route to {r['target_name']}",
+                    "route": [who, other, r["target"]]})
+    for it in items.values():
+        it["reasons"].sort(key=lambda x: -abs(x["points"]))
+        del it["flags"]
     out = sorted(items.values(), key=lambda x: x["score"])
     return [x for x in out if x["item"] == item] if item else out
 

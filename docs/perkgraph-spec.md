@@ -90,11 +90,13 @@ Nodes (every node: stable `id`, `source`):
 - `Bundle` {id, name, monthly_price}                                — e.g. Apple One, Disney Bundle
 - `Service` {id, name, tier, retail_monthly}                        — e.g. Apple TV, Disney+ (ads), DashPass, Priority Pass
 - `Protection` {id, kind: rental_car|phone|extended_warranty|purchase|travel|roadside, limit, conditions}
-- `Credit` {id, name, amount, period: monthly|half_year|annual|once, resets_on, needs_activation, expires_on}
+- `Credit` {id, name, amount, period: monthly|quarterly|half_year|annual|anniversary_year|every_4_years|per_booking|once,
+  resets_on, needs_activation, expires_on}
 - `Stipend` {id, name, amount, period, use_by}                      — employer wellness/learning/phone, FSA
   Deadline rule (Credit and Stipend): `use_by` is a date or absent. When absent, the deadline is the end of the current
   calendar period for `$today`: monthly → last day of the month, half_year → Jun 30 / Dec 31, quarterly → quarter end,
-  annual → Dec 31. A Credit's `expires_on` (program end) caps it. Other periods (every_4_years, per_booking) have none.
+  annual → Dec 31, anniversary_year → the next anniversary of the person's `HAS.renews_on` for that product (period
+  label `<start>..<end>`, e.g. `2026-03-10..2027-03-10`). A Credit's `expires_on` (program end) caps it. Other periods (every_4_years, per_booking) have none.
 - `Discount` {id, name, pct_or_amount, conditions}
 - `Category` {id, name}                                             — streaming, delivery, travel, fitness, learning, …
 - `Usage` {id, period, used_amount}                                — synthetic usage history (period: 2026-12, 2026-H2, 2026);
@@ -147,7 +149,7 @@ because the product is held for other reasons. Keep = cheapest route (ties: item
 redundant paid route once (Apple One duplicates Apple TV and Apple Music: $180, not $360). Protections overlap by
 `kind` across held products and are always "covered twice, nothing to cancel".
 Q2 statuses (`q2_unused_expiring.cypher`): not_activated | unused | partly_used | no_usage_logged (no Usage record for the
-current period label: `2026-12`, `2026-H2`, `2026-Q4`, `2026`). "At stake" sums the first three; no_usage_logged is
+current period label: `2026-12`, `2026-H2`, `2026-Q4`, `2026`, `2026-03-10..2027-03-10`). "At stake" sums the first three; no_usage_logged is
 listed but not counted.
 
 ## Today
@@ -160,21 +162,26 @@ Relate has no GDS/APOC: these are Cypher patterns + aggregation, or small Python
   "−$180/yr duplicate via Verizon Apple One", "−$795 annual fee").
 - Goal presets ($w weights): Save the most, Keep my favorites, Travel-heavy, Fewest products.
   Implemented Dec 5 (`queries/q7_keep_or_cancel.cypher` returns one row per reason with its path; `server/core.py`
-  weighs and sums). Items: products held + bundles/services paid for (employer perks are not keep/cancel items).
-  Reasons: fee (−annual cost), perk (+value x min(1, effective_strength / 5); value = route's INCLUDES value_annual,
-  else my bundle price split evenly over its services, else retail; $0 when the route is the redundant one in Q1, or
-  the perk is a lower tier reached by SUPERSET_OF), credit (+amount used in $today's calendar year).
-  Weights: fee, perk, credit scale those reasons; favorite (effective strength >= 4) and travel multiply perks;
-  product is a flat penalty per item.
+  weighs and sums). Items: products held + bundles/services paid for. Not items: employer perks, and products of kind
+  phone_plan, health_plan, library_card (their perks still count as routes everywhere).
+  Reasons: fee (−annual cost), perk (+value x use; value = route's INCLUDES value_annual, else my bundle price split
+  evenly over its services, else retail = the cheaper of retail_monthly x 12 and retail_annual; use = 1 for a favorite
+  (effective strength >= 4), else min(1, effective_strength / 5); $0 when the route is the redundant one in Q1, or the
+  perk is a lower tier reached by SUPERSET_OF), credit (+amount used in $today's calendar year, or in the current
+  anniversary period for anniversary_year credits).
+  Weights: fee, perk, credit scale those reasons; favorite and travel multiply perks, capped so a perk's weighted value is
+  at most 2x its unweighted value (value x use); product is a flat penalty per item.
 
   | goal | fee | perk | credit | favorite | travel | product |
   | --- | --- | --- | --- | --- | --- | --- |
   | save_most | 1 | 1 | 1 | 1 | 1 | 0 |
-  | keep_favorites | 0.5 | 1 | 1 | 3 | 1 | 0 |
+  | keep_favorites | 0.5 | 1 | 1 | 2 | 1 | 0 |
   | travel | 1 | 1 | 1 | 1 | 2 | 0 |
-  | fewest_products | 1 | 0.75 | 0.75 | 1 | 1 | 50 |
+  | fewest_products | 1 | 0.75 | 0.75 | 2 | 1 | 50 |
 
-  Verdict: score >= 0 keep, else consider cancelling; "price not listed" when the item's fee is unknown.
+  Verdict: "price not listed" if the item's fee is unknown; else "not enough data" if a perk I use has no value; else
+  score >= 0 keep, otherwise consider cancelling. When two "consider cancelling" items are each other's only other
+  route to a service I use (Peacock direct vs Walmart+), both get a $0 reason "Cancel one of these, not both".
 - Usage fade: effective strength = strength × 0.5^(days_since_last_used / 90) → "You pay for Max but haven't used it
   in 74 days." Logging a use strengthens USES (+1, capped) and resets last_used (Hebbian).
 - Perk calendar rhythm (Director): peaks at half-year resets (Jun 30, Dec 31), renewals, FSA/stipend deadlines and

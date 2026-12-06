@@ -1,6 +1,7 @@
 # Retail and delivery memberships — curated from public pages. Informational only.
 # Amazon's own pages block automated reading; Prime figures come from Amazon's newsroom (aboutamazon.com).
-# DashPass standalone pricing could not be read (doordash.com refused); DashPass appears only via Sapphire Reserve.
+# DashPass standalone price is in chase-sapphire-reserve.yaml (from DoorDash's help page).
+# Prime Video (With Ads) standalone price is from dealnews coverage; Amazon's own page was not readable.
 
 provider:
   id: memberships
@@ -60,7 +61,12 @@ products:
     as_of: 2026-12-05
 
 services:
-  - {id: prime_video_ads, name: Prime Video (With Ads), category: streaming}
+  - id: prime_video_ads
+    name: Prime Video (With Ads)
+    category: streaming
+    retail_monthly: 8.99
+    source_url: https://www.dealnews.com/features/streaming/prime-video/
+    as_of: 2026-12-05
   - {id: prime_video_ultra, name: Prime Video Ultra (ad-free + 4K), category: streaming}
   - {id: amazon_music_prime, name: Amazon Music Prime, category: music}
   - {id: grubhub_plus, name: Grubhub+, category: delivery}

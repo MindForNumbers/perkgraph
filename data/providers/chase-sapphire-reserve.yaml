@@ -29,6 +29,10 @@ services:
   - id: dashpass
     name: DashPass
     category: delivery
+    retail_monthly: 9.99
+    retail_annual: 96
+    source_url: https://help.doordash.com/en-us/consumers/article/what-is-dashpass?ctry=US
+    as_of: 2026-12-05
   - id: priority_pass_select
     name: Priority Pass Select
     category: travel
@@ -78,7 +82,7 @@ credits:                        # (Product)-[:INCLUDES]->(Credit)-[:APPLIES_TO]-
     product: chase_sapphire_reserve
     name: Annual travel credit
     amount: 300
-    period: annual              # per account anniversary year
+    period: anniversary_year    # resets on the account anniversary (HAS.renews_on)
     needs_activation: false
     applies_to: {category: travel}
     source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve

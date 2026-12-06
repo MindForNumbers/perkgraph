@@ -1,28 +1,36 @@
 // Q2 Unused & expiring: credits, stipends and perks that are unactivated, unused, or lapse within $days.
 // Params: $person, $today (YYYY-MM-DD), $days
 // Deadline rule (spec): use_by if set, else the end of the current calendar period for $today
-// (monthly / half_year / quarterly / annual); a Credit's expires_on (program end) caps it.
-// Usage in the current period = Usage nodes whose period label matches ('2026-12', '2026-H2', '2026-Q4', '2026').
+// (monthly / half_year / quarterly / annual); anniversary_year ends on the next anniversary of HAS.renews_on.
+// A Credit's expires_on (program end) caps it.
+// Usage in the current period = Usage nodes whose period label matches ('2026-12', '2026-H2', '2026-Q4', '2026',
+// anniversary_year: '2026-03-10..2027-03-10').
 // status: not_activated | unused | partly_used | no_usage_logged (no Usage record for this period).
 CALL () {
   MATCH (me:Person {id: $person})
   CALL (me) {
-    MATCH (me)-[:HAS]->(pr:Product)-[i:INCLUDES]->(c:Credit)
-    RETURN c, 'Credit' AS kind, pr.id AS from_id, pr.name AS from_name,
+    MATCH (me)-[h:HAS]->(pr:Product)-[i:INCLUDES]->(c:Credit)
+    RETURN c, 'Credit' AS kind, pr.id AS from_id, pr.name AS from_name, h.renews_on AS renews_on,
            coalesce(i.needs_activation, c.needs_activation, false) AS needs_activation,
            EXISTS { (me)-[:ACTIVATED]->(c) } AS activated
     UNION
     MATCH (me)-[:WORKS_AT]->(e:Provider)-[:PROVIDES]->(c:Stipend)
-    RETURN c, 'Stipend' AS kind, e.id AS from_id, e.name AS from_name, false AS needs_activation, true AS activated
+    RETURN c, 'Stipend' AS kind, e.id AS from_id, e.name AS from_name, null AS renews_on,
+           false AS needs_activation, true AS activated
   }
-  WITH me, c, kind, from_id, from_name, needs_activation, activated, date($today) AS t
+  WITH me, c, kind, from_id, from_name, needs_activation, activated, date($today) AS t,
+       CASE WHEN renews_on IS NULL THEN null
+            ELSE date({year: date($today).year, month: renews_on.month, day: renews_on.day}) END AS ann
   WHERE c.amount IS NOT NULL
+  WITH me, c, kind, from_id, from_name, needs_activation, activated, t,
+       CASE WHEN ann > t THEN ann ELSE ann + duration({years: 1}) END AS next_ann
   WITH me, c, kind, from_id, from_name, needs_activation, activated, t,
        CASE c.period
          WHEN 'monthly'   THEN toString(t.year) + '-' + right('0' + toString(t.month), 2)
          WHEN 'half_year' THEN toString(t.year) + CASE WHEN t.month <= 6 THEN '-H1' ELSE '-H2' END
          WHEN 'quarterly' THEN toString(t.year) + '-Q' + toString((t.month - 1) / 3 + 1)
          WHEN 'annual'    THEN toString(t.year)
+         WHEN 'anniversary_year' THEN toString(next_ann - duration({years: 1})) + '..' + toString(next_ann)
        END AS period_label,
        CASE c.period
          WHEN 'monthly'   THEN date({year: t.year, month: t.month, day: 1}) + duration({months: 1}) - duration({days: 1})
@@ -31,6 +39,7 @@ CALL () {
          WHEN 'quarterly' THEN date({year: t.year, month: ((t.month - 1) / 3 + 1) * 3, day: 1})
                                + duration({months: 1}) - duration({days: 1})
          WHEN 'annual'    THEN date({year: t.year, month: 12, day: 31})
+         WHEN 'anniversary_year' THEN next_ann
        END AS period_end
   WITH me, c, kind, from_id, from_name, needs_activation, activated, t, period_label,
        coalesce(c.use_by, period_end) AS d0

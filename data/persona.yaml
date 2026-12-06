@@ -55,6 +55,7 @@ uses:                              # (Person)-[:USES {freq, strength, last_used}
   - {service: priority_pass_select, freq: rarely, strength: 1, last_used: 2026-06-10}
   - {service: local_gym_membership, freq: weekly, strength: 5, last_used: 2026-12-04}
   - {service: amazon_music_prime, freq: never, strength: 0}
+  - {service: costco_member_pricing, freq: monthly, strength: 4}
 
 activated:                         # (Person)-[:ACTIVATED {on}]->(Credit) or included service
   - {perk: apple_tv, product: chase_sapphire_reserve, "on": 2025-03-15}
@@ -64,8 +65,8 @@ activated:                         # (Person)-[:ACTIVATED {on}]->(Credit) or inc
   # Not activated (on purpose): csr_stubhub_credit, csr_peloton_credit
 
 usage:                             # (Usage {period, used_amount})-[:OF]->(Credit|Stipend). Synthetic.
-  - {of: csr_travel_credit, period: 2025-03..2026-03, used_amount: 300}
-  - {of: csr_travel_credit, period: 2026-03..2027-03, used_amount: 140}
+  - {of: csr_travel_credit, period: 2025-03-10..2026-03-10, used_amount: 300}   # anniversary_year: <start>..<renews_on>
+  - {of: csr_travel_credit, period: 2026-03-10..2027-03-10, used_amount: 140}
   - {of: csr_dining_credit, period: 2026-H1, used_amount: 150}
   - {of: csr_dining_credit, period: 2026-H2, used_amount: 0}       # $150 expires Dec 31
   - {of: csr_stubhub_credit, period: 2026-H2, used_amount: 0}      # not activated; $150 expires Dec 31
