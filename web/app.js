@@ -445,6 +445,70 @@ screens.useit = async () => {
   ];
 };
 
+/* Cost vs worth from the API's reasons: cost = the negative points (fee, penalties), worth = the positive ones. */
+function costWorth(it) {
+  const cost = -it.reasons.filter((r) => r.points < 0).reduce((t, r) => t + r.points, 0);
+  const worth = it.reasons.filter((r) => r.points > 0).reduce((t, r) => t + r.points, 0);
+  return { cost, worth };
+}
+function cwBars(it, big) {
+  const { cost, worth } = costWorth(it);
+  const top = Math.max(cost, worth, 1);                         // each row scaled to its own max
+  const row = (label, v, cls) => h('span', { class: 'cw-row' }, h('span', { class: 'cw-label' }, label),
+    h('span', { class: 'cw-track' }, h('span', { class: `cw-fill ${cls}`, style: `width:${Math.max(2, Math.round(v / top * 100))}%` })),
+    h('span', { class: 'cw-val' }, money(v, { round: !big })));
+  return h('span', { class: 'cw' + (big ? ' big' : ''), role: 'img', 'aria-label': `Costs ${money(cost)}, worth ${money(worth)} to you` },
+    row('Costs', cost, 'cw-cost'), row('Worth', worth, 'cw-worth'));
+}
+const verdictPill = (v) => h('span', { class: `verdict v-${v.replace(/ /g, '-')}` }, v);
+screens.keep = async () => {
+  const goalIds = Object.keys(GOALS);
+  const sum = await api('summary');
+  let goal = goalIds.includes(hashParams().get('goal')) ? hashParams().get('goal') : sum.goal;
+  let sel = hashParams().get('item');
+  const rows = h('section', { 'aria-label': 'Items', class: 'koc-rows' });
+  const why = h('aside', { 'aria-labelledby': 'why', class: 'card lg why' });
+  const buttons = goalIds.map((g) => h('button', { type: 'button', class: 'toggle', 'aria-pressed': String(g === goal),
+    onclick: () => { goal = g; fill(); } }, GOALS[g]));
+  let items = [];
+  const sync = () => history.replaceState(null, '', `#/keep-or-cancel?goal=${goal}${sel ? '&item=' + encodeURIComponent(sel) : ''}`);
+  async function fill() {
+    buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(goalIds[k] === goal)));
+    items = (await api('keep_or_cancel', { goal })).items;
+    if (!items.find((i) => i.item === sel)) sel = (items.find((i) => i.item === 'apple_one_individual') || items[0] || {}).item;
+    rows.replaceChildren(...items.map((it) => h('button', { type: 'button', class: 'koc-row', 'aria-pressed': String(it.item === sel),
+      onclick: (ev) => { sel = it.item; rows.querySelectorAll('.koc-row').forEach((b) => b.setAttribute('aria-pressed', String(b === ev.currentTarget))); showWhy(); sync();
+        if (matchMedia('(max-width: 760px)').matches) { const t = why.querySelector('h2'); t.setAttribute('tabindex', '-1'); t.focus(); t.scrollIntoView({ block: 'start' }); } } },
+      h('span', { class: 'koc-main' }, h('span', { class: 'koc-name' }, shortName(it.name)),
+        h('span', { class: 'fine' }, `${money(it.fee)}/yr` + (it.owner && it.owner !== it.item ? ` · via ${nm(it.owner)}` : '')),
+        cwBars(it)),
+      h('span', { class: 'koc-score' }, signed(it.score)), verdictPill(it.verdict))));
+    showWhy(); sync();
+    $('#status').textContent = `Scores for ${GOALS[goal]}`;
+  }
+  function showWhy() {
+    const it = items.find((i) => i.item === sel);
+    if (!it) return why.replaceChildren();
+    const ids = [...new Set(it.reasons.flatMap((r) => r.route))];
+    why.replaceChildren(
+      h('div', { class: 'label' }, `Why · ${GOALS[goal]}`),
+      h('h2', { id: 'why', class: 'h2 card-title' }, shortName(it.name)),
+      h('div', { class: 'why-score' }, h('span', { class: 'score-big' }, signed(it.score)), verdictPill(it.verdict)),
+      cwBars(it, true),
+      sourceLine(ids, { extra: 'usage from your graph' }),
+      h('ul', { class: 'reasons' }, it.reasons.map((r) => h('li', null, h('span', { class: 'reason' }, r.text),
+        h('span', { class: 'fine' }, [shortName(me().name), ...r.route.slice(1).map(nm)].join(' → '))))),
+      h('p', { class: 'fine' }, "Close call = within $25 or 5% of the fee: you pay about what it's worth to you. Informational, not financial advice."));
+  }
+  await fill();
+  return [
+    head('Keep or cancel', h('h1', { class: 'h1' }, "What's each thing worth to you?"),
+      h('p', { class: 'lede' }, "A score is what it's worth to you minus what it costs: perks you use and credits you spent, against the fee. Change your goal and the weights change.")),
+    h('div', { class: 'toggles', role: 'group', 'aria-label': 'Your goal' }, buttons),
+    h('div', { class: 'cols' }, rows, why),
+  ];
+};
+
 const GOALS = { save_most: 'Save the most', keep_favorites: 'Keep my favorites', travel: 'Travel-heavy', fewest_products: 'Fewest products' };
 const numberWord = (n) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n);
 function shortSources(ids) {
