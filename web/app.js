@@ -101,11 +101,28 @@ async function post(name, body) {
 
 let N = {};                                   // id -> node properties (from /api/nodes)
 let ADD = {};                                 // target id -> the ADD_ON edge of an add-on you pay for through a product
-async function loadNodes() { const r = await api('nodes'); N = r.nodes; ADD = r.paid_add_ons || {}; }
+let NAMES = [];                               // [full name, display name] for names with a trailing parenthetical
+async function loadNodes() {
+  const r = await api('nodes'); N = r.nodes; ADD = r.paid_add_ons || {};
+  NAMES = Object.values(N).map((n) => [fullName(n.id), shortName(n.name)]).filter(([f, d]) => f && f !== d)
+    .sort((a, b) => b[0].length - a[0].length);
+}
 const node = (id) => N[id] || { id, name: id };
-const shortName = (name) => String(name || '').replace(/\s*\((?:synthetic[^)]*|demo persona)\)\s*$/i, '');
+/* Names: titles, route chips and sentences drop a trailing parenthetical ("Peacock Premium", not "Peacock Premium
+   (With Ads)"); source lines and Ember's "path behind this" keep the full name (minus our own "(synthetic ...)" tags). */
+const SYNTHETIC_TAG = /\s*\((?:synthetic[^)]*|demo persona)\)\s*$/i;
+const shortName = (name) => String(name || '').replace(SYNTHETIC_TAG, '').replace(/\s*\([^()]*\)\s*$/, '');
 const nm = (id) => shortName(node(id).name || id);
-const fullName = (id) => shortName(node(id).name || id);
+const fullName = (id) => String(node(id).name || id).replace(SYNTHETIC_TAG, '');
+/* A sentence written by core (a reason, a "why") names things in full: show them by their display names. */
+const plain = (text) => NAMES.reduce((t, [f, d]) => t.split(f).join(d), String(text ?? ''));
+/* Ember's path list: a display name (or a list of them) back to the full names. */
+function fullText(x) {
+  return String(x).split(/(, | and )/).map((part) => {
+    const hits = NAMES.filter(([, d]) => d === part);
+    return hits.length === 1 ? hits[0][0] : part;
+  }).join('');
+}
 const me = () => Object.values(N).find((n) => n.label === 'Person' && n.is_me) || { id: 'alex', name: 'Alex' };
 
 /* Source line for the nodes on a route: each distinct source_url with its as_of; synthetic nodes without a URL say so.
@@ -118,7 +135,7 @@ function sources(ids) {
     if (a && a.source_url) {
       if (!seen.has(a.source_url)) seen.set(a.source_url, { url: a.source_url, as_of: a.as_of, name: `${fullName(id)} add-on via ${fullName(a.product)}` });
     } else if (n.source_url) {
-      if (!seen.has(n.source_url)) seen.set(n.source_url, { url: n.source_url, as_of: n.as_of, name: nm(id) });
+      if (!seen.has(n.source_url)) seen.set(n.source_url, { url: n.source_url, as_of: n.as_of, name: fullName(id) });
     } else if (n.synthetic && n.label === 'Provider') notes.add(`${nm(id)} plan (synthetic)`);
     else if (n.source === 'data/persona.yaml' && n.label !== 'Person' && n.label !== 'LifeEvent') notes.add('your own entry (demo persona)');
   }
@@ -283,7 +300,7 @@ function openEmber(ask, trigger) {
       ask.routes.map((r) => {
         const k = ROUTE_LINE[r.kind] ? r.kind : 'plain';
         return h('div', { class: 'stack-xs' }, r.label ? h('span', { class: `rtag-inline rtag-${k}` }, r.label) : null,
-          h('ol', { class: `path-list trail-${k}` }, [who, ...r.via, r.target || ask.target].map((x) => h('li', null, x))));
+          h('ol', { class: `path-list trail-${k}` }, [who, ...r.via, r.target || ask.target].map((x) => h('li', null, fullText(x)))));
       }),
       sourceLine(ask.ids || ask.routes.flatMap((r) => r.ids || [])),
       h('p', { class: 'mono fine' }, `Called ${ask.tool} on graph.rl`)),
@@ -387,7 +404,7 @@ screens.summary = async () => {
     h('a', { class: 'finding', href: '#/keep-or-cancel' },
       h('span', { class: 'label' }, 'Best setup'), big(money(best.annual_saving, { round: true }), '/yr'),
       h('span', { class: 'body' }, `Drop ${plural(best.drop.length, 'thing')}.`
-        + (kept ? ` Keep ${nm(kept.item)}: ${kept.why}.` : '')),
+        + (kept ? ` Keep ${nm(kept.item)}: ${plain(kept.why)}.` : '')),
       h('span', { class: 'fine' }, `Goal: ${GOALS[best.goal] || best.goal}. The sum of the drops.`)));
 
   // Top moves: the two biggest drops of the best setup, the biggest activation and the biggest balance left.
@@ -402,7 +419,7 @@ screens.summary = async () => {
   // Coming up: renewals, the lapse date, later resets, the trip.
   const later = e120.items.filter((i) => i.deadline && i.deadline > sum.use_by && i.status !== 'no_usage_logged');
   const soon = [
-    ...wb.renewals.map((r) => ({ date: r.renews_on, text: [`${nm(r.id)} renews (${money(r.annual_fee)}/yr).`, r.note ? ' ' + cap(r.note.replace(/^keep: /, 'keep it: ')) + '.' : ''] })),
+    ...wb.renewals.map((r) => ({ date: r.renews_on, text: [`${nm(r.id)} renews (${money(r.annual_fee)}/yr).`, r.note ? ' ' + cap(plain(r.note).replace(/^keep: /, 'keep it: ')) + '.' : ''] })),
     { date: sum.use_by, due: true, text: [h('strong', null, money(sum.use_amount, { round: true })), ` in ${plural(lapsing.length, 'credit or stipend', 'credits and stipends')} lapses.`] },
     ...later.map((i) => ({ date: i.deadline, text: `${shortName(i.name)} resets: ${money(i.remaining)} left of ${money(i.amount)}.` })),
     ev.start && { date: ev.start, text: [h('a', { href: '#/trip', class: 'strong' }, eventLabel(evNode)), `: ${plural(ev.checklist.length, 'perk')} from your graph apply.`] },
@@ -461,7 +478,7 @@ screens.duplicates = async () => {
       askBtn('Ask Ember why', () => ({ q: `Why drop ${nm(g.item)}?`, tool: 'duplicates()', target, routes,
         a: [`You get ${listText(svcNames)} ${numberWord(keeps.length + 1)} ways: ${listText(keeps.map((k) => k.annual_cost ? `via ${nm(k.item)} (${money(k.annual_cost)}/yr)` : `included with ${nm(k.item)}`))}, and again through ${nm(g.item)} at ${money(r.annual_cost)}/yr${r.via_product ? `, billed through ${nm(r.via_product)}${ADD[g.item] ? ` as a ${money(ADD[g.item].monthly_price)}/mo add-on` : ''}` : ''}. That's ${money(g.waste)}/yr paid twice.`,
           used.length ? `It also gives you ${listText(used.map((x) => `${shortName(x.name)} (you use it ${x.you_use})`))}, which nothing else covers: Cancel ripple shows what you'd lose.` : 'Nothing you use goes away if you drop it.',
-          guard ? `Keep ${nm(guard.item)}: it is ${guard.why}${renews ? `, and it renews ${day(renews.renews_on)}` : ''}.` : null] })),
+          guard ? `Keep ${nm(guard.item)}: it is ${plain(guard.why)}${renews ? `, and it renews ${day(renews.renews_on)}` : ''}.` : null] })),
       guard ? h('p', { class: 'notice warn' }, h('strong', null, 'Cancel one of these, not both.'),
         ` ${nm(guard.item)} is your only other route to ${listText(svcNames)}${renews ? `, and it renews ${day(renews.renews_on)}` : ''}.`) : null);
   });
@@ -618,13 +635,13 @@ screens.keep = async () => {
         const plus = it.reasons.filter((r) => r.points > 0), zero = it.reasons.filter((r) => r.points === 0);
         return { q: `Why is ${shortName(it.name)} "${it.verdict}"?`, tool: `keep_or_cancel(goal="${goal}")`, target: shortName(it.name),
           a: [`With the goal ${GOALS[goal]}, it scores ${signed(it.score)}: ${money(cost)} it costs against ${money(worth)} it's worth to you.`,
-            plus.length ? `What counts: ${plus.map((r) => r.text).join('; ')}.` : 'Nothing it gives you adds value here.',
-            zero.length ? `Adds nothing: ${zero.map((r) => r.text.replace(/^\$0 /, '')).join('; ')}.` : null],
+            plus.length ? `What counts: ${plus.map((r) => plain(r.text)).join('; ')}.` : 'Nothing it gives you adds value here.',
+            zero.length ? `Adds nothing: ${zero.map((r) => plain(r.text).replace(/^\$0 /, '')).join('; ')}.` : null],
           routes: it.reasons.filter((r) => r.route.length > 1).slice(0, 4).map((r) => ({ kind: r.points > 0 ? 'keep' : r.points < 0 ? 'paid' : 'plain',
             label: r.points ? `${signed(r.points)}` : '$0', via: r.route.slice(1, -1).map(nm), target: nm(r.route[r.route.length - 1]) })),
           ids: ids };
       }),
-      h('ul', { class: 'reasons' }, it.reasons.map((r) => h('li', null, h('span', { class: 'reason' }, r.text),
+      h('ul', { class: 'reasons' }, it.reasons.map((r) => h('li', null, h('span', { class: 'reason' }, plain(r.text)),
         h('span', { class: 'fine' }, [shortName(me().name), ...r.route.slice(1).map(nm)].join(' → '))))),
       h('p', { class: 'fine' }, "Close call = within $25 or 5% of the fee: you pay about what it's worth to you. Informational, not financial advice."));
   }
@@ -681,10 +698,10 @@ screens.ripple = async () => {
       .map((id) => best.kept_to_avoid_losing.find((k) => k.item === id)).filter(Boolean);
     const usedLost = rip.lost.filter((x) => x.you_use);
     const tips = [
-      kept && `Best setup keeps ${nm(item)}: ${kept.why}.`,
+      kept && `Best setup keeps ${nm(item)}: ${plain(kept.why)}.`,
       usedLost.length && `You use ${listText(usedLost.map((x) => `${shortName(x.name)} (${x.you_use})`))}, and ${usedLost.length > 1 ? 'they go' : 'it goes'} with ${nm(item)}.`,
-      drop && drop.replace.length && `${cap(drop.replace.map((r) => r.text).join('; '))}, so ${nm(item)} saves ${money(drop.saving)}/yr.`,
-      ...[...new Map(guards.map((g) => [g.item, g])).values()].map((g) => `Keep ${nm(g.item)}: it's ${g.why}.`),
+      drop && drop.replace.length && `${cap(drop.replace.map((r) => plain(r.text)).join('; '))}, so ${nm(item)} saves ${money(drop.saving)}/yr.`,
+      ...[...new Map(guards.map((g) => [g.item, g])).values()].map((g) => `Keep ${nm(g.item)}: it's ${plain(g.why)}.`),
       !drop && !kept && best.drop.length && `Best setup (${GOALS[best.goal]}) drops ${listText(best.drop.map((d) => shortName(d.name)))} instead.`,
     ].filter(Boolean);
     const lostCard = (x) => h('div', { class: 'tile tile-lost' }, h('span', { class: 'tile-name' }, shortName(x.name)),
@@ -965,8 +982,8 @@ function dropMove(d, groups) {
   } else {
     routes = [{ kind: 'cut', via: [], ids: [me().id, d.item] }]; target = shortName(d.name);
   }
-  if (rep) body = (body ? body + ' ' : '') + cap(rep.text) + '.';
-  if (d.loses.length) body = (body ? body + ' ' : '') + `You'd lose ${listText(d.loses)}.`;
+  if (rep) body = (body ? body + ' ' : '') + cap(plain(rep.text)) + '.';
+  if (d.loses.length) body = (body ? body + ' ' : '') + `You'd lose ${listText(d.loses.map(plain))}.`;
   const title = g && g.item === g.services[0].id ? `Cancel your ${shortName(d.name)} subscription` : `Drop ${shortName(d.name)}`;
   const out = { ids, follow: [] };
   const ask = out.ask = () => ({ follow: out.follow, q: `Why ${title.replace(/^./, (c) => c.toLowerCase())}?`, tool: g ? 'best_setup() + duplicates()' : 'best_setup()', target,
