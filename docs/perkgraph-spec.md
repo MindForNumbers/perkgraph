@@ -18,6 +18,8 @@ Changed Dec 5 (session 1): added the agent jobs, Tapin-derived scoring and mecha
 
 ## Core questions (one .cypher file each in `queries/`)
 1. Duplicates: which services/protections do I get through 2+ paths, and what does each duplicate cost me per year?
+   Overlaps where no route costs money come back separately as "covered twice, nothing to cancel" ($0 waste) and
+   are not counted in the summary total.
 2. Unused & expiring: which credits/stipends/perks are unactivated, unused, or expire soon (use-it-or-lose-it)?
 3. Cancel ripple: if I cancel product X, which perks disappear, and which are still covered by another path?
 4. Best setup (simplified): greedy keep/drop over products using keep/cancel scores for the chosen goal; report
@@ -90,6 +92,9 @@ Nodes (every node: stable `id`, `source`):
 - `Protection` {id, kind: rental_car|phone|extended_warranty|purchase|travel|roadside, limit, conditions}
 - `Credit` {id, name, amount, period: monthly|half_year|annual|once, resets_on, needs_activation, expires_on}
 - `Stipend` {id, name, amount, period, use_by}                      — employer wellness/learning/phone, FSA
+  Deadline rule (Credit and Stipend): `use_by` is a date or absent. When absent, the deadline is the end of the current
+  calendar period for `$today`: monthly → last day of the month, half_year → Jun 30 / Dec 31, quarterly → quarter end,
+  annual → Dec 31. A Credit's `expires_on` (program end) caps it. Other periods (every_4_years, per_booking) have none.
 - `Discount` {id, name, pct_or_amount, conditions}
 - `Category` {id, name}                                             — streaming, delivery, travel, fitness, learning, …
 - `Usage` {id, period, used_amount}                                — synthetic usage history (period: 2026-12, 2026-H2, 2026);
@@ -113,6 +118,8 @@ Relationships:
 - `INCLUDES {choice_group}`: pick-one perks (Walmart+ streaming: Peacock Premium OR Paramount+ Essential). Only the
   persona's `(Person)-[:CHOSE {since, choice_group, via_product}]->(Service)` pick counts as a path for duplicates.
 - `(Provider {employer})-[:PROVIDES {synthetic}]->(Service)` for employer-provided apps (Headspace, LinkedIn Learning).
+- `(Protection)-[:IN_CATEGORY]->(Category {id: <kind>})` (rental_car, phone, travel, purchase, extended_warranty,
+  roadside); question 9 matches life events to perks on categories only.
 - `(Service|Protection)-[:IN_CATEGORY]->(Category)`, `(Service)-[:SAME_AS|SUPERSET_OF]->(Service)` (tiers: ad-free ⊃ ads)
 - `(Person)-[:USES {freq, strength, last_used}]->(Service)`, `(Person)-[:ACTIVATED {on}]->(Credit)`,
   `(Person)-[:ACTIVATED {on, via_product}]->(Service)` (an included service that needs activation, e.g. Apple TV via Chase),
@@ -134,6 +141,10 @@ Query form (decided Dec 5 after smoke tests): collect all paths per service (`MA
 not two path variables in one MATCH. The one-MATCH form drops path pairs that share a relationship (e.g. the same `HAS`
 edge), so it would miss duplicates inside one provider. Keep only services where at least one route costs money, compute
 annual waste, and mark the cheapest route as the one to keep.
+
+## Today
+`data/persona.yaml` sets `demo_today: 2026-12-05`. Every date-based query takes `$today`, defaulting to
+`demo_today`, overridable with the `PERKGRAPH_TODAY` env var (YYYY-MM-DD).
 
 ## Scoring and mechanics (carried over from Tapin)
 Relate has no GDS/APOC: these are Cypher patterns + aggregation, or small Python over query results.

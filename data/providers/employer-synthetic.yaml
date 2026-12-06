@@ -23,7 +23,6 @@ stipends:                       # (Provider {employer})-[:PROVIDES]->(Stipend)-[
     name: Wellness stipend
     amount: 50
     period: monthly
-    use_by: monthly             # use-it-or-lose-it each month
     applies_to: {category: fitness}
     synthetic: true
   - id: nw_learning_budget

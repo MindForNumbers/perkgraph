@@ -1,6 +1,8 @@
 # SYNTHETIC demo persona. Not a real person. Holds only WHICH products Alex has, plus made-up usage.
 # No account numbers, balances or identifiers. Product, service and credit ids refer to data/providers/*.yaml.
-# "Today" for the demo is 2026-12-05.
+# "Today" for the demo is demo_today; date-based queries take $today (override with PERKGRAPH_TODAY=YYYY-MM-DD).
+
+demo_today: 2026-12-05
 
 person:
   id: alex

@@ -5,7 +5,9 @@ Checks:
 - every product, bundle, perk edge, credit, discount, protection and add-on has source_url and as_of,
   except items in a provider file marked `synthetic: true` (those must say synthetic instead);
 - every id referenced anywhere is defined in some provider file;
-- a service defined in several files never gets two different retail prices.
+- a service defined in several files never gets two different retail prices;
+- a credit's or stipend's use_by / expires_on is a date when present (deadline rule in the spec);
+- persona.yaml has a date demo_today and its person is synthetic.
 
     python scripts/check_data.py
 """
@@ -65,6 +67,9 @@ def main() -> int:
             for i, item in enumerate(doc.get(section, [])):
                 counts[section] += 1
                 label = item.get("id") or item.get("service") or item.get("target") or i
+                for key in ("use_by", "expires_on"):
+                    if key in item and not isinstance(item[key], date):
+                        errors.append(f"{f.name}: {section}[{label}] {key} must be a date (or absent), got {item[key]!r}")
                 if synthetic:
                     if item.get("synthetic") is not True:
                         errors.append(f"{f.name}: {section}[{label}] in a synthetic file must have synthetic: true")
@@ -101,6 +106,8 @@ def main() -> int:
     if persona_path.exists():
         pd = yaml.safe_load(persona_path.read_text())
         pn = "persona.yaml"
+        if not isinstance(pd.get("demo_today"), date):
+            errors.append(f"{pn}: demo_today must be a date (YYYY-MM-DD)")
         if pd["person"].get("synthetic") is not True:
             errors.append(f"{pn}: person must be marked synthetic: true")
         for s in pd.get("synthetic_services", []):

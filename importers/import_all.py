@@ -135,6 +135,9 @@ def load_providers(g: Graph, files: list[Path]) -> dict[str, str]:
                     g.rel("APPLIES_TO", label, c["id"], kind.capitalize(), rid, {}, src)
                 for sid in c.get("applies_to_services", []):
                     g.rel("APPLIES_TO", label, c["id"], "Service", sid, {}, src)
+                if label == "Protection":            # question 9 reaches protections through categories
+                    g.category(c["kind"], src)
+                    g.rel("IN_CATEGORY", "Protection", c["id"], "Category", c["kind"], {}, src)
                 if c.get("requires"):
                     g.rel("REQUIRES", label, c["id"], "Product", c["product"], {"condition": c["requires"]}, src)
     return perk_label
@@ -145,7 +148,7 @@ def load_persona(g: Graph, path: Path, files: list[Path], perk_label: dict[str, 
     d = yaml.safe_load(path.read_text())
     person = d["person"]
     me = person["id"]
-    g.node("Person", me, clean(person, ("id",)), src)
+    g.node("Person", me, {**clean(person, ("id",)), "demo_today": d["demo_today"]}, src)
 
     for h in d.get("holds", []):
         g.rel("HAS", "Person", me, "Product", h["product"], clean(h, ("product",)), src)
