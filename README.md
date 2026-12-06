@@ -16,7 +16,8 @@ Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/). Work in 
 | Relate smoke tests (`make smoke`) | done: all pass on Relate 1.5.0, see `docs/smoke-test-results.md` |
 | Curated providers | 4 of ~7: Chase Sapphire Reserve, Verizon perks, Apple One, Disney bundles |
 | Importer (`make graph` → `graph.rl`) | done: 189 nodes, 313 relationships |
-| Queries, server, page | not started |
+| Queries 1–3 and 7 + tests (`make test`) | done: duplicates, use it or lose it, cancel ripple, keep or cancel |
+| Queries 4–6, 8–10, server, page | not started |
 | Ember agent (Intake, Watcher, Advisor, What-if), keep/cancel scores, life events, example Stacks | planned (spec) |
 
 ## Try it (so far)
@@ -26,6 +27,21 @@ pip install -r requirements.txt    # Python 3.11+
 make check                         # validates data/providers/*.yaml
 make smoke                         # Relate feature smoke tests
 make graph                         # check, then build graph.rl from data/ (fresh build each time)
+make test                          # one pytest per core question, against graph.rl
+python3 -m server.core             # questions 1, 2, 3, 7 for the demo persona
+PERKGRAPH_TODAY=2026-12-20 python3 -m server.core   # "today" defaults to demo_today in data/persona.yaml
+```
+
+Each core question is one Cypher file in `queries/` and runs from the Relate CLI (quote date params as JSON):
+
+```bash
+relate --database ./graph.rl --read-only --mode table --param person=alex "$(cat queries/q1_duplicates.cypher)"
+relate --database ./graph.rl --read-only --mode table --param person=alex --param 'today="2026-12-05"' \
+  --param days=30 "$(cat queries/q2_unused_expiring.cypher)"
+relate --database ./graph.rl --read-only --mode table --param person=alex --param item=apple_one_individual \
+  "$(cat queries/q3_cancel_ripple.cypher)"
+relate --database ./graph.rl --read-only --mode table --param person=alex --param 'today="2026-12-05"' \
+  "$(cat queries/q7_keep_or_cancel.cypher)"
 ```
 
 ## How PerkGraph uses Relate, and why

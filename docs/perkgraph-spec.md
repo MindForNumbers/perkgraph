@@ -141,6 +141,14 @@ Query form (decided Dec 5 after smoke tests): collect all paths per service (`MA
 not two path variables in one MATCH. The one-MATCH form drops path pairs that share a relationship (e.g. the same `HAS`
 edge), so it would miss duplicates inside one provider. Keep only services where at least one route costs money, compute
 annual waste, and mark the cheapest route as the one to keep.
+Route cost (implemented Dec 5, `queries/q1_duplicates.cypher`): a route's cost is the `PAYS_FOR.monthly` on it x 12
+(direct subscription or add-on taken); a perk included with a held product or provided by the employer costs $0 extra,
+because the product is held for other reasons. Keep = cheapest route (ties: item id). The summary total counts each
+redundant paid route once (Apple One duplicates Apple TV and Apple Music: $180, not $360). Protections overlap by
+`kind` across held products and are always "covered twice, nothing to cancel".
+Q2 statuses (`q2_unused_expiring.cypher`): not_activated | unused | partly_used | no_usage_logged (no Usage record for the
+current period label: `2026-12`, `2026-H2`, `2026-Q4`, `2026`). "At stake" sums the first three; no_usage_logged is
+listed but not counted.
 
 ## Today
 `data/persona.yaml` sets `demo_today: 2026-12-05`. Every date-based query takes `$today`, defaulting to
@@ -151,6 +159,22 @@ Relate has no GDS/APOC: these are Cypher patterns + aggregation, or small Python
 - Keep/cancel score = sum of reasons, each a path and one plain-language sentence ("+$162 Apple TV you use",
   "−$180/yr duplicate via Verizon Apple One", "−$795 annual fee").
 - Goal presets ($w weights): Save the most, Keep my favorites, Travel-heavy, Fewest products.
+  Implemented Dec 5 (`queries/q7_keep_or_cancel.cypher` returns one row per reason with its path; `server/core.py`
+  weighs and sums). Items: products held + bundles/services paid for (employer perks are not keep/cancel items).
+  Reasons: fee (−annual cost), perk (+value x min(1, effective_strength / 5); value = route's INCLUDES value_annual,
+  else my bundle price split evenly over its services, else retail; $0 when the route is the redundant one in Q1, or
+  the perk is a lower tier reached by SUPERSET_OF), credit (+amount used in $today's calendar year).
+  Weights: fee, perk, credit scale those reasons; favorite (effective strength >= 4) and travel multiply perks;
+  product is a flat penalty per item.
+
+  | goal | fee | perk | credit | favorite | travel | product |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | save_most | 1 | 1 | 1 | 1 | 1 | 0 |
+  | keep_favorites | 0.5 | 1 | 1 | 3 | 1 | 0 |
+  | travel | 1 | 1 | 1 | 1 | 2 | 0 |
+  | fewest_products | 1 | 0.75 | 0.75 | 1 | 1 | 50 |
+
+  Verdict: score >= 0 keep, else consider cancelling; "price not listed" when the item's fee is unknown.
 - Usage fade: effective strength = strength × 0.5^(days_since_last_used / 90) → "You pay for Max but haven't used it
   in 74 days." Logging a use strengthens USES (+1, capped) and resets last_used (Hebbian).
 - Perk calendar rhythm (Director): peaks at half-year resets (Jun 30, Dec 31), renewals, FSA/stipend deadlines and

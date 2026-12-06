@@ -1,0 +1,68 @@
+// Q2 Unused & expiring: credits, stipends and perks that are unactivated, unused, or lapse within $days.
+// Params: $person, $today (YYYY-MM-DD), $days
+// Deadline rule (spec): use_by if set, else the end of the current calendar period for $today
+// (monthly / half_year / quarterly / annual); a Credit's expires_on (program end) caps it.
+// Usage in the current period = Usage nodes whose period label matches ('2026-12', '2026-H2', '2026-Q4', '2026').
+// status: not_activated | unused | partly_used | no_usage_logged (no Usage record for this period).
+CALL () {
+  MATCH (me:Person {id: $person})
+  CALL (me) {
+    MATCH (me)-[:HAS]->(pr:Product)-[i:INCLUDES]->(c:Credit)
+    RETURN c, 'Credit' AS kind, pr.id AS from_id, pr.name AS from_name,
+           coalesce(i.needs_activation, c.needs_activation, false) AS needs_activation,
+           EXISTS { (me)-[:ACTIVATED]->(c) } AS activated
+    UNION
+    MATCH (me)-[:WORKS_AT]->(e:Provider)-[:PROVIDES]->(c:Stipend)
+    RETURN c, 'Stipend' AS kind, e.id AS from_id, e.name AS from_name, false AS needs_activation, true AS activated
+  }
+  WITH me, c, kind, from_id, from_name, needs_activation, activated, date($today) AS t
+  WHERE c.amount IS NOT NULL
+  WITH me, c, kind, from_id, from_name, needs_activation, activated, t,
+       CASE c.period
+         WHEN 'monthly'   THEN toString(t.year) + '-' + right('0' + toString(t.month), 2)
+         WHEN 'half_year' THEN toString(t.year) + CASE WHEN t.month <= 6 THEN '-H1' ELSE '-H2' END
+         WHEN 'quarterly' THEN toString(t.year) + '-Q' + toString((t.month - 1) / 3 + 1)
+         WHEN 'annual'    THEN toString(t.year)
+       END AS period_label,
+       CASE c.period
+         WHEN 'monthly'   THEN date({year: t.year, month: t.month, day: 1}) + duration({months: 1}) - duration({days: 1})
+         WHEN 'half_year' THEN CASE WHEN t.month <= 6 THEN date({year: t.year, month: 6, day: 30})
+                                    ELSE date({year: t.year, month: 12, day: 31}) END
+         WHEN 'quarterly' THEN date({year: t.year, month: ((t.month - 1) / 3 + 1) * 3, day: 1})
+                               + duration({months: 1}) - duration({days: 1})
+         WHEN 'annual'    THEN date({year: t.year, month: 12, day: 31})
+       END AS period_end
+  WITH me, c, kind, from_id, from_name, needs_activation, activated, t, period_label,
+       coalesce(c.use_by, period_end) AS d0
+  WITH me, c, kind, from_id, from_name, needs_activation, activated, t, period_label,
+       CASE WHEN c.expires_on IS NOT NULL AND (d0 IS NULL OR c.expires_on < d0) THEN c.expires_on ELSE d0 END AS deadline
+  OPTIONAL MATCH (u:Usage)-[:OF]->(c)
+  WHERE u.period = period_label AND u.id STARTS WITH 'usage:' + $person + ':'
+  WITH c, kind, from_id, from_name, needs_activation, activated, t, period_label, deadline,
+       sum(coalesce(u.used_amount, 0)) AS used, count(u) AS records
+  WITH c, kind, from_id, from_name, needs_activation, activated, period_label, deadline, used,
+       c.amount - used AS remaining,
+       CASE WHEN deadline IS NULL THEN null ELSE duration.inDays(t, deadline).days END AS days_left,
+       CASE WHEN needs_activation AND NOT activated THEN 'not_activated'
+            WHEN records = 0 THEN 'no_usage_logged'
+            WHEN used = 0 THEN 'unused'
+            WHEN used < c.amount THEN 'partly_used'
+            ELSE 'used' END AS status
+  WHERE status = 'not_activated'
+     OR (status IN ['unused', 'partly_used', 'no_usage_logged'] AND days_left >= 0 AND days_left <= $days)
+  RETURN kind, c.id AS id, c.name AS name, from_id, from_name, c.period AS period, period_label,
+         c.amount AS amount, used, remaining, deadline, days_left, status,
+         [$person, from_id, c.id] AS route
+  UNION ALL
+  // Included services that need activation and are not activated yet (deadline = activate_by).
+  MATCH (me:Person {id: $person})-[:HAS]->(pr:Product)-[i:INCLUDES]->(s:Service)
+  WHERE i.needs_activation = true AND i.choice_group IS NULL AND NOT EXISTS { (me)-[:ACTIVATED]->(s) }
+  RETURN 'Service' AS kind, s.id AS id, s.name AS name, pr.id AS from_id, pr.name AS from_name, null AS period,
+         null AS period_label, i.value_annual AS amount, 0 AS used, i.value_annual AS remaining,
+         i.activate_by AS deadline,
+         CASE WHEN i.activate_by IS NULL THEN null ELSE duration.inDays(date($today), i.activate_by).days END AS days_left,
+         'not_activated' AS status, [$person, pr.id, s.id] AS route
+}
+RETURN kind, id, name, from_id, from_name, period, period_label, amount, used, remaining, deadline, days_left, status, route
+ORDER BY days_left, id
+LIMIT 100
