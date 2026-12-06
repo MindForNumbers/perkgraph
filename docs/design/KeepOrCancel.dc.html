@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keep or cancel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-variant-numeric:tabular-nums;background:#FAF7F2}
+a{color:#A12D1E}a:hover{color:#7A2316}
+</style>
+</helmet>
+<div style="min-height: 1000px; display: flex; flex-wrap: wrap; background: #FAF7F2; color: #1C1917; font-family: 'DM Sans', system-ui, sans-serif">
+<div style="flex: 1 1 220px; display: flex"><dc-import name="Nav" active="keep" hint-size="100%,1000px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 40px 64px; display: flex; flex-direction: column; gap: 22px">
+
+<header style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 13px; font-weight: 700; letter-spacing: 0.8px; color: #625A52">KEEP OR CANCEL</div>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; letter-spacing: -0.6px">What's each thing worth to you?</h1>
+<p style="margin: 0; max-width: 660px; font-size: 16px; line-height: 1.5; color: #44403C">A score is what it's worth to you minus what it costs: perks you use and credits you spent, against the fee. Change your goal and the weights change.</p>
+</header>
+
+<div role="group" aria-label="Your goal" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{goals}}" as="g" hint-placeholder-count="4">
+<button type="button" onClick="{{g.pick}}" aria-pressed="{{g.pressed}}" style="{{g.style}}">{{g.label}}</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section aria-label="Items" style="flex: 3 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="10">
+<button type="button" onClick="{{it.pick}}" aria-pressed="{{it.pressed}}" style="{{it.rowStyle}}">
+<span style="flex: 1 1 auto; min-width: 0; text-align: left; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 15px">{{it.name}}</span><span style="font-size: 12px; color: #625A52">{{it.sub}}</span><sc-if value="{{it.hasBars}}" hint-placeholder-val="{{true}}"><span style="display: flex; flex-direction: column; gap: 4px; max-width: 320px; margin-top: 6px"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 42px; font-size: 11px; font-weight: 600; color: #625A52">Costs</span><span style="flex: 1 1 auto; display: block; height: 6px; border-radius: 3px; background: #F1ECE4"><span style="{{it.costBar}}"></span></span><span style="min-width: 64px; text-align: right; font-size: 11px; font-weight: 600; color: #44403C">{{it.costText}}</span></span><span style="display: flex; align-items: center; gap: 8px"><span style="width: 42px; font-size: 11px; font-weight: 600; color: #625A52">Worth</span><span style="flex: 1 1 auto; display: block; height: 6px; border-radius: 3px; background: #F1ECE4"><span style="{{it.worthBar}}"></span></span><span style="min-width: 64px; text-align: right; font-size: 11px; font-weight: 600; color: #44403C">{{it.worthText}}</span></span></span></sc-if></span>
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 18px; min-width: 86px; text-align: right">{{it.scoreText}}</span>
+<span style="{{it.verdictStyle}}">{{it.verdict}}</span>
+</button>
+</sc-for>
+</section>
+
+<aside aria-labelledby="why" style="flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E5DED4">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.6px; color: #625A52">WHY · {{goalLabel}}</div>
+<h2 id="why" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 700">{{sel.name}}</h2>
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px">{{sel.scoreText}}</span><span style="{{sel.verdictStyle}}">{{sel.verdict}}</span></div>
+<sc-if value="{{sel.hasBars}}" hint-placeholder-val="{{true}}"><span style="display: flex; flex-direction: column; gap: 4px; max-width: 9999px; margin-top: 6px"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 42px; font-size: 13px; font-weight: 600; color: #625A52">Costs</span><span style="flex: 1 1 auto; display: block; height: 10px; border-radius: 5px; background: #F1ECE4"><span style="{{sel.costBar}}"></span></span><span style="min-width: 64px; text-align: right; font-size: 13px; font-weight: 600; color: #44403C">{{sel.costText}}</span></span><span style="display: flex; align-items: center; gap: 8px"><span style="width: 42px; font-size: 13px; font-weight: 600; color: #625A52">Worth</span><span style="flex: 1 1 auto; display: block; height: 10px; border-radius: 5px; background: #F1ECE4"><span style="{{sel.worthBar}}"></span></span><span style="min-width: 64px; text-align: right; font-size: 13px; font-weight: 600; color: #44403C">{{sel.worthText}}</span></span></span></sc-if>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #625A52">Source: {{sel.src}}. Usage from your graph.</p>
+<sc-if value="{{sel.hasAsk}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{whySel}}" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: #44403C; text-decoration: underline; text-underline-offset: 3px; cursor: pointer"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #EA5A2E, #F59E42)"></span>Ask Ember why</button>
+</sc-if>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{sel.reasons}}" as="r" hint-placeholder-count="4">
+<li style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid #F1ECE4"><span style="font-size: 14px; font-weight: 600">{{r.text}}</span><span style="font-size: 12px; color: #625A52">{{r.path}}</span></li>
+</sc-for>
+</ul>
+<p style="margin: 0; font-size: 12px; line-height: 1.45; color: #625A52">Close call = within $25 or 5% of the fee: you pay about what it's worth to you. Informational, not financial advice.</p>
+</aside>
+</div>
+</main>
+<sc-if value="{{emberOpen}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1 0 360px; max-width: 420px; display: flex"><dc-import name="EmberPanel" ask="{{emberAsk}}" on-close="{{closeEmber}}" on-ask="{{openEmber}}" hint-size="100%,900px"></dc-import></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1060}}'>
+class Component extends DCLogic {
+  asks() {
+    return {
+      apple_one: { q: 'Why is Apple One "consider cancelling"?', tool: 'keep_or_cancel()', target: 'Apple TV, Apple Music',
+        a: ['With the goal Save the most, it scores \u2212$135: the $180 fee against $45 for iCloud+ 50GB, which you use daily.',
+            'Apple TV and Apple Music add nothing here, because your Chase Sapphire Reserve already covers them.'],
+        routes: [{ kind: 'keep', label: 'ALREADY COVERED', via: ['Chase Sapphire Reserve'] }, { kind: 'paid', label: 'PAID AGAIN · $15/MO', via: ['Verizon Unlimited Plus', 'Apple One add-on'] }],
+        follow: [{ label: 'Is my card worth its fee?', key: 'csr' }] },
+      peacock: { q: 'Why is Peacock "consider cancelling"?', tool: 'keep_or_cancel()', target: 'Peacock Premium',
+        a: ['It scores \u2212$155.88: the whole fee, with nothing back, because Walmart+ already gives you Peacock Premium.',
+            'Cancel this one, not Walmart+. Walmart+ is your only other route.'],
+        routes: [{ kind: 'keep', label: 'ALREADY COVERED', via: ['Walmart+'] }, { kind: 'paid', label: 'PAID AGAIN · $12.99/MO', via: [] }],
+        follow: [{ label: 'And Apple One?', key: 'apple_one' }] },
+      csr: { q: 'Is my Chase Sapphire Reserve worth its fee?', tool: 'product_value()', target: 'Credits and perks you use',
+        a: ['Yes, by $313.45 a year with the goal Save the most. The $795 fee is outweighed by what you actually use.',
+            'Apple TV and Apple Music ($324) and DoorDash plus Lyft ($375) do most of the work. Dining, travel, DashPass and Priority Pass add the rest.'],
+        routes: [{ kind: 'keep', label: 'USED · +$1,108', via: ['Chase Sapphire Reserve'] }],
+        follow: [{ label: 'And Apple One?', key: 'apple_one' }] },
+    };
+  }
+  constructor(props) { super(props); this.state = { goal: 0, sel: 'apple_one', ember: null }; }
+  renderVals() {
+    const goals = ['Save the most', 'Keep my favorites', 'Travel-heavy', 'Fewest products'];
+    const g = this.state.goal;
+    const N = null;
+    const data = [
+      { id: 'peacock', name: 'Peacock Premium (direct)', sub: '$12.99/mo · also via Walmart+', s: [-155.88, -77.94, -155.88, -205.88] },
+      { id: 'apple_one', name: 'Apple One (Verizon add-on)', sub: '$15/mo · Apple TV and Music also via your card', s: [-135, 0, -135, -162.5] },
+      { id: 'disney', name: 'Disney+, Hulu, ESPN (Verizon add-on)', sub: '$12/mo · not used in 112 days', s: [-132.38, -60.38, -132.38, -185.29] },
+      { id: 'spotify', name: 'Spotify Premium', sub: '$12.99/mo · not used in 95 days', s: [-125.95, -48.01, -125.95, -183.43] },
+      { id: 'walmart', name: 'Walmart+', sub: '$98/yr · your only free route to Peacock', s: [-53.37, -4.37, -53.37, -114.52] },
+      { id: 'prime', name: 'Amazon Prime', sub: '$139/yr · free shipping has no price to compare', s: [N, N, N, N] },
+      { id: 'costco', name: 'Costco Gold Star', sub: '$65/yr · warehouse access has no price to compare', s: [N, N, N, N] },
+      { id: 'gym', name: 'Neighborhood gym', sub: '$45/mo · used weekly', s: [0, 810, 0, 220] },
+      { id: 'netflix', name: 'Netflix Standard', sub: '$19.99/mo · used weekly', s: [0, 359.82, 0, 69.94] },
+      { id: 'csr', name: 'Chase Sapphire Reserve', sub: '$795/yr · credits and perks you use', s: [313.45, 1130.95, 476.9, 301.34] }
+    ];
+    const fee = { peacock: 155.88, apple_one: 180, disney: 144, spotify: 155.88, walmart: 98, gym: 540, netflix: 239.88, csr: 795 };
+    const vs = {
+      'consider cancelling': 'background: #FBE3DE; color: #9F1D12',
+      'close call': 'background: #FBF1DE; color: #6B4600',
+      'keep': 'background: #E9F3EC; color: #17704A',
+      'not enough data': 'background: #EFEBE5; color: #44403C'
+    };
+    const pill = 'padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; min-width: 128px; text-align: center; ';
+    const verdictOf = (id, v) => {
+      if (v === null) return 'not enough data';
+      const close = Math.max(25, 0.05 * (fee[id] || 0));
+      if (Math.abs(v) <= close) return 'close call';
+      return v > 0 ? 'keep' : 'consider cancelling';
+    };
+    const fmt = (v) => v === null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + '$' + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    const feeW = [1, 0.5, 1, 1][g], pen = g === 3 ? 50 : 0;
+    const money = (x) => '$' + Math.round(x).toLocaleString('en-US');
+    const barsOf = (id, v) => {
+      if (v === null || fee[id] === undefined) return { hasBars: false };
+      const cost = fee[id] * feeW + pen, worth = Math.max(0, v + cost), top = Math.max(cost, worth, 1);
+      const bar = (x, c) => 'display: block; height: 100%; border-radius: inherit; background: ' + c + '; width: ' + Math.max(2, Math.round(x / top * 100)) + '%';
+      return { hasBars: true, costBar: bar(cost, '#6B635B'), worthBar: bar(worth, '#17704A'), costText: money(cost), worthText: money(worth) };
+    };
+    const items = data.map((d) => {
+      const v = d.s[g];
+      const verdict = verdictOf(d.id, v);
+      const on = d.id === this.state.sel;
+      return Object.assign(barsOf(d.id, v), {
+        name: d.name, sub: d.sub, scoreText: fmt(v), verdict,
+        verdictStyle: pill + vs[verdict],
+        pressed: on ? 'true' : 'false',
+        pick: () => this.setState({ sel: d.id }),
+        rowStyle: 'display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 10px 16px; border-radius: 14px; font: inherit; color: inherit; cursor: pointer; ' + (on ? 'background: #FFFFFF; border: 2px solid #1C1917' : 'background: #FFFFFF; border: 1px solid #E5DED4')
+      });
+    });
+    const half = g === 1;
+    const why = {
+      apple_one: [
+        { text: half ? '−$90 fee (weighs half when keeping favorites)' : '−$180/yr fee', path: 'Alex → Verizon Unlimited Plus → Apple One' },
+        { text: half ? '+$90 iCloud+ 50GB, a favorite (used daily)' : '+$45 iCloud+ 50GB, you use it daily', path: 'Alex → Apple One → iCloud+ 50GB' },
+        { text: '$0 Apple TV: also via Chase Sapphire Reserve', path: 'Alex → Chase Sapphire Reserve → Apple TV' },
+        { text: '$0 Apple Music: also via Chase Sapphire Reserve', path: 'Alex → Chase Sapphire Reserve → Apple Music' },
+        { text: '$0 Apple Arcade: not used', path: 'Alex → Apple One → Apple Arcade' }
+      ],
+      peacock: [
+        { text: '−$155.88/yr fee', path: 'Alex → Peacock Premium' },
+        { text: '$0 Peacock: also via your Walmart+ pick', path: 'Alex → Walmart+ → Peacock Premium' },
+        { text: 'Cancel one of these, not both: Walmart+ is your only other route', path: 'Alex → Walmart+ → Peacock Premium' }
+      ],
+      csr: [
+        { text: '−$795/yr annual fee', path: 'Alex → Chase Sapphire Reserve' },
+        { text: '+$324 Apple TV and Apple Music, used weekly and daily', path: 'Alex → Chase Sapphire Reserve → Apple TV, Apple Music' },
+        { text: '+$285 DoorDash promos and +$90 Lyft used this year', path: 'Alex → Chase Sapphire Reserve → credits' },
+        { text: '+$150 dining and +$140 travel credit used', path: 'Alex → Chase Sapphire Reserve → credits' },
+        { text: '+$96 DashPass and +$23 Priority Pass', path: 'Alex → Chase Sapphire Reserve → DashPass, Priority Pass' }
+      ]
+    };
+    const srcOf = {
+      peacock: 'peacocktv.com, $12.99/mo, as of Dec 5, 2026',
+      apple_one: 'Verizon Apple One perk FAQ, $15/mo, as of Dec 5, 2026',
+      disney: 'verizon.com Disney add-on, $12/mo, as of Dec 5, 2026',
+      spotify: 'spotify.com, as of Oct 27, 2026',
+      walmart: 'walmart.com/plus, $98/yr, as of Oct 23, 2026',
+      prime: 'aboutamazon.com, $139/yr, as of Dec 5, 2026',
+      costco: 'costco.com, $65/yr, as of Dec 5, 2026',
+      gym: 'your own entry, $45/mo',
+      netflix: 'help.netflix.com, as of Dec 5, 2026',
+      csr: 'chase.com Sapphire Reserve benefits, as of Dec 5, 2026'
+    };
+    const cur = items[data.findIndex((d) => d.id === this.state.sel)] || items[1];
+    const curData = data.find((d) => d.id === this.state.sel) || data[1];
+    const reasons = why[curData.id] || [{ text: curData.sub, path: 'Select Apple One, Peacock or Chase Sapphire Reserve for the full breakdown' }];
+    return {
+      goals: goals.map((label, i) => ({
+        label, pressed: i === g ? 'true' : 'false',
+        pick: () => this.setState({ goal: i }),
+        style: 'min-height: 44px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; ' + (i === g ? 'background: #1C1917; color: #FAF7F2; border: 1px solid #1C1917' : 'background: #FFFFFF; color: #44403C; border: 1px solid #E5DED4')
+      })),
+      goalLabel: goals[g].toUpperCase(),
+      items,
+      whySel: () => this.setState({ ember: this.state.sel }),
+      emberOpen: !!this.asks()[this.state.ember], emberAsk: this.asks()[this.state.ember] || null,
+      closeEmber: () => this.setState({ ember: null }), openEmber: (k) => this.setState({ ember: k }),
+      sel: Object.assign(barsOf(curData.id, curData.s[g]), { hasAsk: !!this.asks()[curData.id], src: srcOf[curData.id], name: cur.name, scoreText: cur.scoreText, verdict: cur.verdict, verdictStyle: cur.verdictStyle, reasons })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paid twice</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-variant-numeric:tabular-nums;background:#FAF7F2}
+a{color:#A12D1E}a:hover{color:#7A2316}
+</style>
+</helmet>
+<div style="min-height: 1000px; display: flex; flex-wrap: wrap; background: #FAF7F2; color: #1C1917; font-family: 'DM Sans', system-ui, sans-serif">
+<div style="flex: 1 1 220px; display: flex"><dc-import name="Nav" active="duplicates" hint-size="100%,1000px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 40px 64px; display: flex; flex-direction: column; gap: 24px">
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 13px; font-weight: 700; letter-spacing: 0.8px; color: #625A52">PAID TWICE</div>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; letter-spacing: -0.6px">You pay twice for 3 services: <span style="color: #17704A">$336/yr</span></h1>
+<p style="margin: 0; max-width: 640px; font-size: 16px; line-height: 1.5; color: #44403C">Each one reaches you by two routes. Keep the free one, drop the paid one.</p>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #625A52">Prices from each provider's public page, linked on each card. Usage is the demo persona's.</p>
+</div>
+</header>
+
+<article style="display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E5DED4">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: baseline">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 700">Apple TV and Apple Music</h2>
+<span style="font-weight: 700; font-size: 18px; color: #17704A">$180/yr wasted</span>
+</div>
+<dc-import name="Route" routes="{{appleRoutes}}" target="Apple TV, Apple Music" hint-size="100%,176px"></dc-import>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; font-size: 13px; line-height: 1.45">
+<span style="color: #35503F">Included with your card. Activated Mar 2025.</span>
+<span style="color: #7A2316">Billed through Verizon Unlimited Plus. Counted once, though it overlaps on two services.</span>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #625A52">Source: <a href="https://espanol.verizon.com/support/apple-one-perk-faqs/" style="color: #44403C; text-decoration: underline">Verizon Apple One perk FAQ</a> ($15/mo) · <a href="https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve" style="color: #44403C; text-decoration: underline">Chase Sapphire Reserve benefits</a> · as of Dec 5, 2026</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<a href="CancelRipple.dc.html" style="min-height: 44px; padding: 0 16px; border-radius: 12px; background: #1C1917; color: #FAF7F2; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; text-decoration: none">Check what cancelling loses</a>
+<span style="font-size: 13px; color: #625A52">Apple One also includes iCloud+ 50GB, which you use daily.</span>
+<button type="button" onClick="{{whyApple}}" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: #44403C; text-decoration: underline; text-underline-offset: 3px; cursor: pointer"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #EA5A2E, #F59E42)"></span>Ask Ember why</button>
+</div>
+</article>
+
+<article style="display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E5DED4">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: baseline">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 700">Peacock Premium</h2>
+<span style="font-weight: 700; font-size: 18px; color: #17704A">$155.88/yr wasted</span>
+</div>
+<dc-import name="Route" routes="{{peacockRoutes}}" target="Peacock Premium" hint-size="100%,176px"></dc-import>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; font-size: 13px; line-height: 1.45">
+<span style="color: #35503F">Your Walmart+ streaming pick. Only while you keep Walmart+.</span>
+<span style="color: #7A2316">A direct subscription.</span>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #625A52">Source: <a href="https://www.peacocktv.com/help/article/price-increase" style="color: #44403C; text-decoration: underline">Peacock price page</a> ($12.99/mo, as of Dec 5, 2026) · <a href="https://www.walmart.com/plus" style="color: #44403C; text-decoration: underline">Walmart+ benefits</a> (as of Oct 23, 2026)</p>
+<button type="button" onClick="{{whyPeacock}}" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: #44403C; text-decoration: underline; text-underline-offset: 3px; cursor: pointer"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #EA5A2E, #F59E42)"></span>Ask Ember why</button>
+<p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #FBF1DE; font-size: 14px; line-height: 1.45; color: #6B4600"><strong>Cancel one of these, not both.</strong> Walmart+ is your only other route to Peacock, and it renews Dec 20.</p>
+</article>
+
+<section aria-labelledby="free" style="display: flex; flex-direction: column; gap: 10px">
+<h2 id="free" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; font-weight: 700">Covered twice, nothing to cancel</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="padding: 14px 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E5DED4; font-size: 14px; line-height: 1.45"><strong>Headspace</strong><br><span style="color: #44403C">Kaiser health plan and Northwind Labs. Both free.</span></div>
+<div style="padding: 14px 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E5DED4; font-size: 14px; line-height: 1.45"><strong>LinkedIn Learning</strong><br><span style="color: #44403C">Northwind Labs and San José Public Library. Both free.</span></div>
+</div>
+</section>
+
+<details style="padding: 14px 16px; border-radius: 16px; background: #F1ECE4; font-size: 14px">
+<summary style="font-weight: 700; cursor: pointer">See the graph behind this</summary>
+<pre style="margin: 10px 0 0; white-space: pre-wrap; font-size: 12px; line-height: 1.5; color: #44403C">MATCH p = (me:Person {id: $person})
+  -[:HAS|INCLUDES|PAYS_FOR|CONTAINS|WORKS_AT|PROVIDES|SUPERSET_OF*1..4]->(s:Service)
+WITH s, p, reduce(c = 0.0, r IN relationships(p) | c + coalesce(r.monthly, 0)) * 12 AS cost
+ORDER BY cost
+WITH s, collect({route: [n IN nodes(p) | n.id], annual_cost: cost}) AS routes
+WHERE size(routes) >= 2
+RETURN s.name, routes[0] AS keep, routes[1..] AS redundant</pre>
+</details>
+</main>
+<sc-if value="{{emberOpen}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1 0 360px; max-width: 420px; display: flex"><dc-import name="EmberPanel" ask="{{emberAsk}}" on-close="{{closeEmber}}" on-ask="{{openEmber}}" hint-size="100%,900px"></dc-import></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+  asks() {
+    return {
+      apple: { q: 'Why drop Apple One?', tool: 'duplicates()', target: 'Apple TV, Apple Music',
+        a: ['Your Chase Sapphire Reserve already includes Apple TV and Apple Music, so the $15/mo Apple One add-on pays for them a second time.',
+            'The one part you use that the card doesn\u2019t cover is iCloud+ 50GB. On its own it\u2019s $0.99/mo, so you save $168 a year.'],
+        routes: [{ kind: 'keep', label: 'KEEP · FREE WITH YOUR CARD', via: ['Chase Sapphire Reserve'] }, { kind: 'paid', label: 'PAID · $15/MO', via: ['Verizon Unlimited Plus', 'Apple One add-on'] }],
+        follow: [{ label: 'And Peacock?', key: 'peacock' }] },
+      peacock: { q: 'Why cancel my Peacock subscription?', tool: 'duplicates()', target: 'Peacock Premium',
+        a: ['You get Peacock Premium two ways: your $12.99/mo subscription and Walmart+, where you picked Peacock as your streaming benefit in October.',
+            'Cancel the direct one to save $155.88 a year and keep watching. Keep Walmart+: it renews Dec 20 and becomes your only route.'],
+        routes: [{ kind: 'keep', label: 'KEEP · INCLUDED WITH WALMART+', via: ['Walmart+'] }, { kind: 'paid', label: 'PAID · $12.99/MO DIRECT', via: [] }],
+        follow: [{ label: 'And Apple One?', key: 'apple' }] },
+    };
+  }
+  constructor(props) { super(props); this.state = { ember: null }; }
+  renderVals() {
+    return {
+      emberOpen: !!this.asks()[this.state.ember], emberAsk: this.asks()[this.state.ember] || null,
+      closeEmber: () => this.setState({ ember: null }), openEmber: (k) => this.setState({ ember: k }),
+      whyApple: () => this.setState({ ember: 'apple' }), whyPeacock: () => this.setState({ ember: 'peacock' }),
+      appleRoutes: [
+        { kind: 'keep', label: 'KEEP · FREE WITH YOUR CARD', via: ['Chase Sapphire Reserve'] },
+        { kind: 'paid', label: 'PAID · $15/MO', via: ['Verizon Unlimited Plus', 'Apple One add-on'] }
+      ],
+      peacockRoutes: [
+        { kind: 'keep', label: 'KEEP · INCLUDED WITH WALMART+', via: ['Walmart+'] },
+        { kind: 'paid', label: 'PAID · $12.99/MO DIRECT', via: [] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add a benefits guide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-variant-numeric:tabular-nums;background:#FAF7F2}
+a{color:#A12D1E}a:hover{color:#7A2316}
+</style>
+</helmet>
+<div style="min-height: 1000px; display: flex; flex-wrap: wrap; background: #FAF7F2; color: #1C1917; font-family: 'DM Sans', system-ui, sans-serif">
+<div style="flex: 1 1 220px; display: flex"><dc-import name="Nav" active="intake" hint-size="100%,1000px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 40px 64px; display: flex; flex-direction: column; gap: 22px">
+
+<header style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 13px; font-weight: 700; letter-spacing: 0.8px; color: #625A52">ADD A BENEFITS GUIDE</div>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; letter-spacing: -0.6px">Paste it. Ember finds the overlaps.</h1>
+<p style="margin: 0; max-width: 660px; font-size: 16px; line-height: 1.5; color: #44403C">Ember reads the text and proposes perks for your graph. Nothing is saved until you say yes, and it stays in a private file on this computer.</p>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section aria-labelledby="paste" style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E5DED4">
+<label id="paste" for="guide" style="font-weight: 700; font-size: 15px">Your benefits guide</label>
+<textarea id="guide" rows="7" style="box-sizing: border-box; width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #D6CEC3; background: #FFFDFA; font: inherit; font-size: 14px; line-height: 1.5; color: #1C1917; resize: vertical">Northwind Labs covers a full gym membership at any partner gym for all employees, up to $45/month, at no cost to you.</textarea>
+<button type="button" onClick="{{read}}" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #1C1917; color: #FAF7F2; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer">Read it with Ember</button>
+<p style="margin: 0; font-size: 12px; color: #625A52">Demo text: Northwind Labs is a synthetic employer.</p>
+</section>
+
+<section aria-label="Ember" style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{s0}}" hint-placeholder-val="{{false}}">
+<div style="padding: 20px; border-radius: 20px; background: #F1ECE4; font-size: 14px; line-height: 1.5; color: #44403C">Ember's questions and the preview appear here.</div>
+</sc-if>
+
+<sc-if value="{{atLeast1}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; gap: 10px; align-items: flex-start">
+<span aria-hidden="true" style="width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; background: linear-gradient(135deg, #EA5A2E, #F59E42); box-shadow: 0 0 14px #EA5A2E"></span>
+<div style="padding: 14px 16px; border-radius: 4px 16px 16px 16px; background: linear-gradient(135deg, #EA5A2E, #F59E42); color: #1A0A06; font-size: 14px; line-height: 1.5">I found a gym membership your employer covers (category: fitness). You already pay $45/mo for Neighborhood gym. <strong>Is your current gym a partner gym?</strong></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s1}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; gap: 8px; padding-left: 40px">
+<button type="button" onClick="{{yes}}" style="min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #1C1917; background: #1C1917; color: #FAF7F2; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer">Yes, it's a partner gym</button>
+<button type="button" onClick="{{reset}}" style="min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #E5DED4; background: #FFFFFF; color: #44403C; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer">No</button>
+</div>
+</sc-if>
+
+<sc-if value="{{atLeast2}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E5DED4">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.6px; color: #625A52"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #EA5A2E, #F59E42)"></span>PROPOSED BY EMBER · NOT SAVED YET</div>
+<div style="font-weight: 700; font-size: 16px">Northwind Labs covers your Neighborhood gym</div>
+<dc-import name="Route" routes="{{gymRoutes}}" target="Neighborhood gym" hint-size="100%,176px"></dc-import>
+<div style="font-size: 13px; line-height: 1.5; color: #44403C">Up to $45/mo at partner gyms, no cost to you.</div>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #625A52">Source: the guide you pasted, "covers a full gym membership at any partner gym" · your gym price is your own entry</p>
+<sc-if value="{{s2}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{save}}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #1C1917; color: #FAF7F2; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer">Save to my graph</button>
+<button type="button" onClick="{{reset}}" style="min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #E5DED4; background: #FFFFFF; color: #44403C; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer">Not now</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{s3}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 18px; background: #FBEDE8; border: 1px solid #F1CFC6">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.6px; color: #A12D1E">SAVED · NEW DUPLICATE FOUND</div>
+<div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 30px">Paid twice: $336 → <span style="color: #17704A">$876/yr</span></div>
+<div style="font-size: 14px; line-height: 1.5; color: #44403C">You pay $540/yr for a gym your employer covers. Enroll through Northwind first, then cancel your own membership so you're never without one.</div>
+<a href="Duplicates.dc.html" style="font-weight: 700; font-size: 14px">See all duplicates</a>
+</div>
+</sc-if>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: 0 }; }
+  renderVals() {
+    const s = this.state.step;
+    const go = (n) => () => this.setState({ step: n });
+    return {
+      s0: s === 0, s1: s === 1, s2: s === 2, s3: s === 3,
+      atLeast1: s >= 1, atLeast2: s >= 2,
+      read: go(1), yes: go(2), save: go(3), reset: go(0),
+      gymRoutes: [
+        { kind: 'new', label: 'PROPOSED BY EMBER · COVERED', via: ['Northwind Labs'] },
+        { kind: 'paid', label: 'PAID · $45/MO', via: [] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

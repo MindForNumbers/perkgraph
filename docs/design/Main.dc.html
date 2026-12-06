@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PerkGraph summary</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-variant-numeric:tabular-nums;background:#FAF7F2}
+a{color:#A12D1E}a:hover{color:#7A2316}
+</style>
+</helmet>
+<div style="min-height: 1000px; display: flex; flex-wrap: wrap; background: #FAF7F2; color: #1C1917; font-family: 'DM Sans', system-ui, sans-serif; position: relative">
+<div style="flex: 1 1 220px; display: flex"><dc-import name="Nav" active="summary" hint-size="100%,1000px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 40px 96px; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; font-weight: 700; letter-spacing: 0.8px; color: #625A52">SUMMARY · DEC 5, 2026</div>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 44px; line-height: 1.05; letter-spacing: -1.2px">Save <span style="color: #17704A">$624/yr</span> · Use <span style="color: #9A5600">$2,240</span> by Dec 31</h1>
+<p style="margin: 0; max-width: 640px; font-size: 16px; line-height: 1.5; color: #44403C">From 7 things you hold, your employer and your library card. Every number below has a path in your graph that proves it.</p>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #625A52">Prices as of Dec 5, 2026, from each provider's public page. Balances and usage are a synthetic demo persona.</p>
+</header>
+
+<section aria-label="Findings" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<a href="Duplicates.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E5DED4; text-decoration: none; color: inherit">
+<span style="font-size: 13px; font-weight: 700; color: #625A52">Paid twice</span>
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 34px; letter-spacing: -0.8px">$336<span style="font-size: 18px; color: #625A52">/yr</span></span>
+<span style="font-size: 14px; line-height: 1.4; color: #44403C">Apple One duplicates your card's Apple TV and Music. Peacock comes free with Walmart+.</span>
+<span style="margin-top: auto; font-size: 12px; color: #625A52">Source: verizon.com, peacocktv.com · Dec 5, 2026</span>
+</a>
+<a href="UseIt.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E5DED4; text-decoration: none; color: inherit">
+<span style="font-size: 13px; font-weight: 700; color: #625A52">Use it or lose it</span>
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 34px; letter-spacing: -0.8px">$2,240</span>
+<span style="font-size: 14px; line-height: 1.4; color: #44403C">8 credits and stipends lapse Dec 31. 26 days left. Two still need activating.</span>
+<span style="margin-top: auto; font-size: 12px; color: #625A52">Source: chase.com, Northwind Labs plan · Dec 5, 2026</span>
+</a>
+<a href="KeepOrCancel.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E5DED4; text-decoration: none; color: inherit">
+<span style="font-size: 13px; font-weight: 700; color: #625A52">Best setup</span>
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 34px; letter-spacing: -0.8px">$624<span style="font-size: 18px; color: #625A52">/yr</span></span>
+<span style="font-size: 14px; line-height: 1.4; color: #44403C">Drop 4 things, keep Walmart+ as your only free route to Peacock.</span>
+<span style="margin-top: auto; font-size: 12px; color: #625A52">The sum of the moves below</span>
+</a>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section aria-labelledby="moves" style="flex: 2 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 id="moves" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 700">Top moves</h2>
+
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E5DED4">
+<div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline"><span style="font-weight: 700; font-size: 16px">Cancel your Peacock subscription</span><span style="font-weight: 700; color: #17704A; white-space: nowrap">Save $156/yr</span></div>
+<div style="font-size: 14px; color: #44403C">Walmart+ already includes Peacock Premium. You picked it in October.</div>
+<dc-import name="Route" routes="{{peacockRoutes}}" target="Peacock Premium" compact="{{true}}" hint-size="100%,112px"></dc-import>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #625A52">Source: peacocktv.com ($12.99/mo, Dec 5, 2026) · walmart.com/plus (Oct 23, 2026)</p>
+<button type="button" onClick="{{whyPeacock}}" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: #44403C; text-decoration: underline; text-underline-offset: 3px; cursor: pointer"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #EA5A2E, #F59E42)"></span>Ask Ember why</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E5DED4">
+<div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline"><span style="font-weight: 700; font-size: 16px">Activate the StubHub credit</span><span style="font-weight: 700; color: #9A5600; white-space: nowrap">$150 by Dec 31</span></div>
+<div style="font-size: 14px; color: #44403C">It resets every half-year and hasn't been activated, so this half's $150 is unused.</div>
+<dc-import name="Route" routes="{{stubhubRoute}}" target="StubHub credit" compact="{{true}}" hint-size="100%,112px"></dc-import>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #625A52">Source: chase.com Sapphire Reserve benefits, as of Dec 5, 2026</p>
+<button type="button" onClick="{{whyStubhub}}" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: #44403C; text-decoration: underline; text-underline-offset: 3px; cursor: pointer"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #EA5A2E, #F59E42)"></span>Ask Ember why</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E5DED4">
+<div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline"><span style="font-weight: 700; font-size: 16px">Spend the rest of your FSA</span><span style="font-weight: 700; color: #9A5600; white-space: nowrap">$1,100 by Dec 31</span></div>
+<div style="font-size: 14px; color: #44403C">You've used $2,100 of $3,200. Your plan has no carryover.</div>
+<dc-import name="Route" routes="{{fsaRoute}}" target="Health FSA" compact="{{true}}" hint-size="100%,112px"></dc-import>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #625A52">Source: Northwind Labs plan (synthetic employer) · balance from the demo persona</p>
+<button type="button" onClick="{{whyFsa}}" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: #44403C; text-decoration: underline; text-underline-offset: 3px; cursor: pointer"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #EA5A2E, #F59E42)"></span>Ask Ember why</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E5DED4">
+<div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline"><span style="font-weight: 700; font-size: 16px">Drop Apple One, keep iCloud+ for $0.99/mo</span><span style="font-weight: 700; color: #17704A; white-space: nowrap">Save $168/yr</span></div>
+<div style="font-size: 14px; color: #44403C">Your card already includes Apple TV and Apple Music. iCloud+ is the only part you use daily.</div>
+<dc-import name="Route" routes="{{appleRoutes}}" target="Apple TV, Apple Music" compact="{{true}}" hint-size="100%,112px"></dc-import>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #625A52">Source: Verizon Apple One perk FAQ ($15/mo) · support.apple.com (iCloud+ 50GB $0.99/mo) · Dec 5, 2026</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px"><button type="button" onClick="{{whyApple}}" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: #44403C; text-decoration: underline; text-underline-offset: 3px; cursor: pointer"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #EA5A2E, #F59E42)"></span>Ask Ember why</button><a href="CancelRipple.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700">See what you'd lose</a></div>
+</div>
+</section>
+
+<aside aria-labelledby="soon" style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 id="soon" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 700">Coming up</h2>
+<ol style="margin: 0; padding: 18px; list-style: none; border-radius: 18px; background: #FFFFFF; border: 1px solid #E5DED4; display: flex; flex-direction: column; gap: 16px">
+<li style="display: flex; gap: 12px"><span style="width: 52px; flex-shrink: 0; font-weight: 700; font-size: 13px; color: #625A52">Dec 20</span><span style="font-size: 14px; line-height: 1.4">Walmart+ renews. It's your only free route to Peacock.</span></li>
+<li style="display: flex; gap: 12px"><span style="width: 52px; flex-shrink: 0; font-weight: 700; font-size: 13px; color: #9A5600">Dec 31</span><span style="font-size: 14px; line-height: 1.4"><strong>$2,240</strong> in credits, stipends and FSA lapses.</span></li>
+<li style="display: flex; gap: 12px"><span style="width: 52px; flex-shrink: 0; font-weight: 700; font-size: 13px; color: #625A52">Mar 10</span><span style="font-size: 14px; line-height: 1.4">$160 travel credit resets. Use it before, or get a fresh $300.</span></li>
+<li style="display: flex; gap: 12px"><span style="width: 52px; flex-shrink: 0; font-weight: 700; font-size: 13px; color: #625A52">Mar 12</span><span style="font-size: 14px; line-height: 1.4"><a href="Trip.dc.html" style="font-weight: 700">Hawaii trip</a>. Your card covers the rental car (primary, $75k).</span></li>
+</ol>
+<details style="padding: 14px 16px; border-radius: 16px; background: #F1ECE4; font-size: 14px">
+<summary style="font-weight: 700; cursor: pointer">See the graph behind this</summary>
+<pre style="margin: 10px 0 0; white-space: pre-wrap; font-size: 12px; line-height: 1.5; color: #44403C">MATCH p = (me:Person {id:'alex'})
+  -[:HAS|INCLUDES|PAYS_FOR|CONTAINS*1..4]->(s:Service)
+WITH s, collect(p) AS routes
+WHERE size(routes) >= 2 ...</pre>
+</details>
+</aside>
+</div>
+</main>
+<sc-if value="{{emberOpen}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1 0 360px; max-width: 420px; display: flex"><dc-import name="EmberPanel" ask="{{emberAsk}}" on-close="{{closeEmber}}" on-ask="{{openEmber}}" hint-size="100%,900px"></dc-import></div>
+</sc-if>
+
+<a href="Intake.dc.html" style="position: absolute; right: 28px; bottom: 28px; display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit">
+<span style="max-width: 260px; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: linear-gradient(135deg, #EA5A2E, #F59E42); color: #1A0A06; font-size: 13px; font-weight: 600; line-height: 1.4; box-shadow: 0 8px 20px rgba(234,90,46,0.25)">Got a benefits guide from work? Paste it and I'll check for overlaps.</span>
+<span aria-label="Ask Ember" style="position: relative; width: 56px; height: 56px; display: block">
+<span style="position: absolute; inset: 13px; border-radius: 50%; background: linear-gradient(135deg, #EA5A2E, #F59E42); box-shadow: 0 0 0 6px rgba(234,90,46,0.16), 0 0 24px #EA5A2E"></span>
+<span style="position: absolute; left: 4px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: #FFD08A"></span>
+<span style="position: absolute; right: 3px; top: 24px; width: 5px; height: 5px; border-radius: 50%; background: #FFD08A"></span>
+<span style="position: absolute; left: 22px; bottom: 2px; width: 5px; height: 5px; border-radius: 50%; background: #FFD08A"></span>
+</span>
+</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1150}}'>
+class Component extends DCLogic {
+  asks() {
+    return {
+      apple: { q: 'Why drop Apple One?', tool: 'cancel_ripple()', target: 'Apple TV, Apple Music',
+        a: ['Your Chase Sapphire Reserve already includes Apple TV and Apple Music, so the $15/mo Apple One add-on pays for them a second time.',
+            'The one part you use that the card doesn\u2019t cover is iCloud+ 50GB. On its own it\u2019s $0.99/mo, so you save $168 a year.'],
+        routes: [{ kind: 'keep', label: 'KEEP · FREE WITH YOUR CARD', via: ['Chase Sapphire Reserve'] }, { kind: 'paid', label: 'PAID · $15/MO', via: ['Verizon Unlimited Plus', 'Apple One add-on'] }],
+        follow: [{ label: 'And Peacock?', key: 'peacock' }] },
+      peacock: { q: 'Why cancel my Peacock subscription?', tool: 'duplicates()', target: 'Peacock Premium',
+        a: ['You get Peacock Premium two ways: your $12.99/mo subscription and Walmart+, where you picked Peacock as your streaming benefit in October.',
+            'Cancel the direct one to save $155.88 a year and keep watching. Keep Walmart+: it renews Dec 20 and becomes your only route.'],
+        routes: [{ kind: 'keep', label: 'KEEP · INCLUDED WITH WALMART+', via: ['Walmart+'] }, { kind: 'paid', label: 'PAID · $12.99/MO DIRECT', via: [] }],
+        follow: [{ label: 'And Apple One?', key: 'apple' }] },
+      stubhub: { q: 'Why activate the StubHub credit now?', tool: 'expiring(days=30)', target: 'StubHub credit',
+        a: ['Your Chase Sapphire Reserve has a StubHub / viagogo credit that resets every half-year. It isn\u2019t activated yet, so this half\u2019s $150 lapses Dec 31.',
+            'Activate it in your Chase account first, then use it on any ticket before the 31st.'],
+        routes: [{ kind: 'due', label: 'LAPSES DEC 31 · $150', via: ['Chase Sapphire Reserve'] }], follow: [{ label: 'What else lapses Dec 31?', key: 'fsa' }] },
+      fsa: { q: 'Why spend the rest of my FSA?', tool: 'expiring(days=30)', target: 'Health FSA',
+        a: ['Northwind Labs\u2019 Health FSA has no carryover. You\u2019ve used $2,100 of $3,200, so $1,100 lapses Dec 31.',
+            'Only expenses your plan lists as eligible count, and they need to happen by Dec 31.'],
+        routes: [{ kind: 'due', label: 'LAPSES DEC 31 · $1,100', via: ['Northwind Labs'] }], follow: [{ label: 'What about the StubHub credit?', key: 'stubhub' }] },
+    };
+  }
+  constructor(props) { super(props); this.state = { ember: null }; }
+  renderVals() {
+    return {
+      emberOpen: !!this.asks()[this.state.ember], emberAsk: this.asks()[this.state.ember] || null,
+      closeEmber: () => this.setState({ ember: null }), openEmber: (k) => this.setState({ ember: k }),
+      whyApple: () => this.setState({ ember: 'apple' }), whyPeacock: () => this.setState({ ember: 'peacock' }), whyStubhub: () => this.setState({ ember: 'stubhub' }), whyFsa: () => this.setState({ ember: 'fsa' }),
+      peacockRoutes: [
+        { kind: 'keep', via: ['Walmart+'] },
+        { kind: 'paid', via: [] }
+      ],
+      stubhubRoute: [{ kind: 'due', via: ['Chase Sapphire Reserve'] }],
+      fsaRoute: [{ kind: 'due', via: ['Northwind Labs'] }],
+      appleRoutes: [
+        { kind: 'keep', via: ['Chase Sapphire Reserve'] },
+        { kind: 'cut', via: ['Apple One add-on'] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Route graph</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;font-variant-numeric:tabular-nums}</style>
+</helmet>
+<div style="position: relative; width: 100%; overflow-x: auto; font-family: 'DM Sans', system-ui, sans-serif; color: #1C1917">
+<div aria-hidden="true" style="position: relative; min-width: 440px; height: {{h}}px">
+<sc-for list="{{paths}}" as="p" hint-placeholder-count="2">
+<svg viewBox="{{p.vb}}" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; width: 100%; height: {{h}}px; overflow: visible"><path d="{{p.d}}" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" style="{{p.style}}"></path></svg>
+</sc-for>
+<sc-for list="{{tags}}" as="t" hint-placeholder-count="2">
+<span style="{{t.style}}">{{t.text}}</span>
+</sc-for>
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="4">
+<span style="{{c.style}}">{{c.text}}</span>
+</sc-for>
+</div>
+<ul style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; padding: 0">
+<sc-for list="{{sr}}" as="s" hint-placeholder-count="2">
+<li>{{s.text}}</li>
+</sc-for>
+</ul>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"routes":{"editor":null},"target":{"editor":null},"from":{"editor":null},"compact":{"editor":"boolean","default":false},"$preview":{"width":880,"height":176}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const routes = this.props.routes ?? [
+      { kind: 'keep', label: 'KEEP · FREE WITH YOUR CARD', via: ['Chase Sapphire Reserve'] },
+      { kind: 'paid', label: 'PAID · $15/MO', via: ['Verizon Unlimited Plus', 'Apple One add-on'] }
+    ];
+    const target = this.props.target ?? 'Apple TV, Apple Music';
+    const from = this.props.from ?? 'Alex';
+    const compact = this.props.compact ?? false;
+    const K = {
+      keep: { line: 'stroke: #17704A; stroke-width: 3', tag: 'background: #E9F3EC; color: #17704A', chip: 'border: 1.5px solid #8DC3A3' },
+      paid: { line: 'stroke: #A12D1E; stroke-width: 3', tag: 'background: #FBEDE8; color: #A12D1E', chip: 'border: 1.5px solid #E7A99B' },
+      cut: { line: 'stroke: #A12D1E; stroke-width: 2.5; stroke-dasharray: 7 6', tag: 'background: #FBEDE8; color: #A12D1E', chip: 'border: 1.5px dashed #E7A99B' },
+      due: { line: 'stroke: #B87A1A; stroke-width: 3', tag: 'background: #FBF1DE; color: #6B4600', chip: 'border: 1.5px solid #E2BF84' },
+      new: { line: 'stroke: #EA5A2E; stroke-width: 3; stroke-dasharray: 7 6', tag: 'background: #FCE6DC; color: #6E2410', chip: 'border: 1.5px dashed #EA5A2E' },
+      plain: { line: 'stroke: #B8AFA4; stroke-width: 2', tag: 'background: #F1ECE4; color: #44403C', chip: 'border: 1.5px solid #D6CEC3' }
+    };
+    const rowH = compact ? 48 : 80;
+    const n = Math.max(routes.length, 1);
+    const h = 16 + n * rowH;
+    const yc = h / 2;
+    const X0 = 3, XT = 97;
+    const m = Math.max(0, ...routes.map((r) => (r.via || []).length));
+    const cols = m >= 2 ? [33, 61] : [47];
+    const chipBase = 'position: absolute; transform: translate(-50%, -50%); white-space: nowrap; border-radius: 999px; font-weight: 600; line-height: 1.2; ' + (compact ? 'padding: 4px 9px; font-size: 12px; ' : 'padding: 6px 11px; font-size: 13px; ');
+    const at = (x, y) => 'left: ' + x + '%; top: ' + y + 'px; ';
+    const seg = (a, b) => a[1] === b[1]
+      ? ' L ' + b[0] * 10 + ' ' + b[1]
+      : ' C ' + (a[0] + b[0]) * 5 + ' ' + a[1] + ', ' + (a[0] + b[0]) * 5 + ' ' + b[1] + ', ' + b[0] * 10 + ' ' + b[1];
+    const paths = [], tags = [], chips = [], sr = [];
+    routes.forEach((r, i) => {
+      const k = K[r.kind] || K.plain;
+      const via = r.via || [];
+      const yi = n === 1 ? yc : 8 + i * rowH + (compact ? rowH / 2 : 48);
+      const xs = via.length === 0 ? [] : via.length >= m ? cols.slice(0, via.length) : [47];
+      const pts = [[X0, yc]];
+      if (via.length === 0) { pts.push([22, yi], [72, yi]); }
+      via.forEach((v, j) => pts.push([xs[j], yi]));
+      pts.push([XT, yc]);
+      let d = 'M ' + pts[0][0] * 10 + ' ' + pts[0][1];
+      for (let j = 1; j < pts.length; j++) d += seg(pts[j - 1], pts[j]);
+      paths.push({ d, vb: '0 0 1000 ' + h, style: k.line, order: r.kind === 'keep' || r.kind === 'new' ? 1 : 0 });
+      via.forEach((v, j) => chips.push({ text: v, style: chipBase + at(xs[j], yi) + 'background: #FFFFFF; ' + k.chip }));
+      if (!compact && r.label) {
+        const tx = via.length ? xs[0] : 47;
+        tags.push({ text: r.label, style: 'position: absolute; transform: translate(-50%, -50%); white-space: nowrap; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; ' + at(tx, yi - 30) + k.tag });
+      }
+      sr.push({ text: [from].concat(via, [target]).join(' → ') + (r.label ? ': ' + r.label.toLowerCase() : '') });
+    });
+    paths.sort((a, b) => a.order - b.order);
+    const edge = chipBase.replace('translate(-50%, -50%)', 'translateY(-50%)');
+    chips.unshift({ text: from, style: edge + 'left: 0; top: ' + yc + 'px; background: #FFFFFF; border: 1.5px solid #1C1917' });
+    chips.push({ text: target, style: edge + 'right: 0; top: ' + yc + 'px; background: #1C1917; color: #FAF7F2; border: 1.5px solid #1C1917' });
+    return { h, paths, tags, chips, sr };
+  }
+}
+</script>
+</body>
+</html>
