@@ -136,12 +136,17 @@ details.behind pre { margin: 10px 0 0; white-space: pre-wrap; font-family: var(-
 .ask:hover { color: var(--ink); }
 .dot { width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; background: var(--ember); display: inline-block; }
 
-/* Ember launcher (Summary) */
-.ember-fab { position: fixed; right: 28px; bottom: 28px; z-index: 5; display: flex; align-items: center; gap: 10px;
-  text-decoration: none; color: inherit; }
-.ember-fab:hover { color: inherit; }
-.ember-fab .bubble { max-width: 260px; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: var(--ember);
-  color: var(--ember-ink); font-size: 13px; font-weight: 600; line-height: 1.4; box-shadow: 0 8px 20px rgba(234,90,46,0.25); }
+/* Ember launcher (Summary). main gets room below its content so the fixed orb never covers the last of it. */
+main:has(.ember-fab) { padding-bottom: 120px; }
+.ember-fab { position: fixed; right: 28px; bottom: 28px; z-index: 5; display: flex; align-items: center; gap: 10px; }
+.ember-fab .bubble { max-width: 300px; display: flex; align-items: flex-start; gap: 2px; padding: 10px 0 10px 14px;
+  border-radius: 16px 16px 4px 16px; background: var(--ember); color: var(--ember-ink); font-size: 13px; font-weight: 600;
+  line-height: 1.4; box-shadow: 0 8px 20px rgba(234,90,46,0.25); }
+.ember-fab .bubble a { color: inherit; text-decoration: none; }
+.ember-fab .bubble a:hover { text-decoration: underline; }
+.bubble-close { flex-shrink: 0; width: 44px; height: 44px; margin: -10px 0 -10px 0; border: 0; border-radius: 0 16px 0 12px;
+  background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+.bubble-close:hover { background: rgba(26,10,6,0.08); }
 .orb { position: relative; width: 56px; height: 56px; display: block; flex-shrink: 0; }
 .orb > span { position: absolute; border-radius: 50%; }
 .orb .core { inset: 13px; background: var(--ember); box-shadow: 0 0 0 6px rgba(234,90,46,0.16), 0 0 24px #EA5A2E; }

@@ -423,9 +423,7 @@ screens.summary = async () => {
         h('ol', { class: 'timeline' }, soon.map((s) => h('li', null,
           h('span', { class: 'when' + (s.due ? ' due' : '') }, day(s.date)), h('span', { class: 'what' }, s.text)))),
         behind(q1))),
-    h('a', { class: 'ember-fab', href: '#/add-guide' },
-      h('span', { class: 'bubble' }, "Got a benefits guide from work? Paste it and I'll check for overlaps."),
-      h('span', { class: 'orb', role: 'img', 'aria-label': 'Ember: add a benefits guide' }, h('span', { class: 'core' }), h('span', { class: 's1' }), h('span', { class: 's2' }), h('span', { class: 's3' }))),
+    emberFab(),
   ];
 };
 
@@ -924,6 +922,29 @@ function behind(q) {
   if (!q || !q.found) return null;
   return h('details', { class: 'behind' }, h('summary', null, 'See the graph behind this'),
     h('p', { class: 'fine' }, q.file), h('pre', null, q.cypher.trim()));
+}
+/* Ember's launcher on the Summary: the orb always; its nudge bubble at most once per browser session, with a close
+   button. sessionStorage can throw (blocked storage, some private modes): then it's remembered for this page load. */
+const NUDGE_KEY = 'perkgraph.ember-nudge';
+let nudgeSeenHere = false;
+function nudgeSeen() {
+  try { return nudgeSeenHere || sessionStorage.getItem(NUDGE_KEY) != null; } catch { return nudgeSeenHere; }
+}
+function markNudge(value) {
+  nudgeSeenHere = true;
+  try { sessionStorage.setItem(NUDGE_KEY, value); } catch { /* remembered in memory only */ }
+}
+function emberFab() {
+  const show = !nudgeSeen() && !matchMedia('(max-width: 760px)').matches;     // narrow screens: the orb only
+  if (show) markNudge('shown');
+  const orb = h('a', { class: 'orb', href: '#/add-guide', 'aria-label': 'Ember: add a benefits guide' },
+    h('span', { class: 'core' }), h('span', { class: 's1' }), h('span', { class: 's2' }), h('span', { class: 's3' }));
+  const bubble = show ? h('div', { class: 'bubble', role: 'note' },
+    h('a', { href: '#/add-guide' }, "Got a benefits guide from work? Paste it and I'll check for overlaps."),
+    h('button', { type: 'button', class: 'bubble-close', 'aria-label': "Dismiss Ember's tip", onclick: () => {
+      markNudge('dismissed'); bubble.remove(); orb.focus();
+    } }, '✕')) : null;
+  return h('div', { class: 'ember-fab' }, bubble, orb);
 }
 function moveCard({ title, amount, amountClass, body, routes, target, src, ask }) {
   return h('div', { class: 'card' },
