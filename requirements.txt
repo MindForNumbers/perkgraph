@@ -1,4 +1,5 @@
 # pinned after smoke tests on 2026-12-05 (docs/smoke-test-results.md); store formats migrate forward only
 relate-db==1.5.0
 PyYAML>=6
+mcp==2.3.0          # MCP Python SDK (2.x: MCPServer)
 pytest>=8

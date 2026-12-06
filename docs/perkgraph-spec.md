@@ -96,8 +96,8 @@ Examples re-checked on live pages Dec 5, 2026 (curated in `data/providers/`; cor
   $324/yr combined*; Apple One subscribers get $8/mo off*; DashPass 12 months or through 12/31/2029;
   StubHub/viagogo $150 per half-year (activation required, through 12/31/2027); Peloton $10/mo (max $120/yr,
   activation required, through 12/31/2027); Exclusive Tables dining $150 per half-year; also $300 travel credit,
-  $10/mo Lyft (through 9/30/2027), $35/mo DoorDash promos, The Edit $500/yr, Priority Pass. Protections (rental car,
-  phone, warranty) are NOT on the product page: need Chase's Guide to Benefits. Source: creditcards.chase.com.
+  $10/mo Lyft (through 9/30/2027), $35/mo DoorDash promos, The Edit $500/yr, Priority Pass. Protections: see below.
+  Source: creditcards.chase.com.
 - Verizon myPlan perks: Apple One Individual perk $15/mo (Verizon states a $19.95 value; Apple now lists $21.95*);
   Disney+, Hulu, ESPN+ (with ads) perk $12/mo* (Disney now calls ESPN+ "ESPN Select"*); Netflix & HBO Max (with ads)
   perk $13/mo. myPlan plan prices not yet verified. Sources: verizon.com perk pages and terms.
@@ -250,11 +250,27 @@ contend for the store lock. (Smoke tests: while a writer handle is open, Relate 
 in the same process.) The process serves MCP itself; `relate serve --mcp` is not used while the app runs.
 `run_cypher(query)` runs inside a transaction that is always rolled back, appends `LIMIT 100` when the query has no
 LIMIT, and rejects queries with unlabeled node patterns.
-Exposes HTTP JSON for the page and MCP tools:
-`my_perks()`, `duplicates()`, `expiring(days)`, `cancel_ripple(product)`, `best_setup()`, `am_i_covered(kind, context)`,
-`product_value(product)`, `add_product(name)`, `ingest_benefits(text)`, `log_usage(...)`, `run_cypher(query)` (read-only),
-`keep_or_cancel(product, goal?)`, `weekly_brief()`, `what_if(add[], remove[])`, `plan_event(kind, start, end, place)`,
-`stacks()`, `try_stack(id)`.
+Implemented Dec 5 (`server/main.py`, `server/api.py`): `python -m server --http PORT` (make serve) and/or `--mcp`
+(stdio, launched by Claude Desktop, optionally with `--http` so the same process serves the page). One registry in
+`server/api.py` backs both: HTTP `GET/POST /api/<name>` on 127.0.0.1 and MCP tools (Python `mcp` SDK 2.x, `MCPServer`):
+`summary()`, `my_perks()`, `duplicates()`, `expiring(days)`, `cancel_ripple(product)`, `best_setup(goal?)`,
+`am_i_covered(kind, context?)`, `product_value(product)`, `keep_or_cancel(product?, goal?)`, `what_if(add[], remove[])`,
+`plan_event(event?)`, `weekly_brief()`, `run_cypher(query, params?)`, `propose_perks(items)`, `confirm_perks(proposal_id)`.
+- Summary headline is two numbers, never summed: "Save $X/yr" (best setup saving) · "Use $Y by <date>" (Q2 at stake,
+  30 days; date = latest deadline among the counted items).
+- Intake is two tools: `propose_perks` validates agent-extracted items (type Service|Stipend|Credit|Discount|Protection,
+  name, from = a product I hold or my employer/membership provider, plus type-specific fields: amount + period for
+  Stipend/Credit, kind for Protection, category for a new Service) and returns a preview + proposal id; it writes
+  nothing. A Service matching an existing id or name is linked, not duplicated. `confirm_perks(proposal_id)` (single use)
+  writes it in one transaction, MERGE on id, `source = 'user'` on nodes and relationships, then re-runs duplicates and
+  expiring. User perks live only in `graph.rl`: `make graph` rebuilds from YAML and drops them.
+- `run_cypher`: one statement; every node pattern labeled (or bound with a label earlier); variable-length bounded;
+  `LIMIT 100` appended when missing; executed with autocommit off and always rolled back (Relate connections default to
+  autocommit on, so this is explicit).
+- weekly_brief window by nudge_style: early 45 days, monthly_checkin 30, just_tell_me 14; renewals come from
+  `queries/renewals.cypher` (HAS.renews_on rolled to the next anniversary).
+- Not built yet (spec'd earlier): `add_product`, `log_usage`, `stacks`, `try_stack`; `plan_event` takes an existing
+  LifeEvent id rather than creating one.
 Curated provider data lives in `data/providers/*.yaml` (one file per provider, each perk with source_url + as_of);
 importer MERGEs into graph.rl. Synthetic persona in `data/persona.yaml`; example Stacks in `data/stacks.yaml`.
 What-if never writes to graph.rl: it computes over query results in Python with the hypothetical holdings.
@@ -279,7 +295,7 @@ One (cancelling Apple One would lose iCloud+ 50GB, which Alex uses daily: cancel
 at $0.99/mo); StubHub and dining credits ($150 each) + wellness stipend + $750 learning budget + $1,100 FSA lapse Dec 31;
 Peloton credit never activated; Disney bundle and Spotify fading (90+ days unused); $160 travel credit resets Mar 10,
 two days before the Hawaii trip.
-1. Summary: "$700+/yr found."  2. Duplicate: Apple TV + Apple Music via Sapphire Reserve AND Verizon Apple One (path shown).
+1. Summary: "Save $624/yr · Use $2,240 by Dec 31" (best setup saving · at stake; never summed).  2. Duplicate: Apple TV + Apple Music via Sapphire Reserve AND Verizon Apple One (path shown).
 3. Use it or lose it: StubHub $150 half-year credit + FSA balance + wellness stipend before Dec 31.
 4. Paste employer benefits guide → Ember (Intake) adds perks → new duplicate appears (gym discount vs paid gym).
 5. Keep or cancel Verizon Apple One: score with reasons (−$180 fee, +$45 iCloud+, Apple TV/Music "also via Sapphire

@@ -17,7 +17,8 @@ Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/). Work in 
 | Curated providers | 4 of ~7: Chase Sapphire Reserve, Verizon perks, Apple One, Disney bundles |
 | Importer (`make graph` → `graph.rl`) | done: 189 nodes, 313 relationships |
 | Queries 1–9 + tests (`make test`) | done: duplicates, use it or lose it, cancel ripple, best setup, am I covered, product value, keep or cancel, what-if, life event |
-| Query 10 (Stacks), server, page | not started |
+| Server: one worker thread + queue, HTTP JSON, MCP stdio tools, Intake (`make serve`, `make demo`) | done |
+| Query 10 (Stacks), page | not started |
 | Ember agent (Intake, Watcher, Advisor, What-if), keep/cancel scores, life events, example Stacks | planned (spec) |
 
 ## Try it (so far)
@@ -78,6 +79,36 @@ Every product, bundle and perk records `source_url` and `as_of` (the date the pa
 often; values are correct only as of the date shown. To refresh, re-read each `source_url`, update the value and
 `as_of`, then run `make check && make graph`.
 
+## Server and MCP (Claude Desktop)
+
+```bash
+make serve            # HTTP JSON on http://127.0.0.1:8765/api (GET /api lists every endpoint)
+make demo             # every finding with its path (read-only; stop the server first)
+```
+
+One process owns `graph.rl`: one worker thread holds the only Relate connection and every HTTP/MCP request goes
+through a queue to it. While it runs, nothing else (not even the `relate` CLI) can open `graph.rl`, so run either
+`make serve` or Claude Desktop's MCP server, not both. Claude Desktop config
+(`~/Library/Application Support/Claude/claude_desktop_config.json`), with the page/JSON served by the same process:
+
+```json
+{
+  "mcpServers": {
+    "perkgraph": {
+      "command": "/ABSOLUTE/PATH/TO/perkgraph/.venv/bin/python3",
+      "args": ["-m", "server", "--mcp", "--http", "8765",
+               "--db", "/ABSOLUTE/PATH/TO/perkgraph/graph.rl"],
+      "env": {"PYTHONPATH": "/ABSOLUTE/PATH/TO/perkgraph"}
+    }
+  }
+}
+```
+
+Tools: `summary`, `my_perks`, `duplicates`, `expiring`, `cancel_ripple`, `best_setup`, `am_i_covered`, `product_value`,
+`keep_or_cancel`, `what_if`, `plan_event`, `weekly_brief`, `run_cypher` (read-only: labeled nodes, LIMIT 100, always
+rolled back), and Intake as `propose_perks` (preview, writes nothing) + `confirm_perks` (writes with `source='user'`).
+The agent never cancels, buys or sends anything. User-confirmed perks live only in `graph.rl`; `make graph` drops them.
+
 ## Relate version
 
 Pinned: **relate-db 1.5.0** (Python client) with the **Relate 1.5.0** CLI. All smoke tests passed on Dec 5, 2026
@@ -86,8 +117,8 @@ version to open the committed `graph.rl`.
 
 ## AI tools used
 
-Claude (Anthropic) helped write the spec, scaffold this repo, write the smoke tests, and curate provider data from
-public pages. Every curated value links to its source.
+Claude (Anthropic) helped write the spec, scaffold this repo, write the smoke tests, the importer, queries, server and
+tests, and curate provider data from public pages. Every curated value links to its source.
 
 ## License
 

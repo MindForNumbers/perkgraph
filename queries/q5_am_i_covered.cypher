@@ -6,7 +6,7 @@
 MATCH (cat:Category {id: $kind})<-[:IN_CATEGORY]-(x:Protection)<-[i:INCLUDES]-(pr:Product)
 OPTIONAL MATCH (x)-[req:REQUIRES]->(rp:Product)
 WITH cat, x, i, pr, req, rp, EXISTS { (:Person {id: $person})-[:HAS]->(pr) } AS held
-RETURN held, pr.id AS product, pr.name AS product_name, x.id AS protection, x.kind AS kind,
+RETURN held, pr.id AS product, pr.name AS product_name, x.id AS protection, x.name AS name, x.kind AS kind,
        x.limit AS limit, x.deductible AS deductible, x.max_claims_per_year AS max_claims_per_year,
        x.coverage AS coverage, x.conditions AS conditions, x.notes AS notes,
        req.condition AS requires, rp.id AS pay_with,

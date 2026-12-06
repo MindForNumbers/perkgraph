@@ -68,7 +68,7 @@ CALL () {
   MATCH (me:Person {id: $person})-[:PLANS]->(e:LifeEvent {id: $event})-[:IN_CATEGORY]->(cat:Category)
   MATCH (me)-[:HAS]->(pr:Product)-[:INCLUDES]->(x:Protection)-[:IN_CATEGORY]->(cat)
   OPTIONAL MATCH (x)-[req:REQUIRES]->(:Product)
-  RETURN 'Protection' AS kind, x.id AS id, x.kind AS name, cat.id AS category, pr.id AS from_id, pr.name AS from_name,
+  RETURN 'Protection' AS kind, x.id AS id, x.name AS name, cat.id AS category, pr.id AS from_id, pr.name AS from_name,
          pr.kind AS from_kind, x.limit AS amount, null AS now, null AS at_event, false AS needs_activation,
          true AS activated, req.condition AS requires, e.start AS event_start, [me.id, pr.id, x.id, cat.id] AS route
   UNION ALL

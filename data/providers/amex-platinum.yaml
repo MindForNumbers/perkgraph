@@ -147,6 +147,7 @@ credits:
 
 protections:                    # (Product)-[:INCLUDES]->(Protection)-[:REQUIRES]->(Product)
   - id: amex_plat_cell_phone
+    name: Cell phone protection
     product: amex_platinum
     kind: phone
     limit: 800                  # per claim
@@ -156,6 +157,7 @@ protections:                    # (Product)-[:INCLUDES]->(Protection)-[:REQUIRES
     source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
     as_of: 2026-10-27
   - id: amex_plat_car_rental
+    name: Car rental loss and damage insurance
     product: amex_platinum
     kind: rental_car
     coverage: secondary
@@ -164,12 +166,14 @@ protections:                    # (Product)-[:INCLUDES]->(Protection)-[:REQUIRES
     source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
     as_of: 2026-10-27
   - id: amex_plat_purchase
+    name: Purchase protection
     product: amex_platinum
     kind: purchase
     limit: 10000                # per purchase; $50,000 per calendar year; 90 days
     source_url: https://www.americanexpress.com/us/credit-cards/card/platinum/
     as_of: 2026-10-27
   - id: amex_plat_extended_warranty
+    name: Extended warranty
     product: amex_platinum
     kind: extended_warranty
     limit: 10000                # adds up to 1 year to warranties of 5 years or less

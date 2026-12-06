@@ -70,6 +70,8 @@ def main() -> int:
                 label = item.get("id") or item.get("service") or item.get("target") or i
                 if section in ("credits", "stipends") and item.get("period") not in PERIODS:
                     errors.append(f"{f.name}: {section}[{label}] period {item.get('period')!r} not in {sorted(PERIODS)}")
+                if section == "protections" and not item.get("name"):
+                    errors.append(f"{f.name}: protections[{label}] needs a short name")
                 if item.get("requires_billing") not in (None, "monthly", "annual"):
                     errors.append(f"{f.name}: {section}[{label}] requires_billing must be monthly or annual")
                 for key in ("use_by", "expires_on"):

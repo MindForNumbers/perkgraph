@@ -443,6 +443,68 @@ def plan_event(conn, event: str | None = None, person: str | None = None, on: da
                                                              for r in perks)]}
 
 
+# Summary, my perks, renewals, weekly brief ---------------------------------------------------------------------------
+def _day(d) -> str:
+    return f"{d:%b} {d.day}"
+
+
+def summary(conn, person: str | None = None, on: date | None = None) -> dict:
+    """Headline = two separate numbers, never summed: what the best setup saves per year (Q4) and what is at stake
+    before it lapses (Q2, next 30 days)."""
+    b = best_setup(conn, person=person, on=on)
+    e = expiring(conn, days=30, person=person, on=on)
+    counted = [r for r in e["items"] if r["status"] in AT_STAKE]
+    by = max((r["deadline"] for r in counted if r["deadline"]), default=None)
+    headline = f"Save {money(b['annual_saving'])}/yr"
+    if counted:
+        headline += f" · Use {money(e['at_stake_total'])} by {_day(by)}"
+    return {"headline": headline, "save_per_year": b["annual_saving"], "goal": b["goal"],
+            "use_amount": e["at_stake_total"], "use_by": by, "informational": "Not financial advice."}
+
+
+def my_perks(conn, person: str | None = None) -> dict:
+    rows = run(conn, "my_perks", person=person or me())
+    groups: dict[str, dict] = {}
+    for r in rows:
+        g = groups.setdefault(r["from_id"], {"from_id": r["from_id"], "from": r["from_name"], "perks": []})
+        g["perks"].append({k: r[k] for k in ("kind", "id", "name", "amount", "period", "category", "source", "route")})
+    return {"count": len(rows), "by_source": list(groups.values())}
+
+
+def renewals(conn, days: int = 30, person: str | None = None, on: date | None = None) -> list[dict]:
+    return run(conn, "renewals", person=person or me(), today=on or today(), days=days)
+
+
+BRIEF_WINDOW = {"early": 45, "monthly_checkin": 30, "just_tell_me": 14}   # days ahead, by nudge_style
+
+
+def weekly_brief(conn, person: str | None = None, on: date | None = None) -> dict:
+    """Watcher: what to activate, what to use by when, what renews, money found. Window set by nudge_style."""
+    persona = _persona()["person"]
+    days = BRIEF_WINDOW.get(persona.get("nudge_style"), 30)
+    e = expiring(conn, days=days, person=person, on=on)
+    verdicts = {x["item"]: x for x in keep_or_cancel(conn, person=person, on=on)}
+    plan = best_setup(conn, person=person, on=on)
+    dropping = {x["item"]: x for x in plan["drop"]}
+    kept = {x["item"]: x for x in plan["kept_to_avoid_losing"]}
+    renew = []
+    for r in renewals(conn, days=days, person=person, on=on):
+        v = verdicts.get(r["id"])
+        note = ("best setup drops it" if r["id"] in dropping else
+                f"keep: {kept[r['id']]['why']}" if r["id"] in kept else (v["verdict"] if v else None))
+        renew.append({**r, "verdict": v["verdict"] if v else None, "note": note})
+    return {
+        "today": on or today(), "window_days": days, "nudge_style": persona.get("nudge_style"),
+        "headline": summary(conn, person=person, on=on)["headline"],
+        "activate": [r for r in e["items"] if r["status"] == "not_activated"],
+        "use_by": [r for r in e["items"] if r["status"] in ("unused", "partly_used")],
+        "no_usage_logged": e["no_usage_logged"],
+        "renewals": renew,
+        "money_found": {"best_setup_saving": plan["annual_saving"], "duplicates_waste": duplicates(conn, person)[
+            "annual_waste_total"], "at_stake": e["at_stake_total"]},
+    }
+
+
 # CLI -----------------------------------------------------------------------------------------------------------------
 def _route(r: list) -> str:
     return " → ".join(r)

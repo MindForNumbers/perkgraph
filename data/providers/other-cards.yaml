@@ -95,6 +95,7 @@ credits:
 
 protections:
   - id: venture_x_cell_phone
+    name: Cell phone protection
     product: capital_one_venture_x
     kind: phone
     limit: 800
@@ -102,6 +103,7 @@ protections:
     source_url: https://www.capitalone.com/credit-cards/venture-x/
     as_of: 2026-10-26
   - id: first_tech_cell_phone
+    name: Cell phone protection
     product: first_tech_choice_rewards
     kind: phone
     limit: 600
@@ -110,6 +112,7 @@ protections:
     source_url: https://www.cnbc.com/select/choice-rewards-world-mastercard-review-2025/
     as_of: 2026-12-05
   - id: boa_pr_rental_car
+    name: Auto rental collision damage waiver
     product: boa_premium_rewards
     kind: rental_car
     requires: Pay for the rental with the card and decline the rental company's CDW
@@ -117,12 +120,14 @@ protections:
     source_url: https://www.bankofamerica.com/credit-cards/products/premium-rewards-credit-card/
     as_of: 2026-12-05
   - id: boa_pr_travel
+    name: Trip delay, cancellation and baggage insurance
     product: boa_premium_rewards
     kind: travel
     conditions: Trip delay, cancellation and interruption; baggage delay and lost luggage (no limits on page)
     source_url: https://www.bankofamerica.com/credit-cards/products/premium-rewards-credit-card/
     as_of: 2026-12-05
   - id: boa_pr_extended_warranty
+    name: Warranty Manager
     product: boa_premium_rewards
     kind: extended_warranty
     notes: Listed as Purchase Security / Warranty Manager without limits.

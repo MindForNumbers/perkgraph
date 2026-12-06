@@ -11,11 +11,12 @@ check:  ## validate data/providers/*.yaml (source_url, as_of, references)
 graph: check  ## build graph.rl from data/providers/*.yaml + data/persona.yaml
 	$(PY) importers/import_all.py --out graph.rl
 
-demo:   ## print every finding with its path
-	@echo "TODO: session 3"; exit 1
+demo:   ## print every finding with its path (reads graph.rl; stop the server first)
+	$(PY) -m server.demo
 
-serve:  ## page + MCP tools
-	@echo "TODO: session 3"; exit 1
+PORT ?= 8765
+serve:  ## HTTP JSON on 127.0.0.1:$(PORT) (Claude Desktop runs MCP itself: see README)
+	$(PY) -m server --http $(PORT)
 
 test:
 	$(PY) -m pytest -q tests
