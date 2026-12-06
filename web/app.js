@@ -114,11 +114,66 @@ function routeOf(ids, kind, label, opts = {}) {
   if (opts.insertBefore) inner.splice(Math.max(0, inner.length - 1), 0, opts.insertBefore);
   return { kind, label, via: inner.map(nm), target: opts.target, ids: [...ids, ...(opts.insertBefore ? [opts.insertBefore] : [])] };
 }
-function renderRoute(routes, target) {
-  const who = shortName(me().name);
-  return h('ul', { class: 'route-text' }, routes.map((r) =>
-    h('li', null, [who, ...r.via, r.target || target].join(' → ') + (r.label ? `: ${r.label.toLowerCase()}` : ''))));
+/* renderRoute(routes, target, {compact, from}): docs/design/Route.dc.html. `from` (the person) on the left, each route
+   branching through its `via` chips and joining at `target` on the right. Lines: keep = green solid, paid = brick solid,
+   cut = brick dashed, due = amber, new = coral dashed (Ember's proposal), plain = gray. Screen readers get a text list. */
+const ROUTE_LINE = {
+  keep: { stroke: '#17704A', width: 3 }, paid: { stroke: '#A12D1E', width: 3 }, cut: { stroke: '#A12D1E', width: 2.5, dash: '7 6' },
+  due: { stroke: '#B87A1A', width: 3 }, new: { stroke: '#EA5A2E', width: 3, dash: '7 6' }, plain: { stroke: '#B8AFA4', width: 2 },
+};
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, String(v));
+  return e;
 }
+function renderRoute(routes, target, { compact = false, from } = {}) {
+  from = from || shortName(me().name);
+  routes = routes && routes.length ? routes : [{ kind: 'plain', via: [] }];
+  const rowH = compact ? 48 : 80, n = routes.length, H = 16 + n * rowH, yc = H / 2, X0 = 3, XT = 97;
+  const colsFor = (k) => k <= 1 ? [47] : k === 2 ? [33, 61] : Array.from({ length: k }, (_, j) => 26 + j * (42 / (k - 1)));
+  // wide enough that chips in one column never collide: rough text width per column
+  const m = Math.max(0, ...routes.map((r) => r.via.length));
+  const colChars = Array.from({ length: Math.max(m, 1) }, (_, j) => Math.max(0, ...routes.map((r) => (r.via[j] || '').length)));
+  const minW = Math.max(440, Math.round((from.length + (target || '').length + colChars.reduce((a, b) => a + b, 0)) * (compact ? 7 : 7.6) + 60 + 40 * m));
+  const seg = (a, b) => a[1] === b[1] ? ` L ${b[0] * 10} ${b[1]}`
+    : ` C ${(a[0] + b[0]) * 5} ${a[1]}, ${(a[0] + b[0]) * 5} ${b[1]}, ${b[0] * 10} ${b[1]}`;
+  const lines = svg('svg', { viewBox: `0 0 1000 ${H}`, preserveAspectRatio: 'none', class: 'route-lines', 'aria-hidden': 'true', focusable: 'false' });
+  const chips = [], tags = [], sr = [];
+  const order = (r) => r.kind === 'keep' || r.kind === 'new' ? 1 : 0;
+  routes.map((r, i) => ({ r, i })).sort((a, b) => order(a.r) - order(b.r)).forEach(({ r, i }) => {
+    const k = ROUTE_LINE[r.kind] ? r.kind : 'plain', st = ROUTE_LINE[k];
+    const yi = n === 1 ? yc : 8 + i * rowH + (compact ? rowH / 2 : 48);
+    const xs = colsFor(r.via.length);
+    const pts = [[X0, yc]];
+    if (!r.via.length) pts.push([22, yi], [72, yi]);
+    r.via.forEach((v, j) => pts.push([xs[j], yi]));
+    pts.push([XT, yc]);
+    let d = `M ${pts[0][0] * 10} ${pts[0][1]}`;
+    for (let j = 1; j < pts.length; j++) d += seg(pts[j - 1], pts[j]);
+    lines.append(svg('path', { d, fill: 'none', stroke: st.stroke, 'stroke-width': st.width, 'stroke-dasharray': st.dash,
+      'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke' }));
+    r.via.forEach((v, j) => chips.push(h('span', { class: `rchip rchip-${k}`, style: `left:${xs[j]}%;top:${yi}px` }, v)));
+    if (!compact && r.label) tags.push(h('span', { class: `rtag rtag-${k}`, style: `left:${r.via.length ? xs[0] : 47}%;top:${yi - 30}px` }, r.label));
+    sr[i] = [from, ...r.via, r.target || target].join(' → ') + (r.label ? `: ${r.label.toLowerCase()}` : '') + (ROUTE_WORD[k] ? ` (${ROUTE_WORD[k]})` : '');
+  });
+  const canvas = h('div', { class: 'route-canvas' + (compact ? ' compact' : ''), 'aria-hidden': 'true', style: `height:${H}px;min-width:${minW}px` },
+    lines, tags, chips,
+    h('span', { class: 'rchip rchip-from', style: `top:${yc}px` }, from),
+    h('span', { class: 'rchip rchip-target', style: `top:${yc}px` }, target));
+  // Narrow screens: the same routes as vertical trails (CSS shows one or the other)
+  const trail = h('div', { class: 'route-trail', 'aria-hidden': 'true' }, routes.map((r) => {
+    const k = ROUTE_LINE[r.kind] ? r.kind : 'plain';
+    return h('div', { class: `trail trail-${k}` },
+      r.label ? h('span', { class: `rtag-inline rtag-${k}` }, r.label) : null,
+      h('div', { class: 'trail-nodes' }, [from, ...r.via, r.target || target].map((x, i, a) => [
+        h('span', { class: 'tchip' + (i === a.length - 1 ? ' tchip-target' : '') }, x), i < a.length - 1 ? h('span', { class: 'tarrow' }, '→') : null])));
+  }));
+  return h('div', { class: 'route' + (compact ? ' compact' : '') },
+    h('div', { class: 'route-scroll' }, canvas), trail,
+    h('ul', { class: 'sr-only' }, sr.map((t) => h('li', null, t))));
+}
+const ROUTE_WORD = { keep: 'keep', paid: 'paid', cut: 'would be cut', due: 'deadline', new: "proposed by Ember, not saved yet" };
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Nav
@@ -271,6 +326,56 @@ screens.summary = async () => {
   ];
 };
 
+screens.duplicates = async () => {
+  const [dup, best, wb, q1] = await Promise.all([api('duplicates'), api('best_setup'), api('weekly_brief'), api('query_text', { file: 'q1_duplicates' })]);
+  const groups = dupGroups(dup);
+  const ripples = await Promise.all(groups.map((g) => api('cancel_ripple', { product: g.item })));
+  const guarded = new Map(best.kept_to_avoid_losing.map((k) => [k.item, k]));
+  const routeCount = new Set(dup.paid.map((d) => 1 + d.redundant.length));
+  const cards = groups.map((g, gi) => {
+    const keeps = [...new Map(g.keep.map((k) => [k.item, k])).values()];
+    const r = g.redundant;
+    const { routes, target } = dupRoutes(g, {
+      keepLabel: (k) => k.annual_cost ? `KEEP · ${money(k.annual_cost)}/YR` : `KEEP · INCLUDED WITH ${nm(k.item).toUpperCase()}`,
+      cutLabel: () => `PAID · ${money(r.annual_cost / 12)}/MO`,
+    });
+    routes[routes.length - 1].kind = 'paid';
+    const svcNames = g.services.map((d) => shortName(d.name));
+    const ids = [g.item, ...keeps.map((k) => k.item), ...(r.via_product ? [r.via_product] : [])];
+    const used = ripples[gi].lost.filter((x) => x.you_use);
+    const guard = keeps.map((k) => guarded.get(k.item)).find(Boolean);
+    const renews = guard && wb.renewals.find((x) => x.id === guard.item);
+    return h('article', { class: 'card lg' },
+      h('div', { class: 'card-row' }, h('h2', { class: 'h2 card-title' }, listText(svcNames)),
+        h('span', { class: 'amount big-amount save' }, `${money(g.waste)}/yr wasted`)),
+      renderRoute(routes, target),
+      h('div', { class: 'two-notes' },
+        h('span', { class: 'note-keep' }, keeps.map((k) => k.annual_cost ? `Via ${nm(k.item)} (${money(k.annual_cost)}/yr).` : `Included with ${nm(k.item)}.`).join(' ')),
+        h('span', { class: 'note-paid' }, (r.via_product ? `Billed through ${nm(r.via_product)}.` : 'A direct subscription.')
+          + (g.services.length > 1 ? ` Counted once, though it overlaps on ${plural(g.services.length, 'service')}.` : ''))),
+      sourceLine(ids),
+      h('div', { class: 'actions' },
+        h('a', { class: 'btn', href: `#/cancel-ripple?product=${encodeURIComponent(g.item)}` }, 'Check what cancelling loses'),
+        used.length ? h('span', { class: 'fine' }, `${nm(g.item)} also includes ${listText(used.map((x) => `${shortName(x.name)}, which you use ${x.you_use}`))}.`) : null),
+      guard ? h('p', { class: 'notice warn' }, h('strong', null, 'Cancel one of these, not both.'),
+        ` ${nm(guard.item)} is your only other route to ${listText(svcNames)}${renews ? `, and it renews ${day(renews.renews_on)}` : ''}.`) : null);
+  });
+  const free = dup.free_overlaps.map((d) => h('div', { class: 'card' },
+    h('strong', null, shortName(d.name)),
+    h('span', { class: 'body' }, `${listText([d.keep, ...d.redundant].map((x) => nm(x.item)))}. ${d.redundant.every((x) => !x.annual_cost) && !d.keep.annual_cost ? (d.redundant.length > 1 ? 'All free.' : 'Both free.') : ''}`),
+    renderRoute([d.keep, ...d.redundant].map((x) => ({ kind: 'plain', via: x.route.slice(1, -1).map(nm), ids: x.route })), shortName(d.name), { compact: true })));
+  return [
+    head('Paid twice',
+      h('h1', { class: 'h1' }, `You pay twice for ${plural(dup.paid.length, 'service')}: `, h('span', { class: 'save' }, `${money(dup.annual_waste_total, { round: true })}/yr`)),
+      h('p', { class: 'lede' }, `Each one reaches you by ${routeCount.size === 1 && routeCount.has(2) ? 'two routes' : 'more than one route'}. Keep the free one, drop the paid one.`),
+      h('p', { class: 'fine' }, "Prices from each provider's public page, linked on each card. Usage is the demo persona's.")),
+    cards,
+    dup.free_overlaps.length ? h('section', { 'aria-labelledby': 'free', class: 'stack' },
+      h('h2', { id: 'free', class: 'h2' }, 'Covered twice, nothing to cancel'), h('div', { class: 'grid2' }, free)) : null,
+    behind(q1),
+  ];
+};
+
 const GOALS = { save_most: 'Save the most', keep_favorites: 'Keep my favorites', travel: 'Travel-heavy', fewest_products: 'Fewest products' };
 const numberWord = (n) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n);
 function shortSources(ids) {
@@ -324,10 +429,12 @@ function expiringMove(i) {
 // ---------------------------------------------------------------------------------------------------------------------
 // Router
 const ROUTES = Object.fromEntries(SCREENS.map((s) => [s.hash, s]));
+const hashPath = () => location.hash.split('?')[0];
+const hashParams = () => new URLSearchParams(location.hash.split('?')[1] || '');
 let renderSeq = 0, firstRender = true;
 async function render() {
-  const screen = ROUTES[location.hash] || ROUTES['#/summary'];
-  if (!ROUTES[location.hash]) history.replaceState(null, '', '#/summary');
+  const screen = ROUTES[hashPath()] || ROUTES['#/summary'];
+  if (!ROUTES[hashPath()]) history.replaceState(null, '', '#/summary');
   const seq = ++renderSeq;
   cache.clear();
   const main = $('#main');
@@ -340,7 +447,7 @@ async function render() {
     const fn = screens[screen.key];
     const content = fn ? await fn() : [head(screen.label, h('h1', { class: 'h1' }, screen.label), h('p', { class: 'lede' }, 'Coming soon.'))];
     if (seq !== renderSeq) return;
-    main.replaceChildren(...[].concat(content).filter(Boolean));
+    main.replaceChildren(...[].concat(content).flat(Infinity).filter(Boolean));
   } catch (e) {
     if (seq !== renderSeq) return;
     renderNav(screen.key);

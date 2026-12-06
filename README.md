@@ -18,7 +18,7 @@ Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/). Work in 
 | Importer (`make graph` → `graph.rl`) | done: 189 nodes, 313 relationships |
 | Queries 1–9 + tests (`make test`) | done: duplicates, use it or lose it, cancel ripple, best setup, am I covered, product value, keep or cancel, what-if, life event |
 | Server: one worker thread + queue, HTTP JSON, MCP stdio tools, Intake (`make serve`, `make demo`) | done |
-| Web page (`web/`, served by `make serve` at `/`) | in progress: Nav + Summary |
+| Web page (`web/`, served by `make serve` at `/`) | in progress: Nav, Summary, Paid twice |
 | Query 10 (Stacks) | not started |
 | Ember agent (Intake, Watcher, Advisor, What-if), keep/cancel scores, life events, example Stacks | planned (spec) |
 
@@ -68,6 +68,12 @@ the designs in `docs/design/` are layout references only. Response shapes: `docs
 | Screen | Hash | API |
 | --- | --- | --- |
 | Summary | `#/summary` | summary, duplicates, expiring, best_setup, weekly_brief, plan_event, my_perks |
+| Paid twice | `#/duplicates` | duplicates (both routes, waste/yr), cancel_ripple (what the paid route also gives you), best_setup (which free route must stay) |
+
+Every finding is drawn as a route graph (`renderRoute` in `web/app.js`): you on the left, each route through its
+providers, joining at the service on the right. Green solid = keep, brick solid = paid, brick dashed = would be cut,
+amber = deadline, coral dashed = proposed by Ember, gray = plain. Under 600px wide each route becomes a vertical trail;
+screen readers get each route as a text list.
 
 The page reads route ids through `GET /api/nodes` (names, `source_url`, `as_of` of every node) and shows the Cypher
 behind a finding through `GET /api/query_text?file=<query>`: read-only adapters in `server/api.py`.

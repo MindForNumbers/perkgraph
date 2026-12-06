@@ -100,7 +100,22 @@ details.behind summary::-webkit-details-marker { display: none; }
 details.behind summary { list-style: none; }
 details.behind pre { margin: 10px 0 0; white-space: pre-wrap; font-family: var(--mono); font-size: 12px; line-height: 1.5;
   color: var(--text2); max-height: 360px; overflow: auto; }
-.route-text { margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+/* Route graph (docs/design/Route.dc.html) */
+.route { position: relative; width: 100%; }
+.route-scroll { width: 100%; overflow-x: auto; border-radius: 8px; }
+.route-canvas { position: relative; }
+.route-lines { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.rchip { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; border-radius: 999px; font-weight: 600;
+  line-height: 1.2; padding: 6px 11px; font-size: 13px; background: var(--surface); color: var(--ink); }
+.route-canvas.compact .rchip { padding: 4px 9px; font-size: 12px; }
+.rchip-from { left: 0; transform: translateY(-50%); border: 1.5px solid var(--ink); }
+.rchip-target { left: auto; right: 0; transform: translateY(-50%); background: var(--ink); color: var(--paper); border: 1.5px solid var(--ink); }
+.rchip-keep { border: 1.5px solid #8DC3A3; } .rchip-paid { border: 1.5px solid #E7A99B; } .rchip-cut { border: 1.5px dashed #E7A99B; }
+.rchip-due { border: 1.5px solid #E2BF84; } .rchip-new { border: 1.5px dashed #EA5A2E; } .rchip-plain { border: 1.5px solid #D6CEC3; }
+.rtag { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; padding: 3px 8px; border-radius: 6px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+.rtag-keep { background: #E9F3EC; color: #17704A; } .rtag-paid, .rtag-cut { background: #FBEDE8; color: #A12D1E; }
+.rtag-due { background: #FBF1DE; color: #6B4600; } .rtag-new { background: #FCE6DC; color: #6E2410; } .rtag-plain { background: var(--surface2); color: var(--text2); }
 
 /* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px;
@@ -153,3 +168,26 @@ details.behind pre { margin: 10px 0 0; white-space: pre-wrap; font-family: var(-
   .ember-fab { right: 16px; bottom: 16px; }
   .ember-fab .bubble { display: none; }
 }
+
+.route-trail { display: none; flex-direction: column; gap: 10px; }
+.trail { display: flex; flex-direction: column; gap: 6px; padding: 2px 0 2px 12px; border-left: 3px solid #B8AFA4; }
+.trail-keep { border-left-color: #17704A; } .trail-paid { border-left-color: #A12D1E; } .trail-cut { border-left: 3px dashed #A12D1E; }
+.trail-due { border-left-color: #B87A1A; } .trail-new { border-left: 3px dashed #EA5A2E; }
+.rtag-inline { align-self: flex-start; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+.trail-nodes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.tchip { padding: 3px 9px; border-radius: 999px; border: 1.5px solid #D6CEC3; background: var(--surface); font-size: 13px; font-weight: 600; }
+.tchip-target { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.tarrow { color: var(--muted); font-size: 13px; }
+@media (max-width: 600px) {
+  .route-scroll { display: none; }
+  .route-trail { display: flex; }
+}
+
+/* Paid twice */
+.big-amount { font-size: 18px; }
+.two-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; font-size: 13px; line-height: 1.45; }
+.note-keep { color: #35503F; } .note-paid { color: #7A2316; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 540px), 1fr)); gap: 12px; }
+.card .body + .route { margin-top: 2px; }
