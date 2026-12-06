@@ -1,3 +1,5 @@
+import re
+
 from server import core
 
 
@@ -45,3 +47,25 @@ def test_gym_is_never_consider_cancelling(conn):
     for goal in core.GOALS:
         gym = _all(conn, goal)["local_gym_membership"]
         assert gym["verdict"] in ("keep", "close call") and gym["score"] < 2 * 540, (goal, gym["score"])
+
+
+def test_every_reason_text_states_its_points(conn):
+    """A reason that counts points starts with exactly those points, signed ("−$90: $180/yr fee, weighted ½ when
+    keeping favorites", "+$45 iCloud+ 50GB, ..."); one that counts nothing either says $0 or names no amount."""
+    lead = re.compile(r"^([+−])?\$([\d,]+(?:\.\d+)?)")
+    for goal in core.GOALS:
+        for it in core.keep_or_cancel(conn, goal=goal):
+            for r in it["reasons"]:
+                m, pts, where = lead.match(r["text"]), r["points"], (goal, it["item"], r["text"])
+                if pts == 0:
+                    assert not m or (m.group(2) == "0" and not m.group(1)), where
+                    continue
+                assert m, where
+                assert m.group(1) == ("+" if pts > 0 else "−"), where
+                assert "$" + m.group(2) == core.money(abs(pts)), where
+
+
+def test_keep_favorites_fee_is_weighted_in_its_text(conn):
+    fav = core.keep_or_cancel(conn, goal="keep_favorites", item="apple_one_individual")[0]
+    fee = fav["reasons"][[r["points"] for r in fav["reasons"]].index(-90)]
+    assert fee["text"] == "−$90: $180/yr fee, weighted ½ when keeping favorites"

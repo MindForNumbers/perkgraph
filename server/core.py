@@ -109,13 +109,24 @@ def cancel_ripple(conn, item: str, person: str | None = None) -> dict:
 
 
 # Q7 ------------------------------------------------------------------------------------------------------------------
-def _reason(r: dict, w: dict) -> tuple[float, str, str | None]:
-    """(points, sentence, flag); flag is 'unpriced' (fee unknown) or 'no_value' (a used perk without a value)."""
+GOAL_WHEN = {"save_most": "saving the most", "keep_favorites": "keeping favorites", "travel": "travel-heavy",
+             "fewest_products": "keeping fewest products"}
+_FRACTION = {0.25: "¼", 0.5: "½", 0.75: "¾"}
+
+
+def _reason(r: dict, w: dict, goal: str | None = None) -> tuple[float, str, str | None]:
+    """(points, sentence, flag); flag is 'unpriced' (fee unknown) or 'no_value' (a used perk without a value).
+    A sentence that carries an amount starts with the points it counts (tests/test_q7_keep_or_cancel.py checks)."""
     name, amt = r["target_name"], r["amount"]
     if r["reason"] == "fee":
         if amt is None:
             return 0.0, f"{name}: price not listed yet", "unpriced"
-        return -w["fee"] * amt, f"−{money(amt)}/yr fee", None
+        pts = w["fee"] * amt
+        if w["fee"] == 1:
+            return -pts, f"−{money(amt)}/yr fee", None
+        weight = _FRACTION.get(w["fee"], f"×{w['fee']:g}")
+        when = f" when {GOAL_WHEN[goal]}" if goal in GOAL_WHEN else ""
+        return -pts, f"−{money(pts)}: {money(amt)}/yr fee, weighted {weight}{when}", None
     if r["reason"] == "credit":
         if r["needs_activation"] and not r["activated"]:
             return 0.0, f"$0 {name}: not activated", None
@@ -180,7 +191,7 @@ def score_items(rows: list[dict], goal: str, removed=frozenset(), who: str | Non
     for r in live:
         it = items.setdefault(r["item"], {"item": r["item"], "name": r["item_name"], "owner": r["item_owner"],
                                           "goal": goal, "score": 0.0, "reasons": [], "flags": set(), "fee": None})
-        pts, text, flag = _reason(r, w)
+        pts, text, flag = _reason(r, w, goal)
         it["score"] += pts
         it["reasons"].append({"points": round(pts, 2), "text": text, "route": r["route"]})
         if r["reason"] == "fee":
@@ -190,7 +201,7 @@ def score_items(rows: list[dict], goal: str, removed=frozenset(), who: str | Non
     for it in items.values():
         if w["product"]:
             it["score"] -= w["product"]
-            it["reasons"].append({"points": -w["product"], "text": f"−{w['product']} one more product to manage",
+            it["reasons"].append({"points": -w["product"], "text": f"−{money(w['product'])} one more product to manage",
                                   "route": [who, it["item"]]})
         it["score"] = round(it["score"], 2)
         close = max(CLOSE_CALL_MIN, CLOSE_CALL_PCT * (it["fee"] or 0))
