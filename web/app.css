@@ -191,3 +191,26 @@ details.behind pre { margin: 10px 0 0; white-space: pre-wrap; font-family: var(-
 .stack { display: flex; flex-direction: column; gap: 10px; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 540px), 1fr)); gap: 12px; }
 .card .body + .route { margin-top: 2px; }
+
+/* Use it or lose it */
+.stack-lg { display: flex; flex-direction: column; gap: 24px; }
+.group-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.big-fine { font-size: 14px; }
+.xlist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.xrow { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 16px;
+  background: var(--surface); border: 1px solid var(--border); }
+.chip { padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; min-width: 96px; text-align: center; }
+.chip-not_activated { background: #FBE3DE; color: #9F1D12; } .chip-unused { background: #FBF1DE; color: #6B4600; }
+.chip-partly_used, .chip-no_usage_logged { background: #EFEBE5; color: var(--text2); }
+.xmain { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.xname { font-weight: 700; font-size: 15px; }
+.xnote { font-size: 13px; color: var(--text2); flex: 0 1 220px; line-height: 1.4; }
+.xamount { font-family: var(--display); font-weight: 700; font-size: 20px; min-width: 80px; text-align: right; }
+.usage { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.bar { flex: 1 1 auto; max-width: 280px; display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--surface2); }
+.bar-used { display: block; height: 100%; background: #17704A; } .bar-left { display: block; height: 100%; background: #B87A1A; }
+.usage-text { font-size: 12px; font-weight: 600; color: var(--text2); white-space: nowrap; }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--text2); }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 8px; border-radius: 2px; display: inline-block; } .sw-used { background: #17704A; } .sw-left { background: #B87A1A; }
+@media (max-width: 600px) { .xamount { min-width: 0; text-align: left; } .xnote { flex-basis: 100%; } }

@@ -376,6 +376,75 @@ screens.duplicates = async () => {
   ];
 };
 
+const STATUS = { not_activated: 'Not activated', unused: 'Unused', partly_used: 'Partly used', no_usage_logged: 'No use logged' };
+function usageBar(used, total) {
+  const pct = total ? Math.max(0, Math.min(100, Math.round(used / total * 100))) : 0;
+  return h('span', { class: 'usage' },
+    h('span', { class: 'bar', role: 'img', 'aria-label': `${money(used)} used of ${money(total)}` },
+      h('span', { class: 'bar-used', style: `width:${pct}%` }), h('span', { class: 'bar-left', style: `width:${100 - pct}%` })),
+    h('span', { class: 'usage-text' }, `${money(used)} used of ${money(total)}`));
+}
+function expiringRow(i) {
+  const per = PERIOD_WORD[i.period] || i.period;
+  const n = node(i.id);
+  const note = i.status === 'not_activated' ? `Activate it in your ${nm(i.from_id)} account first.`
+    : i.status === 'partly_used' ? `${money(i.used)} of ${money(i.amount)} used this ${per}.${n.notes ? ' ' + n.notes : ''}`
+    : `This ${per}'s ${money(i.amount)} lapses ${day(i.deadline)}.${n.notes ? ' ' + n.notes : ''}`;
+  return h('li', { class: 'xrow' },
+    h('span', { class: `chip chip-${i.status}` }, STATUS[i.status] || i.status),
+    h('div', { class: 'xmain' },
+      h('span', { class: 'xname' }, shortName(i.name)),
+      h('span', { class: 'fine' }, [shortName(me().name), ...i.route.slice(1).map(nm)].join(' → ')),
+      usageBar(i.used, i.amount),
+      sourceLine([i.id, i.from_id])),
+    h('span', { class: 'xnote' }, note),
+    h('span', { class: 'xamount' }, money(i.remaining)));
+}
+function expiringGroups(items) {
+  const counted = items.filter((i) => i.status !== 'no_usage_logged');
+  const byDate = new Map();
+  for (const i of counted) (byDate.get(i.deadline) || byDate.set(i.deadline, []).get(i.deadline)).push(i);
+  const rank = { not_activated: 0, partly_used: 1, unused: 2 };
+  return [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, xs]) => ({
+    date, items: xs.sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3) || b.remaining - a.remaining),
+    total: xs.reduce((t, x) => t + x.remaining, 0) }));
+}
+screens.useit = async () => {
+  const WINDOWS = [{ days: 30, label: 'Next 30 days' }, { days: 120, label: 'Next 4 months' }];
+  let win = Number(hashParams().get('days')) === 120 ? 120 : 30;
+  const first = await api('expiring', { days: 30 });
+  const g0 = expiringGroups(first.items)[0];
+  const list = h('div', { class: 'stack-lg' });
+  const buttons = WINDOWS.map((w) => h('button', { type: 'button', class: 'toggle', 'aria-pressed': String(w.days === win),
+    onclick: () => { win = w.days; history.replaceState(null, '', `#/use-it?days=${w.days}`); fill(); } }, w.label));
+  async function fill() {
+    buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(WINDOWS[k].days === win)));
+    const e = await api('expiring', { days: win });
+    const groups = expiringGroups(e.items);
+    list.replaceChildren(...[
+      ...groups.map((g, k) => h('section', { 'aria-labelledby': `g${k}`, class: 'stack' },
+        h('div', { class: 'group-head' }, h('h2', { id: `g${k}`, class: 'h2' }, k === 0 ? `By ${day(g.date)}` : `By ${day(g.date, { year: true })}`),
+          h('span', { class: 'fine big-fine' }, `${plural(g.items.length, 'item')} · ${money(g.total)}`)),
+        h('ul', { class: 'xlist' }, g.items.map(expiringRow)))),
+      groups.length ? null : h('p', { class: 'notice' }, 'Nothing lapses in this window.'),
+      e.no_usage_logged.length ? h('p', { class: 'notice' }, h('strong', null, 'No use logged yet'),
+        ` for ${listText(e.no_usage_logged.map((x) => `${shortName(x.name)} (${money(x.amount)}/${PERIOD_WORD[x.period] || x.period})`))}, so ${e.no_usage_logged.length > 1 ? "they aren't" : "it isn't"} counted. Used ${e.no_usage_logged.length > 1 ? 'them' : 'it'}? Tell Ember in Claude Code and it'll log it.`) : null,
+      h('p', { class: 'fine' }, `In this window: ${money(e.at_stake_total)} at stake.`)].filter(Boolean));
+    $('#status').textContent = `Showing the ${WINDOWS.find((w) => w.days === win).label.toLowerCase()}`;
+  }
+  await fill();
+  const srcIds = first.items.flatMap((i) => [i.id, i.from_id]);
+  return [
+    head('Use it or lose it',
+      h('h1', { class: 'h1' }, h('span', { class: 'due' }, money(g0 ? g0.total : 0)), ` lapses ${g0 ? day(g0.date) : ''}`),
+      h('p', { class: 'lede' }, `${g0 ? plural(g0.items[0].days_left, 'day') + ' left. ' : ''}Activate first, then spend what's left. Each item shows where it comes from.`),
+      h('p', { class: 'fine' }, shortSources(srcIds).replace(/^Source: /, 'Amounts from: ') + ". Balances are the demo persona's.")),
+    h('div', { class: 'legend', 'aria-hidden': 'true' }, h('span', null, h('span', { class: 'sw sw-used' }), 'Used'), h('span', null, h('span', { class: 'sw sw-left' }), 'Left to use')),
+    h('div', { class: 'toggles', role: 'group', 'aria-label': 'Window' }, buttons),
+    list,
+  ];
+};
+
 const GOALS = { save_most: 'Save the most', keep_favorites: 'Keep my favorites', travel: 'Travel-heavy', fewest_products: 'Fewest products' };
 const numberWord = (n) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n);
 function shortSources(ids) {
