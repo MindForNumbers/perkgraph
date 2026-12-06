@@ -1,0 +1,357 @@
+/* PerkGraph page: plain JS, no build step. Every figure, path, date and source comes from the PerkGraph API
+   (/api/<name>, server/api.py REGISTRY). Informational, not financial advice. */
+'use strict';
+
+// ---------------------------------------------------------------------------------------------------------------------
+// DOM helpers: text is always set as text, never parsed as HTML.
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
+  return e;
+}
+const $ = (sel) => document.querySelector(sel);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Formatting
+function money(v, { round = false } = {}) {
+  if (v == null || isNaN(v)) return '—';
+  const n = Math.abs(Number(v));
+  const cents = !round && Math.round(n * 100) % 100 !== 0;
+  return (v < 0 ? '−' : '') + '$' + n.toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
+}
+const signed = (v) => (v > 0 ? '+' : '') + money(v);
+function day(iso, { year = false } = {}) {
+  if (!iso) return '';
+  const d = new Date(String(iso).slice(0, 10) + 'T00:00:00Z');
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+}
+const daysBetween = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+const PERIOD_WORD = { monthly: 'month', quarterly: 'quarter', half_year: 'half-year', annual: 'year',
+  anniversary_year: 'card year', every_4_years: '4 years', per_booking: 'booking', once: 'one-time' };
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
+const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
+function listText(xs) {
+  if (xs.length <= 1) return xs.join('');
+  return xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1];
+}
+function host(url) {
+  try { return new URL(url).hostname.replace(/^(www|espanol|en)\./, ''); } catch { return url; }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// API. One fetch per name+params per screen render; `nodes` turns route ids into names, sources and dates.
+const EVENT = 'hawaii_trip_2027';
+const cache = new Map();
+function apiKey(name, params) {
+  const p = Object.entries(params || {}).filter(([, v]) => v != null);
+  return name + (p.length ? '__' + p.map(([k, v]) => `${k}-${v}`).join('_') : '');
+}
+async function api(name, params) {
+  const key = apiKey(name, params);
+  if (!cache.has(key)) {
+    const qs = new URLSearchParams(Object.entries(params || {}).filter(([, v]) => v != null)).toString();
+    cache.set(key, fetch(`/api/${name}${qs ? '?' + qs : ''}`, { headers: { Accept: 'application/json' } })
+      .then((r) => r.ok ? r.json() : r.json().then((b) => { throw new Error(b.error || r.statusText); }))
+      .catch((e) => { cache.delete(key); throw e; }));
+  }
+  return cache.get(key);
+}
+async function post(name, body) {
+  const r = await fetch(`/api/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const out = await r.json();
+  if (!r.ok) throw new Error(out.error || r.statusText);
+  return out;
+}
+
+let N = {};                                   // id -> node properties (from /api/nodes)
+const node = (id) => N[id] || { id, name: id };
+const shortName = (name) => String(name || '').replace(/\s*\((?:synthetic[^)]*|demo persona)\)\s*$/i, '');
+const nm = (id) => shortName(node(id).name || id);
+const me = () => Object.values(N).find((n) => n.label === 'Person' && n.is_me) || { id: 'alex', name: 'Alex' };
+
+/* Source line for the nodes on a route: each distinct source_url with its as_of; synthetic nodes without a URL say so. */
+function sources(ids) {
+  const seen = new Map(), notes = new Set();
+  for (const id of ids) {
+    const n = node(id);
+    if (n.source_url) {
+      if (!seen.has(n.source_url)) seen.set(n.source_url, { url: n.source_url, as_of: n.as_of, name: nm(id) });
+    } else if (n.synthetic && n.label === 'Provider') notes.add(`${nm(id)} plan (synthetic)`);
+    else if (n.source === 'data/persona.yaml' && n.label !== 'Person' && n.label !== 'LifeEvent') notes.add('your own entry (demo persona)');
+  }
+  return { links: [...seen.values()], notes: [...notes] };
+}
+function sourceLine(ids, { prefix = 'Source: ', extra } = {}) {
+  const { links, notes } = sources(ids);
+  const parts = [];
+  for (const l of links) {
+    parts.push(h('a', { href: l.url, rel: 'noopener', target: '_blank' }, host(l.url)));
+    parts.push(` (${l.name}${l.as_of ? ', as of ' + day(l.as_of, { year: true }) : ''})`, ' · ');
+  }
+  for (const t of notes) parts.push(t, ' · ');
+  if (extra) parts.push(extra, ' · ');
+  parts.pop();
+  return parts.length ? h('p', { class: 'fine src' }, prefix, parts) : null;
+}
+function asOfRange(ids) {
+  const ds = [...new Set(ids.map((id) => node(id).as_of).filter(Boolean))].sort();
+  if (!ds.length) return '';
+  return ds.length === 1 || ds[0] === ds[ds.length - 1] ? day(ds[0], { year: true })
+    : `${day(ds[0], { year: true })} to ${day(ds[ds.length - 1], { year: true })}`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Routes. A route is {kind, label?, via: [names], target?, ids: [node ids]} built from an API route (list of ids).
+// kind: keep | paid | cut | due | new | plain. Step 2 draws them as a graph; for now, a text path.
+function routeOf(ids, kind, label, opts = {}) {
+  const inner = ids.slice(1, opts.keepLast ? ids.length : -1);
+  if (opts.insertBefore) inner.splice(Math.max(0, inner.length - 1), 0, opts.insertBefore);
+  return { kind, label, via: inner.map(nm), target: opts.target, ids: [...ids, ...(opts.insertBefore ? [opts.insertBefore] : [])] };
+}
+function renderRoute(routes, target) {
+  const who = shortName(me().name);
+  return h('ul', { class: 'route-text' }, routes.map((r) =>
+    h('li', null, [who, ...r.via, r.target || target].join(' → ') + (r.label ? `: ${r.label.toLowerCase()}` : ''))));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Nav
+const SCREENS = [
+  { hash: '#/summary', key: 'summary', label: 'Summary', title: 'Summary' },
+  { hash: '#/duplicates', key: 'duplicates', label: 'Paid twice', title: 'Paid twice' },
+  { hash: '#/use-it', key: 'useit', label: 'Use it or lose it', title: 'Use it or lose it' },
+  { hash: '#/keep-or-cancel', key: 'keep', label: 'Keep or cancel', title: 'Keep or cancel' },
+  { hash: '#/cancel-ripple', key: 'ripple', label: 'Cancel ripple', title: 'Cancel ripple' },
+  { hash: '#/trip', key: 'trip', label: 'Trip', title: 'Trip' },
+  { hash: '#/add-guide', key: 'intake', label: 'Add a benefits guide', title: 'Add a benefits guide' },
+];
+const badges = {};
+function eventLabel(ev) {
+  const place = ev && ev.place ? String(ev.place).split(',').pop().trim() : '';
+  return place ? `${place} ${ev.kind === 'trip' ? 'trip' : (ev.kind || '').replace('_', ' ')}`.trim() : 'Trip';
+}
+function renderNav(active) {
+  const list = $('#nav-list');
+  list.replaceChildren(...SCREENS.map((s) => h('li', null,
+    h('a', { href: s.hash, 'aria-current': s.key === active ? 'page' : null },
+      h('span', null, s.label), badges[s.key] ? h('span', { class: 'nav-badge' }, badges[s.key]) : null))));
+}
+async function loadNav() {
+  const [dup, e30, ev] = await Promise.all([api('duplicates'), api('expiring', { days: 30 }), api('plan_event', { event: EVENT })]);
+  badges.duplicates = dup.annual_waste_total ? money(dup.annual_waste_total, { round: true }) + '/yr' : '';
+  badges.useit = e30.at_stake_total ? money(e30.at_stake_total, { round: true }) : '';
+  badges.trip = ev.start ? day(ev.start) : '';
+  SCREENS.find((s) => s.key === 'trip').label = eventLabel(N[ev.event]);
+  SCREENS.find((s) => s.key === 'trip').title = eventLabel(N[ev.event]);
+  const who = me();
+  $('#persona-name').textContent = shortName(who.name);
+  $('#persona-initial').textContent = shortName(who.name).slice(0, 1);
+  const latest = Object.values(N).map((n) => n.as_of).filter(Boolean).sort().pop();
+  $('#persona-note').textContent = `${latest ? 'Prices as of ' + day(latest, { year: true }) + '. ' : ''}One private file: graph.rl. Informational, not financial advice.`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Shared bits
+function head(eyebrow, title, ...rest) {
+  return h('header', { class: 'screen-head' }, h('div', { class: 'eyebrow' }, eyebrow), title, ...rest);
+}
+const big = (v, unit) => h('span', { class: 'big-num' }, v, unit ? h('span', { class: 'unit' }, unit) : null);
+
+/* Group duplicates by the paid route you'd drop: one entry per redundant item. */
+function dupGroups(dup) {
+  const groups = new Map();
+  for (const d of dup.paid) {
+    for (const r of d.redundant) {
+      const g = groups.get(r.item) || { item: r.item, item_name: r.item_name, waste: 0, services: [], keep: [], redundant: r };
+      g.services.push(d);
+      g.waste = Math.max(g.waste, r.overlap_cost);                 // a route's cost is counted once, however many overlaps
+      g.keep.push(d.keep);
+      groups.set(r.item, g);
+    }
+  }
+  return [...groups.values()];
+}
+function dupRoutes(g, { cutLabel, keepLabel } = {}) {
+  const target = g.services.map((d) => shortName(d.name)).join(', ');
+  const keeps = [...new Map(g.keep.map((k) => [k.item, k])).values()];
+  const r = g.redundant;
+  const paidVia = r.route.length > 2 ? r.route.slice(1, -1) : [];
+  if (r.via_product && !paidVia.includes(r.via_product)) paidVia.unshift(r.via_product);
+  return {
+    target,
+    routes: [
+      ...keeps.map((k) => ({ kind: 'keep', label: keepLabel ? keepLabel(k) : null, via: k.route.slice(1, -1).map(nm), ids: k.route })),
+      { kind: cutLabel ? 'cut' : 'paid', label: cutLabel ? cutLabel(r) : null, via: paidVia.map(nm), ids: [...r.route, ...(r.via_product ? [r.via_product] : [])] },
+    ],
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Screens
+const screens = {};
+
+screens.summary = async () => {
+  const [sum, dup, e30, e120, wb, ev, perks] = await Promise.all([api('summary'), api('duplicates'),
+    api('expiring', { days: 30 }), api('expiring', { days: 120 }), api('weekly_brief'), api('plan_event', { event: EVENT }), api('my_perks')]);
+  const best = await api('best_setup', { goal: sum.goal });
+  const seen = [];
+  const lapsing = e30.items.filter((i) => i.status !== 'no_usage_logged');
+  const needAct = lapsing.filter((i) => i.status === 'not_activated');
+  const groups = dupGroups(dup);
+  const evNode = N[ev.event] || {};
+
+  // Findings cards
+  const dupText = groups.map((g) => {
+    const svc = listText(g.services.map((d) => shortName(d.name)));
+    const keeps = listText([...new Set(g.keep.map((k) => nm(k.item)))]);
+    return g.item === g.services[0].id && g.services.length === 1 ? `${svc} also comes with ${keeps}.` : `${nm(g.item)} repeats ${svc} from ${keeps}.`;
+  }).join(' ');
+  const dupIds = groups.flatMap((g) => [g.item, ...g.keep.map((k) => k.item)]);
+  const lapseIds = lapsing.map((i) => i.id).concat(lapsing.map((i) => i.from_id));
+  seen.push(...dupIds, ...lapseIds, ...best.drop.map((d) => d.item));
+  const kept = best.kept_to_avoid_losing[0];
+  const findings = h('section', { 'aria-label': 'Findings', class: 'findings' },
+    h('a', { class: 'finding', href: '#/duplicates' },
+      h('span', { class: 'label' }, 'Paid twice'), big(money(dup.annual_waste_total, { round: true }), '/yr'),
+      h('span', { class: 'body' }, dupText || 'Nothing you pay for twice.'),
+      h('span', { class: 'fine' }, shortSources(dupIds))),
+    h('a', { class: 'finding', href: '#/use-it' },
+      h('span', { class: 'label' }, 'Use it or lose it'), big(money(e30.at_stake_total, { round: true })),
+      h('span', { class: 'body' }, `${plural(lapsing.length, 'credit or stipend', 'credits and stipends')} lapse by ${day(sum.use_by)}. `
+        + `${plural(daysBetween(wb.today, sum.use_by), 'day')} left.`
+        + (needAct.length ? ` ${needAct.length === 1 ? 'One still needs' : cap(numberWord(needAct.length)) + ' still need'} activating.` : '')),
+      h('span', { class: 'fine' }, shortSources(lapseIds))),
+    h('a', { class: 'finding', href: '#/keep-or-cancel' },
+      h('span', { class: 'label' }, 'Best setup'), big(money(best.annual_saving, { round: true }), '/yr'),
+      h('span', { class: 'body' }, `Drop ${plural(best.drop.length, 'thing')}.`
+        + (kept ? ` Keep ${nm(kept.item)}: ${kept.why}.` : '')),
+      h('span', { class: 'fine' }, `Goal: ${GOALS[best.goal] || best.goal}. The sum of the drops.`)));
+
+  // Top moves: the two biggest drops of the best setup, the biggest activation and the biggest balance left.
+  const drops = [...best.drop].sort((a, b) => b.saving - a.saving).slice(0, 2);
+  const act = [...needAct].sort((a, b) => b.remaining - a.remaining)[0];
+  const left = [...lapsing].filter((i) => i !== act).sort((a, b) => b.remaining - a.remaining)[0];
+  const moves = [drops[1] && { drop: drops[1] }, act && { exp: act }, left && { exp: left }, drops[0] && { drop: drops[0] }]
+    .filter(Boolean).map((m) => m.drop ? dropMove(m.drop, groups) : expiringMove(m.exp));
+  moves.forEach((m) => seen.push(...m.ids));
+
+  // Coming up: renewals, the lapse date, later resets, the trip.
+  const later = e120.items.filter((i) => i.deadline && i.deadline > sum.use_by && i.status !== 'no_usage_logged');
+  const soon = [
+    ...wb.renewals.map((r) => ({ date: r.renews_on, text: [`${nm(r.id)} renews (${money(r.annual_fee)}/yr).`, r.note ? ' ' + cap(r.note.replace(/^keep: /, 'keep it: ')) + '.' : ''] })),
+    { date: sum.use_by, due: true, text: [h('strong', null, money(sum.use_amount, { round: true })), ` in ${plural(lapsing.length, 'credit or stipend', 'credits and stipends')} lapses.`] },
+    ...later.map((i) => ({ date: i.deadline, text: `${shortName(i.name)} resets: ${money(i.remaining)} left of ${money(i.amount)}.` })),
+    ev.start && { date: ev.start, text: [h('a', { href: '#/trip', class: 'strong' }, eventLabel(evNode)), `: ${plural(ev.checklist.length, 'perk')} from your graph apply.`] },
+  ].filter(Boolean).sort((a, b) => a.date.localeCompare(b.date));
+
+  const q1 = await api('query_text', { file: 'q1_duplicates' });
+  return [
+    head(`Summary · ${day(wb.today, { year: true })}`,
+      h('h1', { class: 'h1 big' }, 'Save ', h('span', { class: 'save' }, money(sum.save_per_year, { round: true }) + '/yr'),
+        ' · Use ', h('span', { class: 'due' }, money(sum.use_amount, { round: true })), ` by ${day(sum.use_by)}`),
+      h('p', { class: 'lede' }, `From ${plural(perks.by_source.length, 'source')} of perks in your graph. Every number below has a path in your graph that proves it.`),
+      h('p', { class: 'fine' }, `Prices from each provider's public page, read ${asOfRange(seen)}. Balances and usage are a synthetic demo persona's. The two headline numbers are never added together.`)),
+    findings,
+    h('div', { class: 'cols' },
+      h('section', { 'aria-labelledby': 'moves', class: 'main-col' }, h('h2', { id: 'moves', class: 'h2' }, 'Top moves'), moves.map((m) => m.el)),
+      h('aside', { 'aria-labelledby': 'soon', class: 'side-col' },
+        h('h2', { id: 'soon', class: 'h2' }, 'Coming up'),
+        h('ol', { class: 'timeline' }, soon.map((s) => h('li', null,
+          h('span', { class: 'when' + (s.due ? ' due' : '') }, day(s.date)), h('span', { class: 'what' }, s.text)))),
+        behind(q1))),
+    h('a', { class: 'ember-fab', href: '#/add-guide' },
+      h('span', { class: 'bubble' }, "Got a benefits guide from work? Paste it and I'll check for overlaps."),
+      h('span', { class: 'orb', role: 'img', 'aria-label': 'Ember: add a benefits guide' }, h('span', { class: 'core' }), h('span', { class: 's1' }), h('span', { class: 's2' }), h('span', { class: 's3' }))),
+  ];
+};
+
+const GOALS = { save_most: 'Save the most', keep_favorites: 'Keep my favorites', travel: 'Travel-heavy', fewest_products: 'Fewest products' };
+const numberWord = (n) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n);
+function shortSources(ids) {
+  const { links, notes } = sources(ids);
+  const hosts = [...new Set(links.map((l) => host(l.url)))];
+  const range = asOfRange(links.map((l) => [...Object.values(N)].find((n) => n.source_url === l.url)?.id).filter(Boolean));
+  return 'Source: ' + [...hosts, ...notes].join(', ') + (range ? ' · ' + range : '');
+}
+function behind(q) {
+  if (!q || !q.found) return null;
+  return h('details', { class: 'behind' }, h('summary', null, 'See the graph behind this'),
+    h('p', { class: 'fine' }, q.file), h('pre', null, q.cypher.trim()));
+}
+function moveCard({ title, amount, amountClass, body, routes, target, src }) {
+  return h('div', { class: 'card' },
+    h('div', { class: 'card-row' }, h('span', { class: 'name' }, title), h('span', { class: 'amount ' + amountClass }, amount)),
+    body ? h('div', { class: 'body' }, body) : null,
+    renderRoute(routes, target, { compact: true }), src);
+}
+function dropMove(d, groups) {
+  const g = groups.find((x) => x.item === d.item);
+  const rep = d.replace[0];
+  let body, routes, target, ids = [d.item];
+  if (g) {
+    const r = dupRoutes(g, { cutLabel: () => null });
+    routes = r.routes; target = r.target;
+    ids.push(...g.keep.map((k) => k.item));
+    const keeps = listText([...new Set(g.keep.map((k) => nm(k.item)))]);
+    body = `${keeps} already ${g.keep.length > 1 && new Set(g.keep.map((k) => k.item)).size > 1 ? 'include' : 'includes'} ${listText(g.services.map((s) => shortName(s.name)))}.`;
+  } else {
+    routes = [{ kind: 'cut', via: [], ids: [me().id, d.item] }]; target = shortName(d.name);
+  }
+  if (rep) body = (body ? body + ' ' : '') + cap(rep.text) + '.';
+  if (d.loses.length) body = (body ? body + ' ' : '') + `You'd lose ${listText(d.loses)}.`;
+  const title = g && g.item === g.services[0].id ? `Cancel your ${shortName(d.name)} subscription` : `Drop ${shortName(d.name)}`;
+  return { ids, el: moveCard({ title, amount: `Save ${money(d.saving, { round: true })}/yr`, amountClass: 'save', body, routes, target, src: sourceLine(ids) }) };
+}
+function expiringMove(i) {
+  const per = PERIOD_WORD[i.period] || i.period;
+  const n = node(i.id);
+  const title = i.status === 'not_activated' ? `Activate the ${shortName(i.name)}`
+    : i.status === 'partly_used' ? `Spend the rest of your ${shortName(i.name)}` : `Use your ${shortName(i.name)}`;
+  const body = i.status === 'not_activated' ? `It resets every ${per} and hasn't been activated, so this ${per}'s ${money(i.amount)} is unused.`
+    : i.status === 'partly_used' ? `You've used ${money(i.used)} of ${money(i.amount)} this ${per}.${n.notes ? ' ' + n.notes : ''}`
+    : `Unused this ${per}.`;
+  const ids = [i.id, i.from_id];
+  return { ids, el: moveCard({ title, amount: `${money(i.remaining)} by ${day(i.deadline)}`, amountClass: 'due', body,
+    routes: [{ kind: 'due', via: [nm(i.from_id)], ids: i.route }], target: shortName(i.name), src: sourceLine(ids) }) };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Router
+const ROUTES = Object.fromEntries(SCREENS.map((s) => [s.hash, s]));
+let renderSeq = 0, firstRender = true;
+async function render() {
+  const screen = ROUTES[location.hash] || ROUTES['#/summary'];
+  if (!ROUTES[location.hash]) history.replaceState(null, '', '#/summary');
+  const seq = ++renderSeq;
+  cache.clear();
+  const main = $('#main');
+  main.setAttribute('aria-busy', 'true');
+  main.replaceChildren(h('p', { class: 'loading' }, 'Loading from your graph…'));
+  try {
+    N = (await api('nodes')).nodes;
+    await loadNav().catch(() => {});
+    renderNav(screen.key);
+    const fn = screens[screen.key];
+    const content = fn ? await fn() : [head(screen.label, h('h1', { class: 'h1' }, screen.label), h('p', { class: 'lede' }, 'Coming soon.'))];
+    if (seq !== renderSeq) return;
+    main.replaceChildren(...[].concat(content).filter(Boolean));
+  } catch (e) {
+    if (seq !== renderSeq) return;
+    renderNav(screen.key);
+    main.replaceChildren(head(screen.label, h('h1', { class: 'h1' }, "Can't reach your graph")),
+      h('p', { class: 'notice warn' }, `The PerkGraph API didn't answer (${e.message}). Start it with `, h('code', null, 'make serve'), ' and reload.'));
+  }
+  main.removeAttribute('aria-busy');
+  document.title = `${screen.title} · PerkGraph`;
+  $('#status').textContent = `${screen.title} loaded`;
+  if (!firstRender) { const h1 = main.querySelector('h1'); (h1 || main).setAttribute('tabindex', '-1'); (h1 || main).focus(); }
+  firstRender = false;
+}
+window.addEventListener('hashchange', render);
+render();

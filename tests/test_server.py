@@ -1,5 +1,6 @@
 """Server tests. Each runs against its own copy of graph.rl (Intake writes), never the committed file."""
 import asyncio
+import http.client
 import json
 import os
 import shutil
@@ -139,6 +140,21 @@ def test_http_json(db):
                 time.sleep(0.25)
         get = lambda path: json.load(urllib.request.urlopen(base + path, timeout=30))  # noqa: E731
         assert set(get("")["endpoints"]) == {f"/api/{k}" for k in api.REGISTRY}
+        # the page: web/ at / for GET, nothing outside it (raw paths: urllib would normalize them)
+        def raw(path):
+            c = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
+            c.request("GET", path)
+            r = c.getresponse()
+            out = (r.status, r.getheader("Content-Type"), r.read())
+            c.close()
+            return out
+        status, ctype, body = raw("/")
+        assert status == 200 and ctype.startswith("text/html") and b"app.js" in body
+        assert raw("/app.js")[:2] == (200, "text/javascript; charset=utf-8")
+        for bad in ("/../graph.rl", "/%2e%2e/graph.rl", "/..%2fserver/main.py", "/web/../README.md", "/.gitkeep",
+                    "/data/", "/../../etc/passwd"):
+            assert raw(bad)[0] == 404, bad
+        assert raw("/api/summary")[0] == 200 and raw("/api")[1] == "application/json"
         assert get("/summary")["use_by"] == "2026-12-31"
         assert get("/what_if?remove=apple_one_individual")["used_services_lost"] == ["iCloud+ 50GB"]
         assert get("/log_usage?item=local_gym_membership")["strength"] == 6

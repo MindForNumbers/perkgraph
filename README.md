@@ -18,7 +18,8 @@ Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/). Work in 
 | Importer (`make graph` → `graph.rl`) | done: 189 nodes, 313 relationships |
 | Queries 1–9 + tests (`make test`) | done: duplicates, use it or lose it, cancel ripple, best setup, am I covered, product value, keep or cancel, what-if, life event |
 | Server: one worker thread + queue, HTTP JSON, MCP stdio tools, Intake (`make serve`, `make demo`) | done |
-| Query 10 (Stacks), page | not started |
+| Web page (`web/`, served by `make serve` at `/`) | in progress: Nav + Summary |
+| Query 10 (Stacks) | not started |
 | Ember agent (Intake, Watcher, Advisor, What-if), keep/cancel scores, life events, example Stacks | planned (spec) |
 
 ## Try it (so far)
@@ -30,6 +31,7 @@ make smoke                         # Relate feature smoke tests
 make graph                         # check, then build graph.rl from data/ (fresh build each time)
 make reset                         # delete private/user_perks.yaml and rebuild graph.rl: the demo starts clean
 make test                          # one pytest per core question, against graph.rl
+make serve                         # the page at http://127.0.0.1:8765/ and JSON at /api
 python3 -m server.core             # questions 1–9 for the demo persona
 PERKGRAPH_TODAY=2026-12-20 python3 -m server.core   # "today" defaults to demo_today in data/persona.yaml
 ```
@@ -55,6 +57,20 @@ relate --database ./graph.rl --read-only --mode table --param person=alex --para
 relate --database ./graph.rl --read-only --mode table --param person=alex --param event=hawaii_trip_2027 \
   --param 'today="2026-12-05"' "$(cat queries/q9_life_event.cypher)"
 ```
+
+## The page
+
+`make serve`, then open http://127.0.0.1:8765/. One page (`web/index.html`, `web/app.css`, `web/app.js`: plain
+HTML/CSS/JS, no build step; the only outside resource is the Google Fonts stylesheet, with system-font fallbacks).
+Every figure, path, date and source on it comes from the API (`/api/<name>`, the same functions the MCP tools call);
+the designs in `docs/design/` are layout references only. Response shapes: `docs/api-shapes.md`.
+
+| Screen | Hash | API |
+| --- | --- | --- |
+| Summary | `#/summary` | summary, duplicates, expiring, best_setup, weekly_brief, plan_event, my_perks |
+
+The page reads route ids through `GET /api/nodes` (names, `source_url`, `as_of` of every node) and shows the Cypher
+behind a finding through `GET /api/query_text?file=<query>`: read-only adapters in `server/api.py`.
 
 ## How PerkGraph uses Relate, and why
 

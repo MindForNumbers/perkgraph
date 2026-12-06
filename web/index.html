@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PerkGraph</title>
+<meta name="description" content="Everything you're entitled to, in one private graph. Informational, not financial advice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="app">
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="#/summary"><span class="logo-word">perkgraph</span><span class="logo-dot" aria-hidden="true"></span></a>
+    <ul class="nav-list" id="nav-list"></ul>
+    <div class="persona" id="persona">
+      <div class="persona-row">
+        <span class="persona-avatar" aria-hidden="true" id="persona-initial">A</span>
+        <div><div class="persona-name" id="persona-name">Alex</div><div class="fine">Demo persona (synthetic)</div></div>
+      </div>
+      <div class="fine" id="persona-note">One private file: graph.rl. Informational, not financial advice.</div>
+    </div>
+  </nav>
+  <div class="page">
+    <main id="main" tabindex="-1"></main>
+    <footer class="foot">
+      <p><strong>Informational, not financial advice.</strong> Alex is a synthetic demo persona. Every figure comes
+      from one private file, <code>graph.rl</code>, through the PerkGraph API.</p>
+    </footer>
+  </div>
+  <div class="ember-slot" id="ember-slot" hidden></div>
+</div>
+<p class="sr-only" aria-live="polite" id="status"></p>
+<script src="app.js"></script>
+</body>
+</html>

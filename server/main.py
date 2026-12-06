@@ -1,6 +1,6 @@
 """PerkGraph server: one process, one worker thread owning the only Relate connection, one queue for every request.
 
-    python -m server --http 8765                 # HTTP JSON only (make serve)
+    python -m server --http 8765                 # the page (web/) at / and HTTP JSON at /api (make serve)
     python -m server --mcp --http 8765           # MCP over stdio (for Claude Desktop) + the same HTTP JSON
     python -m server --mcp                       # MCP over stdio only
 
@@ -20,7 +20,7 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 import relate
 
@@ -78,8 +78,31 @@ class Worker:
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# HTTP JSON: GET /api/<name>?k=v (add/remove as comma lists) or POST /api/<name> with a JSON body.
-def make_http(worker: Worker, port: int) -> ThreadingHTTPServer:
+# HTTP: the page (web/) at / for GET, and JSON at /api/<name>.
+WEB = core.ROOT / "web"
+CONTENT_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
+                 ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".txt": "text/plain; charset=utf-8",
+                 ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".webp": "image/webp"}
+
+
+def static_file(web: Path, url_path: str) -> Path | None:
+    """The file under `web` that a URL path names, or None. / is index.html. No directory listing, no dotfiles, and
+    nothing outside `web` (.., encoded .., absolute paths, symlinks out)."""
+    rel = unquote(url_path).replace("\\", "/").lstrip("/") or "index.html"
+    if "\x00" in rel or any(part.startswith(".") for part in rel.split("/")):
+        return None
+    root = web.resolve()
+    try:
+        p = (root / rel).resolve()
+    except (OSError, ValueError):
+        return None
+    if not p.is_relative_to(root) or not p.is_file() or p.suffix not in CONTENT_TYPES:
+        return None
+    return p
+
+
+# JSON: GET /api/<name>?k=v (add/remove as comma lists) or POST /api/<name> with a JSON body.
+def make_http(worker: Worker, port: int, web: Path = WEB) -> ThreadingHTTPServer:
     LISTS = {"add", "remove", "categories"}
 
     class Handler(BaseHTTPRequestHandler):
@@ -91,9 +114,22 @@ def make_http(worker: Worker, port: int) -> ThreadingHTTPServer:
             self.end_headers()
             self.wfile.write(data)
 
+        def _static(self, url_path: str) -> None:
+            f = static_file(web, url_path)
+            if f is None:
+                return self._send(404, {"error": f"not found: {url_path}"})
+            data = f.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", CONTENT_TYPES[f.suffix])
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(data)
+
         def _dispatch(self, kwargs: dict) -> None:
             path = urlparse(self.path).path.rstrip("/")
-            if path in ("", "/api"):
+            if path == "/api":
                 return self._send(200, {"service": "PerkGraph", "note": "Informational, not financial advice.",
                                         "endpoints": {f"/api/{k}": d for k, (_, d) in api.REGISTRY.items()}})
             name = path.removeprefix("/api/")
@@ -101,14 +137,20 @@ def make_http(worker: Worker, port: int) -> ThreadingHTTPServer:
                 return self._send(404, {"error": f"unknown endpoint {path}"})
             try:
                 self._send(200, worker.call(name, **kwargs))
+            except (BrokenPipeError, ConnectionResetError):  # the client went away: nothing to answer
+                return
             except api.CypherRejected as e:
                 self._send(400, {"error": str(e)})
             except TypeError as e:
                 self._send(400, {"error": f"bad parameters: {e}"})
             except Exception as e:                        # noqa: BLE001
+                sys.stderr.write(f"http: /api/{name} failed: {type(e).__name__}: {e}\n")
                 self._send(500, {"error": f"{type(e).__name__}: {e}"})
 
         def do_GET(self):                                 # noqa: N802
+            url_path = urlparse(self.path).path
+            if url_path != "/api" and not url_path.startswith("/api/"):
+                return self._static(url_path)
             qs = parse_qs(urlparse(self.path).query)
             kwargs = {k: ([x for x in v[0].split(",") if x] if k in LISTS else v[0]) for k, v in qs.items()}
             self._dispatch(kwargs)

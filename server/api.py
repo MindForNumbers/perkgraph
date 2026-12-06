@@ -490,6 +490,26 @@ def plan_event(conn, event: str | None = None, kind: str | None = None, start=No
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+# Thin read-only adapters for the web page (web/). They add no findings: they let the page show names, sources and
+# dates for the node ids that every route/path in the core results is made of. core.py and queries/ are unchanged.
+def nodes(conn) -> dict:
+    """{nodes: {id: {label, name, source_url, as_of, synthetic, ...}}} for every named node (no Usage rows)."""
+    out = {}
+    for r in conn.execute("MATCH (n:Person|Provider|Product|Bundle|Service|Credit|Stipend|Protection|Discount|"
+                          "LifeEvent|Category) RETURN labels(n)[0] AS label, properties(n) AS p"):
+        out[r["p"]["id"]] = {**r["p"], "label": r["label"]}
+    return {"nodes": out}
+
+
+def query_text(conn, file: str) -> dict:
+    """The Cypher file behind a finding (queries/<file>.cypher), for "See the graph behind this". (Not `name`: the
+    worker's call(name, **kwargs) takes that one.)"""
+    if not re.fullmatch(r"[a-z0-9_]+", file or "") or not (core.QUERIES / f"{file}.cypher").is_file():
+        return {"file": file, "found": False}
+    return {"file": f"queries/{file}.cypher", "found": True, "cypher": (core.QUERIES / f"{file}.cypher").read_text()}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 # Registry: name -> (function(conn, **kwargs), description). HTTP and MCP both dispatch through this.
 REGISTRY = {
     "summary": (lambda conn: core.summary(conn), "Headline: Save $X/yr (best setup) · Use $Y by <date> (at stake)."),
@@ -512,6 +532,8 @@ REGISTRY = {
     "run_cypher": (run_cypher, "Read-only Cypher: labeled nodes only, LIMIT 100, always rolled back."),
     "propose_perks": (propose_perks, "Intake step 1: validate extracted perks, preview, proposal id. Writes nothing."),
     "confirm_perks": (confirm_perks, "Intake step 2: write a confirmed proposal (source='user')."),
+    "nodes": (nodes, "Page adapter: name, label, source_url, as_of of every node id that routes refer to."),
+    "query_text": (query_text, "Page adapter: the Cypher file behind a finding (queries/<file>.cypher)."),
 }
 
 
