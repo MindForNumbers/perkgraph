@@ -699,7 +699,7 @@ screens.ripple = async () => {
     const usedLost = rip.lost.filter((x) => x.you_use);
     const tips = [
       kept && `Best setup keeps ${nm(item)}: ${plain(kept.why)}.`,
-      usedLost.length && `You use ${listText(usedLost.map((x) => `${shortName(x.name)} (${x.you_use})`))}, and ${usedLost.length > 1 ? 'they go' : 'it goes'} with ${nm(item)}.`,
+      usedLost.length && `You use ${listText(usedLost.map((x) => `${shortName(x.name)} ${x.you_use}`))}, and ${usedLost.length > 1 ? 'they go' : 'it goes'} with ${nm(item)}.`,
       drop && drop.replace.length && `${cap(drop.replace.map((r) => plain(r.text)).join('; '))}, so ${nm(item)} saves ${money(drop.saving)}/yr.`,
       ...[...new Map(guards.map((g) => [g.item, g])).values()].map((g) => `Keep ${nm(g.item)}: it's ${plain(g.why)}.`),
       !drop && !kept && best.drop.length && `Best setup (${GOALS[best.goal]}) drops ${listText(best.drop.map((d) => shortName(d.name)))} instead.`,
