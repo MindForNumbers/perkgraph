@@ -11,8 +11,9 @@
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px;
   line-height: 1.4; font-variant-numeric: tabular-nums; }
-a { color: var(--bad); }
-a:hover { color: #7A2316; }
+/* Links are ink with an underline, like the source links; brick (--bad) is for problems only. */
+a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+a:hover { color: var(--text2); text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
 h1, h2, h3, p { margin: 0; }
 code { font-family: var(--mono); font-size: .92em; }
