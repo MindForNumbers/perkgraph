@@ -29,3 +29,17 @@ def test_real_web_dir_has_the_page():
     assert static_file(WEB, "/").name == "index.html"
     assert static_file(WEB, "/app.js") and static_file(WEB, "/app.css")
     assert static_file(WEB, "/../graph.rl") is None and static_file(WEB, "/../server/main.py") is None
+
+
+def test_intake_sample_guide_flow(conn):
+    """The web demo's fixed extraction for data/demo/northwind-benefits.txt (web/app.js SAMPLE_EXTRACTION) is valid
+    and leads to the partner-gym question; linking it previews a link to the paid gym. Writes nothing."""
+    from server import api
+    text = api.sample_guide(conn)["text"]
+    assert "covers a full gym membership at any partner gym" in text
+    item = {"type": "Service", "name": "Gym membership at partner gyms", "from": "northwind_labs", "category": "gym",
+            "quote": text}
+    p = api.propose_perks(conn, [item])
+    assert p["ok"] and p["questions"][0]["existing_id"] == "local_gym_membership" and p["questions"][0]["you_pay_for_it"]
+    p2 = api.propose_perks(conn, [{**item, "id": "local_gym_membership"}])
+    assert p2["ok"] and p2["preview"][0].startswith("link Service") and "questions" not in p2

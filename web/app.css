@@ -178,10 +178,8 @@ details.behind pre { margin: 10px 0 0; white-space: pre-wrap; font-family: var(-
 .tchip { padding: 3px 9px; border-radius: 999px; border: 1.5px solid #D6CEC3; background: var(--surface); font-size: 13px; font-weight: 600; }
 .tchip-target { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .tarrow { color: var(--muted); font-size: 13px; }
-@media (max-width: 600px) {
-  .route-scroll { display: none; }
-  .route-trail { display: flex; }
-}
+.route.as-trail .route-scroll { display: none; }
+.route.as-trail .route-trail { display: flex; }
 
 /* Paid twice */
 .big-amount { font-size: 18px; }
@@ -265,3 +263,19 @@ details.behind pre { margin: 10px 0 0; white-space: pre-wrap; font-family: var(-
 .trip-tile .label { font-size: 12px; }
 .tile-gap { background: #FBF1DE; border-color: #FBF1DE; }
 .tile-gap .label, .tile-gap .tile-name, .tile-gap .body { color: #6B4600; }
+
+/* Add a benefits guide */
+.main-col > .btn { align-self: flex-start; }
+.guide { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #D6CEC3; background: #FFFDFA; font: inherit;
+  font-size: 14px; line-height: 1.5; color: var(--ink); resize: vertical; }
+.intake-flow { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.ember-say { display: flex; gap: 10px; align-items: flex-start; }
+.orb-sm { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; background: var(--ember); box-shadow: 0 0 14px #EA5A2E; }
+.bubble-ember { padding: 14px 16px; border-radius: 4px 16px 16px 16px; background: var(--ember); color: var(--ember-ink); font-size: 14px; line-height: 1.5; }
+.indent { padding-left: 40px; }
+.with-dot { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.strong-lg { font-weight: 700; font-size: 16px; }
+.strong-xl { font-family: var(--display); font-weight: 800; font-size: 30px; }
+.preview { margin: 0; padding-left: 18px; font-family: var(--mono); font-size: 12px; line-height: 1.5; color: var(--text2); }
+.warn-list { margin: 0; padding-left: 18px; }
+.saved { background: #FBEDE8; border-color: #F1CFC6; }

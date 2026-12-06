@@ -509,6 +509,14 @@ def query_text(conn, file: str) -> dict:
     return {"file": f"queries/{file}.cypher", "found": True, "cypher": (core.QUERIES / f"{file}.cypher").read_text()}
 
 
+SAMPLE_GUIDE = core.ROOT / "data" / "demo" / "northwind-benefits.txt"
+
+
+def sample_guide(conn) -> dict:
+    """The demo benefits text the Intake screen starts with (synthetic employer). Reads a file; no graph access."""
+    return {"file": "data/demo/northwind-benefits.txt", "synthetic": True, "text": SAMPLE_GUIDE.read_text().strip()}
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Registry: name -> (function(conn, **kwargs), description). HTTP and MCP both dispatch through this.
 REGISTRY = {
@@ -533,6 +541,7 @@ REGISTRY = {
     "propose_perks": (propose_perks, "Intake step 1: validate extracted perks, preview, proposal id. Writes nothing."),
     "confirm_perks": (confirm_perks, "Intake step 2: write a confirmed proposal (source='user')."),
     "nodes": (nodes, "Page adapter: name, label, source_url, as_of of every node id that routes refer to."),
+    "sample_guide": (sample_guide, "Page adapter: the demo benefits guide text (data/demo/northwind-benefits.txt)."),
     "query_text": (query_text, "Page adapter: the Cypher file behind a finding (queries/<file>.cypher)."),
 }
 

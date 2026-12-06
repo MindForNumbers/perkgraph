@@ -18,7 +18,7 @@ Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/). Work in 
 | Importer (`make graph` → `graph.rl`) | done: 189 nodes, 313 relationships |
 | Queries 1–9 + tests (`make test`) | done: duplicates, use it or lose it, cancel ripple, best setup, am I covered, product value, keep or cancel, what-if, life event |
 | Server: one worker thread + queue, HTTP JSON, MCP stdio tools, Intake (`make serve`, `make demo`) | done |
-| Web page (`web/`, served by `make serve` at `/`) | in progress: Nav, Summary, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple, Hawaii trip |
+| Web page (`web/`, served by `make serve` at `/`) | in progress: Nav, Summary, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple, Hawaii trip, Add a benefits guide |
 | Query 10 (Stacks) | not started |
 | Ember agent (Intake, Watcher, Advisor, What-if), keep/cancel scores, life events, example Stacks | planned (spec) |
 
@@ -72,6 +72,7 @@ the designs in `docs/design/` are layout references only. Response shapes: `docs
 | Keep or cancel | `#/keep-or-cancel` (`?goal=`, `&item=`) | keep_or_cancel per goal: score, verdict, cost (negative reason points) vs worth (positive ones), each reason with its path |
 | Cancel ripple | `#/cancel-ripple?product=` | cancel_ripple: routes that stay vs are cut, lost / still covered / stops paying (and prices not in the data), plus best_setup's replacement and must-keep routes |
 | Hawaii trip | `#/trip` | plan_event?event=hawaii_trip_2027 (pay-with card, use before it resets, credits, conditions, uncovered categories) + am_i_covered for its protection kinds |
+| Add a benefits guide | `#/add-guide` | sample_guide, then POST propose_perks (Ember's question), propose_perks again on yes, POST confirm_perks only after "Save to my graph". The browser has no model: for the sample text (`data/demo/northwind-benefits.txt`) the extraction is fixed; Ember in Claude Code reads any guide |
 | Paid twice | `#/duplicates` | duplicates (both routes, waste/yr), cancel_ripple (what the paid route also gives you), best_setup (which free route must stay) |
 
 Every finding is drawn as a route graph (`renderRoute` in `web/app.js`): you on the left, each route through its

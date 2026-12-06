@@ -47,6 +47,7 @@ function host(url) {
 // ---------------------------------------------------------------------------------------------------------------------
 // API. One fetch per name+params per screen render; `nodes` turns route ids into names, sources and dates.
 const EVENT = 'hawaii_trip_2027';
+let STATIC = false;                          // true when served without the API (make export, step 9)
 const cache = new Map();
 function apiKey(name, params) {
   const p = Object.entries(params || {}).filter(([, v]) => v != null);
@@ -169,10 +170,16 @@ function renderRoute(routes, target, { compact = false, from } = {}) {
       h('div', { class: 'trail-nodes' }, [from, ...r.via, r.target || target].map((x, i, a) => [
         h('span', { class: 'tchip' + (i === a.length - 1 ? ' tchip-target' : '') }, x), i < a.length - 1 ? h('span', { class: 'tarrow' }, '→') : null])));
   }));
-  return h('div', { class: 'route' + (compact ? ' compact' : '') },
+  const el = h('div', { class: 'route' + (compact ? ' compact' : ''), 'data-min': minW },
     h('div', { class: 'route-scroll' }, canvas), trail,
     h('ul', { class: 'sr-only' }, sr.map((t) => h('li', null, t))));
+  routeFit.observe(el);
+  return el;
 }
+// Draw the graph where its chips fit; otherwise show the same routes as vertical trails.
+const routeFit = new ResizeObserver((entries) => {
+  for (const e of entries) e.target.classList.toggle('as-trail', e.contentRect.width < Number(e.target.dataset.min));
+});
 const ROUTE_WORD = { keep: 'keep', paid: 'paid', cut: 'would be cut', due: 'deadline', new: "proposed by Ember, not saved yet" };
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -671,6 +678,92 @@ screens.trip = async () => {
         t.amount ? h('span', { class: 'xamount' }, t.amount) : null)))) : null,
     h('section', { 'aria-labelledby': 'covered', class: 'stack' }, h('h2', { id: 'covered', class: 'h2' }, 'Covered on this trip'),
       h('div', { class: 'tiles' }, coveredTiles)),
+  ];
+};
+
+/* Intake. The browser has no model, so it can't read arbitrary text: for the sample guide only, the extraction below
+   is fixed (what Ember extracts from that sentence). Everything after it is the real API: propose_perks validates and
+   asks, confirm_perks writes only after "Save to my graph". */
+const SAMPLE_EXTRACTION = (text) => [{ type: 'Service', name: 'Gym membership at partner gyms', from: 'northwind_labs', category: 'gym', quote: text }];
+const emberBubble = (...kids) => h('div', { class: 'ember-say' }, h('span', { class: 'orb-sm', 'aria-hidden': 'true' }), h('div', { class: 'bubble-ember' }, kids));
+screens.intake = async () => {
+  const [sample, before] = await Promise.all([api('sample_guide'), api('duplicates')]);
+  const area = h('textarea', { id: 'guide', rows: '7', class: 'guide' });
+  area.value = sample.text;
+  const flow = h('section', { 'aria-label': 'Ember', class: 'intake-flow', 'aria-live': 'polite' },
+    h('div', { class: 'notice' }, "Ember's questions and the preview appear here."));
+  let items = null, first = null;
+  const readBtn = h('button', { type: 'button', class: 'btn', onclick: read }, 'Read it with Ember');
+  function say(...els) { flow.replaceChildren(...els.flat().filter(Boolean)); }
+  function fail(e) { say(h('p', { class: 'notice warn' }, `The API refused: ${e.message}`)); }
+  async function read() {
+    if (area.value.trim() !== sample.text.trim()) {
+      return say(emberBubble("In the web demo I can only read the sample text. Paste this guide into Ember in Claude Code: it reads any guide, then asks before saving anything."));
+    }
+    items = SAMPLE_EXTRACTION(sample.text);
+    try { first = await post('propose_perks', { items }); } catch (e) { return fail(e); }
+    if (!first.ok) return say(h('p', { class: 'notice warn' }, first.errors.join(' ')));
+    const it = items[0];
+    const mapped = first.warnings.find((w) => /mapped to existing category/.test(w));
+    const cat = mapped ? mapped.match(/existing category '([^']+)'/)[1] : it.category;
+    const q = (first.questions || [])[0];
+    if (!q) return preview(first, it, null);
+    say(emberBubble(`I found a ${it.name.toLowerCase()} that ${nm(it.from)} covers (category: ${catName(cat)}). `,
+        q.you_pay_for_it ? `You already pay for ${shortName(q.existing_name)}. ` : `You already use ${shortName(q.existing_name)}. `,
+        h('strong', null, `Is your current ${shortName(q.existing_name).toLowerCase()} one of their partner gyms?`)),
+      h('div', { class: 'actions indent' },
+        h('button', { type: 'button', class: 'btn', onclick: () => yes(q) }, "Yes, it's a partner gym"),
+        h('button', { type: 'button', class: 'btn ghost', onclick: () => preview(first, it, null) }, 'No')));
+  }
+  async function yes(q) {
+    const it = { ...items[0], id: q.existing_id };
+    let p;
+    try { p = await post('propose_perks', { items: [it] }); } catch (e) { return fail(e); }
+    if (!p.ok) return say(h('p', { class: 'notice warn' }, p.errors.join(' ')));
+    preview(p, it, q);
+  }
+  function preview(p, it, linked) {
+    const target = linked ? shortName(linked.existing_name) : it.name;
+    const routes = [{ kind: 'new', label: 'PROPOSED BY EMBER · COVERED', via: [nm(it.from)], ids: [me().id, it.from] }];
+    if (linked && linked.you_pay_for_it) routes.push({ kind: 'paid', label: 'YOU PAY FOR IT', via: [], ids: [me().id, linked.existing_id] });
+    say(h('div', { class: 'card lg proposal' },
+      h('div', { class: 'label with-dot' }, h('span', { class: 'dot', 'aria-hidden': 'true' }), 'Proposed by Ember · not saved yet'),
+      h('div', { class: 'name strong-lg' }, linked ? `${nm(it.from)} covers your ${target}` : `${nm(it.from)} provides ${target}`),
+      renderRoute(routes, target),
+      h('ul', { class: 'preview' }, p.preview.map((l) => h('li', null, l))),
+      p.warnings.length ? h('ul', { class: 'fine warn-list' }, p.warnings.map((w) => h('li', null, w))) : null,
+      h('p', { class: 'fine' }, `Source: the guide you pasted, "${it.quote}"`),
+      h('p', { class: 'fine' }, 'Saving writes these perks to graph.rl with source=user and to private/user_perks.yaml on this computer. make reset removes them.'),
+      STATIC ? h('p', { class: 'notice' }, 'This is a static copy: it shows the flow but cannot save. Run make serve to try it for real.')
+        : h('div', { class: 'actions' },
+          h('button', { type: 'button', class: 'btn', onclick: () => save(p) }, 'Save to my graph'),
+          h('button', { type: 'button', class: 'btn ghost', onclick: () => say(h('div', { class: 'notice' }, 'Not saved. Nothing changed in your graph.')) }, 'Not now'))));
+  }
+  async function save(p) {
+    let c;
+    try { c = await post('confirm_perks', { proposal_id: p.proposal_id }); } catch (e) { return fail(e); }
+    if (!c.ok) return say(h('p', { class: 'notice warn' }, c.errors.join(' ')));
+    cache.clear();
+    N = (await api('nodes')).nodes;
+    await loadNav(); renderNav('intake');
+    const fresh = c.duplicates.paid.filter((d) => c.new_duplicates.includes(d.id));
+    say(h('div', { class: 'card lg saved' },
+      h('div', { class: 'label lbl-lost' }, fresh.length ? 'Saved · new duplicate found' : 'Saved'),
+      h('div', { class: 'strong-xl' }, 'Paid twice: ', money(before.annual_waste_total, { round: true }), ' → ',
+        h('span', { class: 'save' }, `${money(c.duplicates.annual_waste_total, { round: true })}/yr`)),
+      fresh.map((d) => h('p', { class: 'body' }, `You pay ${money(d.annual_waste)}/yr for ${shortName(d.name)}, which ${nm(d.keep.item)} covers. Enroll through ${nm(d.keep.item)} first, then cancel your own, so you're never without one.`)),
+      c.warning ? h('p', { class: 'notice warn' }, c.warning) : null,
+      h('a', { class: 'link-btn', href: '#/duplicates' }, 'See all duplicates')));
+  }
+  return [
+    head('Add a benefits guide', h('h1', { class: 'h1' }, 'Paste it. Ember finds the overlaps.'),
+      h('p', { class: 'lede' }, 'Ember reads the text and proposes perks for your graph. Nothing is saved until you say yes, and it stays in a private file on this computer.'),
+      h('p', { class: 'notice' }, 'In the web demo, the sample text is pre-read. Ember in Claude Code reads any guide.')),
+    h('div', { class: 'cols' },
+      h('section', { 'aria-labelledby': 'paste-label', class: 'card lg main-col' },
+        h('label', { id: 'paste-label', for: 'guide', class: 'name' }, 'Your benefits guide'), area, readBtn,
+        h('p', { class: 'fine' }, `Demo text from ${sample.file}: Northwind Labs is a synthetic employer.`)),
+      flow),
   ];
 };
 
