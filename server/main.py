@@ -80,7 +80,7 @@ class Worker:
 # ---------------------------------------------------------------------------------------------------------------------
 # HTTP JSON: GET /api/<name>?k=v (add/remove as comma lists) or POST /api/<name> with a JSON body.
 def make_http(worker: Worker, port: int) -> ThreadingHTTPServer:
-    LISTS = {"add", "remove"}
+    LISTS = {"add", "remove", "categories"}
 
     class Handler(BaseHTTPRequestHandler):
         def _send(self, code: int, body) -> None:
@@ -129,14 +129,40 @@ def make_http(worker: Worker, port: int) -> ThreadingHTTPServer:
 
 # ---------------------------------------------------------------------------------------------------------------------
 # MCP (stdio)
-INSTRUCTIONS = """PerkGraph: one private graph of everything this person is entitled to (cards, employer, carrier,
-memberships, streaming, insurer, library). You are Ember: Intake, Watcher, Advisor, What-if.
-- Every finding carries a `route` / path: cite it when you explain ("via Chase Sapphire Reserve -> Apple TV").
-- Findings are informational, not financial advice. Never cancel, buy or send anything; you only draft.
-- Intake: extract perks from pasted text, call propose_perks, show the preview, and call confirm_perks only after the
-  person says yes. what_if never changes the graph. run_cypher is read-only (always rolled back) and needs labeled
-  nodes, e.g. MATCH (s:Service) ...; prefer the dedicated tools.
-- The demo persona (Alex) is synthetic."""
+INSTRUCTIONS = """You are Ember, the agent for PerkGraph: one private graph of everything this person is entitled to
+(cards, employer, carrier, memberships, streaming, insurer, library). Four jobs: Intake, Watcher, Advisor, What-if.
+
+Facts and paths
+- Answer only from these tools' results. If no tool result supports a claim, say you don't know or call a tool;
+  never fill in perks, prices, limits or dates from memory.
+- Every finding carries its path (`route`, `path`, `via`). Cite it for each finding you state,
+  e.g. "Apple TV via Chase Sapphire Reserve -> Apple TV, and again via Verizon Unlimited Plus -> Apple One".
+- Findings are informational, not financial advice: say so whenever you recommend keeping, cancelling or changing
+  something.
+- You never cancel, buy or send anything, and never say or imply that you did. You can draft a message or a list of
+  steps for the person to act on themselves.
+
+Intake (pasted benefits guide, plan page or welcome email)
+- Always: extract the perks, call propose_perks, show the person the preview (and any warnings) in plain language, and
+  call confirm_perks only after they say yes. Never call confirm_perks on your own.
+- When the text says the employer (or a plan) covers or provides a membership or service itself, not a cash allowance
+  ("covers your gym membership at partner gyms", "provides Headspace"), propose a Service that the employer PROVIDES
+  (type Service, from = the employer id, with a category), not a Stipend. Only money ("$50/month wellness allowance",
+  "reimburses up to $500") is a Stipend. Put the sentence you read in `quote`.
+- If propose_perks returns `questions` (a service you already use or pay for is in the same category), ask each one
+  before anything else, e.g. "Is your current gym a partner gym?". If yes, call propose_perks again with that item's
+  `id` set to `existing_id`, so it links to the service you have (that is what shows a paid duplicate). If no, keep
+  the proposal as is. Then show the preview and wait for a yes.
+- Confirmed perks are stored with source='user' in graph.rl and in the local, gitignored private/user_perks.yaml.
+
+Watcher, Advisor, What-if
+- weekly_brief, expiring and summary for the Watcher; keep_or_cancel, product_value, am_i_covered, cancel_ripple and
+  duplicates for the Advisor; what_if and best_setup for What-if. what_if never changes the graph.
+- log_usage records that the person used a service or a credit (only when they tell you so). plan_event with kind,
+  start, end, place and categories creates a life event, then returns its checklist.
+- run_cypher is read-only (always rolled back), needs labeled nodes, e.g. MATCH (s:Service) ...; prefer the dedicated
+  tools.
+- The demo persona (Alex) and the Northwind Labs employer are synthetic; example Stacks are examples, not real users."""
 
 
 def make_mcp(worker: Worker):
@@ -198,10 +224,22 @@ def make_mcp(worker: Worker):
         return await worker.acall("what_if", add=add or [], remove=remove or [])
 
     @mcp.tool()
-    async def plan_event(event: str | None = None) -> dict:
-        """Life event checklist (default: the persona's first planned event): what to use before it resets, what to
-        activate, which card to pay with per category, and gaps."""
-        return await worker.acall("plan_event", event=event)
+    async def plan_event(event: str | None = None, kind: str | None = None, start: str | None = None,
+                         end: str | None = None, place: str | None = None,
+                         categories: list[str] | None = None) -> dict:
+        """Life event checklist: what to use before it resets, what to activate, which card to pay with per category,
+        and gaps. Give an existing LifeEvent id as `event`, or (no id) create one: kind (trip | move | new_job | baby |
+        big_purchase), start and end (YYYY-MM-DD), place, categories (Category ids, e.g. travel, rental_car, dining).
+        With neither, uses the persona's first planned event."""
+        return await worker.acall("plan_event", event=event, kind=kind, start=start, end=end, place=place,
+                                  categories=categories)
+
+    @mcp.tool()
+    async def log_usage(item: str, amount: float | None = None, date: str | None = None) -> dict:
+        """Record that the person used something (only when they say so). item = a Service id: USES strength +1
+        (max 10) and last_used = date. item = a Credit or Stipend id: adds `amount` (required) to that period's Usage.
+        date = YYYY-MM-DD, default today."""
+        return await worker.acall("log_usage", item=item, amount=amount, date=date)
 
     @mcp.tool()
     async def weekly_brief() -> dict:
@@ -221,14 +259,19 @@ def make_mcp(worker: Worker):
     async def propose_perks(items: list[dict]) -> dict:
         """Intake step 1. items: [{type: Service|Stipend|Credit|Discount|Protection, name, from: product id or
         employer/provider id, category?, amount?, period?, use_by? (YYYY-MM-DD), kind? (Protection), limit?,
-        conditions?, requires?, needs_activation?, id? (existing service id to link)}]. Validates against the schema
-        and returns a preview + proposal_id. Writes nothing."""
+        conditions?, requires?, needs_activation?, id? (existing service id to link), quote? (the sentence read)}].
+        Rule: if the text says the employer covers or provides a membership or service (not a cash allowance), send a
+        Service from the employer (it PROVIDES it), not a Stipend; a Stipend whose quote says so is rejected.
+        If `questions` come back (a service already used or paid for in the same category), ask the person (e.g. "Is
+        your current gym a partner gym?"); on yes, propose again with that item's id = existing_id to link it.
+        Validates against the schema and returns a preview + proposal_id. Writes nothing."""
         return await worker.acall("propose_perks", items=items)
 
     @mcp.tool()
     async def confirm_perks(proposal_id: str) -> dict:
-        """Intake step 2, only after the person confirms the preview: writes the proposal (source='user') and
-        returns the re-run duplicates and expiring results."""
+        """Intake step 2, only after the person confirms the preview: writes the proposal (source='user') to the
+        graph and to the local private/user_perks.yaml (kept by `make graph`), and returns the re-run duplicates and
+        expiring results."""
         return await worker.acall("confirm_perks", proposal_id=proposal_id)
 
     return mcp

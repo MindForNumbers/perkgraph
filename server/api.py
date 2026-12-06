@@ -4,16 +4,24 @@ Reads come from server/core.py. Two things here touch the store:
 - run_cypher: agent-written Cypher, checked (labeled node patterns, bounded var-length, one statement), LIMIT 100
   appended when missing, run in a transaction that is ALWAYS rolled back.
 - Intake: propose_perks validates agent-extracted perks against the schema and returns a preview + proposal id
-  (writes nothing); confirm_perks writes that proposal with source='user' (MERGE on id, $parameters only) and re-runs
-  duplicates / expiring. The agent never cancels, buys or sends anything.
+  (writes nothing); confirm_perks writes that proposal with source='user' (MERGE on id, $parameters only), appends it
+  to the gitignored private/user_perks.yaml (so `make graph` keeps it), and re-runs duplicates / expiring.
+- log_usage: strengthens USES for a service, or adds to this period's Usage for a credit/stipend.
+- plan_event: with kind/start/categories and no event id, creates a LifeEvent first.
+All writes run on the worker thread (server/main.py), like every other call. The agent never cancels, buys or sends
+anything.
 Findings are informational, not financial advice.
 """
 from __future__ import annotations
 
 import json
+import os
 import re
 import uuid
 from datetime import date, datetime
+from pathlib import Path
+
+import yaml
 
 from server import core
 
@@ -84,7 +92,17 @@ TYPES = {"Service", "Stipend", "Credit", "Discount", "Protection"}
 PERIODS = {"monthly", "quarterly", "half_year", "annual", "anniversary_year", "every_4_years", "per_booking", "once"}
 PROTECTION_KINDS = {"rental_car", "phone", "travel", "purchase", "extended_warranty", "roadside"}
 FIELDS = {"type", "name", "id", "from", "category", "amount", "period", "use_by", "needs_activation", "kind", "limit",
-          "coverage", "conditions", "requires", "notes", "source_url"}
+          "coverage", "conditions", "requires", "notes", "source_url", "quote"}
+# Intake rule: benefit text saying the employer covers/provides a membership or service (no cash allowance) is a
+# Service the employer PROVIDES, not a Stipend.
+_PROVIDED = re.compile(r"\b(covers?|covered|provides?|provided|includes?|included|free|complimentary|paid for)\b", re.I)
+_THING = re.compile(r"\b(membership|subscription|access|service|plan|app|program)s?\b", re.I)
+_CASH = re.compile(r"\$|\b(allowance|stipend|reimburs\w*|budget|up to|per (month|year)|cash|credit|spend)\b", re.I)
+
+
+def user_perks_path() -> Path:
+    """Where confirmed Intake proposals are kept (gitignored). PERKGRAPH_USER_PERKS overrides it (tests)."""
+    return Path(os.environ.get("PERKGRAPH_USER_PERKS") or core.ROOT / "private" / "user_perks.yaml")
 # label of the thing a perk hangs off -> relationship from it
 ATTACH = {"Provider": "PROVIDES", "Product": "INCLUDES"}
 _proposals: dict[str, dict] = {}                        # only touched on the worker thread
@@ -102,7 +120,7 @@ def _one(conn, q: str, **p):
 def propose_perks(conn, items: list[dict], person: str | None = None) -> dict:
     """Validate agent-extracted perks; return a preview and a proposal id. Writes nothing."""
     who = person or core.me()
-    errors, warnings, ops, lines = [], [], [], []
+    errors, warnings, ops, lines, questions = [], [], [], [], []
     if not isinstance(items, list) or not items:
         return {"ok": False, "errors": ["items must be a non-empty list"], "preview": []}
     for n, it in enumerate(items):
@@ -127,6 +145,11 @@ def propose_perks(conn, items: list[dict], person: str | None = None) -> dict:
             errors.append(f"{where}: 'from' must be a product you hold or your employer/membership provider id")
             continue
         host_label = "Product" if host["product"] else "Provider"
+        quote = str(it.get("quote") or "")
+        if t == "Stipend" and _PROVIDED.search(quote) and _THING.search(quote) and not _CASH.search(quote):
+            errors.append(f"{where}: the text says the membership/service itself is covered or provided, not a cash "
+                          "allowance: propose it as a Service (type Service, from = the employer, with a category)")
+            continue
         if t == "Stipend" and host_label != "Provider":
             errors.append(f"{where}: a Stipend comes from your employer ('from' = provider id)"); continue
         if t in ("Credit", "Protection") and host_label != "Product":
@@ -153,9 +176,10 @@ def propose_perks(conn, items: list[dict], person: str | None = None) -> dict:
         nid = it.get("id")
         existing = None
         if t == "Service":
-            existing = _one(conn, "MATCH (s:Service) WHERE s.id = $id OR toLower(s.name) = toLower($name) "
-                                  "RETURN s.id AS id, s.name AS name, s.source AS source LIMIT 1",
-                            id=nid or "", name=name)
+            existing = (_one(conn, "MATCH (s:Service {id: $id}) RETURN s.id AS id, s.name AS name, s.source AS source",
+                             id=nid) if nid else None) \
+                or _one(conn, "MATCH (s:Service) WHERE toLower(s.name) = toLower($name) "
+                              "RETURN s.id AS id, s.name AS name, s.source AS source LIMIT 1", name=name)
             if existing and existing["source"] != "user":
                 nid = existing["id"]
                 warnings.append(f"{where}: matches existing service {nid!r}; will link it, not create a new node")
@@ -170,6 +194,20 @@ def propose_perks(conn, items: list[dict], person: str | None = None) -> dict:
             errors.append(f"{where}: id {nid!r} already belongs to a curated {clash['label']}"); continue
         if create:
             ops.append({"op": "node", "label": label, "id": nid, "props": props})
+        if t == "Service" and create and it.get("category"):
+            # A service I already use or pay for in the same category may be the same one ("Is your current gym a
+            # partner gym?"): ask before creating a second node; linking it is what exposes a paid duplicate.
+            for s in conn.execute(
+                    "MATCH (me:Person {id: $me}), (s:Service)-[:IN_CATEGORY]->(c:Category {id: $cat}) "
+                    "WHERE s.id <> $id AND (EXISTS { (me)-[:USES]->(s) } OR EXISTS { (me)-[:PAYS_FOR]->(s) }) "
+                    "RETURN s.id AS id, s.name AS name, EXISTS { (me)-[:PAYS_FOR]->(s) } AS paid ORDER BY s.id LIMIT 5",
+                    {"me": who, "cat": _slug(it["category"]), "id": nid}):
+                questions.append({
+                    "item": n + 1, "name": name, "existing_id": s["id"], "existing_name": s["name"],
+                    "you_pay_for_it": s["paid"],
+                    "ask": f"Is your current {s['name']} the same as the {name} from {src}?",
+                    "if_yes": f"call propose_perks again with this item's id set to {s['id']!r} (links it, no new node)",
+                    "if_no": "confirm this proposal as is"})
         ops.append({"op": "rel", "type": ATTACH[host_label], "from": [host_label, src], "to": [label, nid],
                     "props": {k: v for k, v in (("needs_activation", it.get("needs_activation")),) if v is not None}})
         cat = it.get("kind") if t == "Protection" else it.get("category")
@@ -190,8 +228,13 @@ def propose_perks(conn, items: list[dict], person: str | None = None) -> dict:
         return {"ok": False, "errors": errors, "warnings": warnings, "preview": lines}
     pid = uuid.uuid4().hex[:12]
     _proposals[pid] = {"person": who, "ops": ops, "lines": lines}
-    return {"ok": True, "proposal_id": pid, "preview": lines, "warnings": warnings, "writes": "nothing yet",
-            "next": "show the preview to the user; call confirm_perks(proposal_id) only after they confirm"}
+    out = {"ok": True, "proposal_id": pid, "preview": lines, "warnings": warnings, "writes": "nothing yet",
+           "next": "show the preview to the user; call confirm_perks(proposal_id) only after they confirm"}
+    if questions:
+        out["questions"] = questions
+        out["next"] = ("ask the user each question first. Yes: call propose_perks again with that item's id set to "
+                       "existing_id and show the new preview. No: show this preview and confirm it after they say yes.")
+    return out
 
 
 _NODE_LABELS = {"Service", "Stipend", "Credit", "Discount", "Protection", "Category"}
@@ -227,19 +270,177 @@ def confirm_perks(conn, proposal_id: str) -> dict:
         raise
     finally:
         conn.autocommit = True
+    saved, note = _keep_user_perks(prop, proposal_id)
     after = core.duplicates(conn, who)
     new_dups = sorted({r["id"] for r in after["paid"] + after["free_overlaps"]}
                       - {r["id"] for r in before["paid"] + before["free_overlaps"]})
-    return {"ok": True, "written": prop["lines"], "source": "user",
+    return {"ok": True, "written": prop["lines"], "source": "user", "kept_in": saved, **note,
             "new_duplicates": new_dups, "duplicates": jsonable(after), "expiring": jsonable(core.expiring(conn, person=who))}
+
+
+def _keep_user_perks(prop: dict, proposal_id: str) -> tuple[str | None, dict]:
+    """Append a confirmed proposal to private/user_perks.yaml; importers/import_all.py replays it on `make graph`."""
+    path = user_perks_path()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        doc = (yaml.safe_load(path.read_text()) if path.exists() else None) or {}
+        doc.setdefault("confirmed", []).append({"proposal_id": proposal_id, "confirmed_on": core.today(),
+                                                "person": prop["person"], "lines": prop["lines"], "ops": prop["ops"]})
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text("# Perks you confirmed through Ember Intake. Local only (gitignored); `make graph` loads them\n"
+                       "# with source='user'. Delete an entry to drop it on the next rebuild.\n"
+                       + yaml.safe_dump(doc, sort_keys=False, allow_unicode=True))
+        os.replace(tmp, path)
+        return str(path), {}
+    except Exception as e:                                # noqa: BLE001  (graph.rl already has it; say so)
+        return None, {"warning": f"written to graph.rl but not saved to {path}: {e}; `make graph` would drop it"}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# log_usage: (me)-[:USES]->(Service) strength +1 (cap 10) and last_used, or a Usage row for a Credit/Stipend.
+MAX_STRENGTH = 10
+
+
+def _period_label(period: str | None, d: date, renews_on: date | None) -> str:
+    """The Usage period label Q2/Q7 look for (spec: Usage)."""
+    if period == "monthly":
+        return f"{d:%Y-%m}"
+    if period == "half_year":
+        return f"{d.year}-H{1 if d.month <= 6 else 2}"
+    if period == "quarterly":
+        return f"{d.year}-Q{(d.month - 1) // 3 + 1}"
+    if period == "anniversary_year" and renews_on:
+        def ann(y):
+            try:
+                return renews_on.replace(year=y)
+            except ValueError:                            # Feb 29
+                return renews_on.replace(year=y, day=28)
+        nxt = ann(d.year) if ann(d.year) > d else ann(d.year + 1)
+        return f"{ann(nxt.year - 1)}..{nxt}"
+    return str(d.year)                                    # annual and the rest: the calendar year
+
+
+def log_usage(conn, item: str, amount=None, on=None, person: str | None = None) -> dict:
+    who = person or core.me()
+    try:
+        d = date.fromisoformat(str(on)) if on else core.today()
+    except ValueError:
+        return {"ok": False, "errors": ["date must be YYYY-MM-DD"]}
+    if d > core.today():
+        return {"ok": False, "errors": [f"date {d} is in the future (today is {core.today()})"]}
+    n = _one(conn, "MATCH (n:Service|Credit|Stipend) WHERE n.id = $id "
+                   "RETURN labels(n)[0] AS label, n.name AS name, n.period AS period, n.amount AS amount", id=item)
+    if not n:
+        return {"ok": False, "errors": [f"no Service, Credit or Stipend with id {item!r}"]}
+    conn.autocommit = False
+    try:
+        if n["label"] == "Service":
+            r = conn.execute(
+                "MATCH (me:Person {id: $me}), (s:Service {id: $id}) MERGE (me)-[u:USES]->(s) "
+                "ON CREATE SET u.source = 'user', u.strength = 0 "
+                "SET u.strength = CASE WHEN coalesce(u.strength, 0) + 1 > $cap THEN $cap "
+                "                      ELSE coalesce(u.strength, 0) + 1 END, "
+                "    u.last_used = CASE WHEN u.last_used IS NULL OR u.last_used < $d THEN $d ELSE u.last_used END "
+                "RETURN u.strength AS strength, u.last_used AS last_used",
+                {"me": who, "id": item, "cap": MAX_STRENGTH, "d": d}).single()
+            out = {"ok": True, "kind": "Service", "id": item, "name": n["name"], "strength": r["strength"],
+                   "last_used": r["last_used"], "route": [who, "USES", item]}
+            if amount is not None:
+                out["warning"] = "amount is only recorded for credits and stipends; ignored"
+        else:
+            try:
+                amt = float(amount)
+            except (TypeError, ValueError):
+                amt = 0
+            if amt <= 0:
+                conn.rollback()
+                return {"ok": False, "errors": [f"{n['label']} {item!r}: give the amount used (a positive number)"]}
+            via = _one(conn, "MATCH (me:Person {id: $me}) "
+                             "OPTIONAL MATCH (me)-[h:HAS]->(p:Product)-[:INCLUDES]->(c:Credit {id: $id}) "
+                             "OPTIONAL MATCH (me)-[:WORKS_AT]->(e:Provider)-[:PROVIDES]->(st:Stipend {id: $id}) "
+                             "RETURN coalesce(p.id, e.id) AS via, h.renews_on AS renews_on", me=who, id=item)
+            if not via or not via["via"]:
+                conn.rollback()
+                return {"ok": False, "errors": [f"{item!r} is not a credit of a product you hold or a stipend from "
+                                                "your employer"]}
+            label = _period_label(n["period"], d, via["renews_on"])
+            uid = f"usage:{who}:{item}:{label}"
+            r = conn.execute(
+                f"MATCH (c:{n['label']} {{id: $id}}) MERGE (u:Usage {{id: $uid}}) "
+                "ON CREATE SET u.source = 'user', u.synthetic = false, u.used_amount = 0 "
+                "SET u.period = $label, u.used_amount = coalesce(u.used_amount, 0) + $amt, u.last_logged = $d "
+                "MERGE (u)-[o:OF]->(c) ON CREATE SET o.source = 'user' "
+                "RETURN u.used_amount AS used", {"id": item, "uid": uid, "label": label, "amt": amt, "d": d}).single()
+            out = {"ok": True, "kind": n["label"], "id": item, "name": n["name"], "period": label,
+                   "logged": amt, "used_this_period": r["used"],
+                   "remaining": None if n["amount"] is None else round(n["amount"] - r["used"], 2),
+                   "route": [who, via["via"], item, uid]}
+            if n["amount"] is not None and r["used"] > n["amount"]:
+                out["warning"] = f"logged more than the {n['amount']} this {n['period']} credit allows"
+        conn.commit()
+        return out
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.autocommit = True
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# plan_event: an existing LifeEvent id, or create one from kind/start/end/place/categories.
+EVENT_KINDS = {"trip", "move", "new_job", "baby", "big_purchase"}
+
+
+def plan_event(conn, event: str | None = None, kind: str | None = None, start=None, end=None,
+               place: str | None = None, categories=None, person: str | None = None) -> dict:
+    who = person or core.me()
+    if event or not (kind or start or categories):
+        return core.plan_event(conn, event, person=who)
+    if isinstance(categories, str):
+        categories = [c for c in categories.split(",") if c]
+    errors = []
+    if kind not in EVENT_KINDS:
+        errors.append(f"kind must be one of {sorted(EVENT_KINDS)}")
+    try:
+        s = date.fromisoformat(str(start))
+        e = date.fromisoformat(str(end)) if end else s
+        if e < s:
+            errors.append("end is before start")
+    except ValueError:
+        errors.append("start (and end) must be YYYY-MM-DD")
+    known = {r["id"] for r in conn.execute("MATCH (c:Category) RETURN c.id AS id")}
+    cats = [_slug(c) for c in categories or []]
+    if not cats:
+        errors.append("categories: give at least one")
+    elif set(cats) - known:
+        errors.append(f"unknown categories {sorted(set(cats) - known)}; known: {sorted(known)}")
+    if errors:
+        return {"ok": False, "errors": errors}
+    eid = "_".join(x for x in ("user", kind, _slug(place or ""), s.isoformat().replace("-", "")) if x)
+    conn.autocommit = False
+    try:
+        conn.execute("MATCH (me:Person {id: $me}) MERGE (e:LifeEvent {id: $id}) "
+                     "SET e.kind = $kind, e.start = $s, e.end = $e, e.place = $place, e.source = 'user', "
+                     "    e.synthetic = false "
+                     "MERGE (me)-[r:PLANS]->(e) SET r.source = 'user'",
+                     {"me": who, "id": eid, "kind": kind, "s": s, "e": e, "place": place})
+        n = conn.execute("MATCH (e:LifeEvent {id: $id}) UNWIND $cats AS cid MATCH (c:Category {id: cid}) "
+                         "MERGE (e)-[r:IN_CATEGORY]->(c) SET r.source = 'user' RETURN count(r) AS n",
+                         {"id": eid, "cats": cats}).single()["n"]
+        if n != len(cats):
+            raise RuntimeError(f"linked {n} of {len(cats)} categories")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.autocommit = True
+    return {"created": {"id": eid, "kind": kind, "start": s, "end": e, "place": place, "categories": cats,
+                        "source": "user"}, **core.plan_event(conn, eid, person=who)}
 
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Registry: name -> (function(conn, **kwargs), description). HTTP and MCP both dispatch through this.
-def _plan_event(conn, event: str | None = None):
-    return core.plan_event(conn, event)
-
-
 REGISTRY = {
     "summary": (lambda conn: core.summary(conn), "Headline: Save $X/yr (best setup) · Use $Y by <date> (at stake)."),
     "my_perks": (lambda conn: core.my_perks(conn), "Everything I'm entitled to, grouped by source, each with its path."),
@@ -253,7 +454,10 @@ REGISTRY = {
                        "Q7: explainable keep/cancel score with reasons and paths."),
     "what_if": (lambda conn, add=(), remove=(): core.what_if(conn, list(add), list(remove)),
                 "Q8: hypothetical add/remove, before vs after. Never writes."),
-    "plan_event": (_plan_event, "Q9: life event checklist (use before reset, activate, pay with, gaps)."),
+    "plan_event": (plan_event, "Q9: life event checklist; creates the LifeEvent from kind/start/end/place/categories "
+                               "when no event id is given."),
+    "log_usage": (lambda conn, item, amount=None, date=None: log_usage(conn, item, amount, date),
+                  "Log a use: service -> USES strength +1 (max 10), last_used; credit/stipend -> Usage this period."),
     "weekly_brief": (lambda conn: core.weekly_brief(conn), "Watcher: activate, use by, renewals, money found."),
     "run_cypher": (run_cypher, "Read-only Cypher: labeled nodes only, LIMIT 100, always rolled back."),
     "propose_perks": (propose_perks, "Intake step 1: validate extracted perks, preview, proposal id. Writes nothing."),

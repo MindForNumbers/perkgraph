@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Build graph.rl from data/providers/*.yaml and data/persona.yaml.
+"""Build graph.rl from data/providers/*.yaml, data/persona.yaml and (when present) private/user_perks.yaml.
 
-    python importers/import_all.py --out graph.rl
+    python importers/import_all.py --out graph.rl [--user-perks private/user_perks.yaml]
+
+private/user_perks.yaml is gitignored: the perks the person confirmed through Ember Intake (confirm_perks appends
+each proposal's nodes and links). They are replayed with source='user', so a rebuild keeps them. A user node whose id
+now belongs to curated data, or a link whose endpoint no longer exists, is skipped with a warning.
 
 Follows the Graph model in docs/perkgraph-spec.md. Every node is written with MERGE on `id` and gets a
 `source` (the YAML file it came from); every value is a $parameter; rows are written in batches of
@@ -26,6 +30,9 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 BATCH = 2000
 PERSONA_SRC = "data/persona.yaml"
+USER_PERKS = Path(os.environ.get("PERKGRAPH_USER_PERKS") or ROOT / "private" / "user_perks.yaml")
+USER_LABELS = {"Service", "Stipend", "Credit", "Discount", "Protection", "Category"}
+USER_RELS = {"PROVIDES", "INCLUDES", "IN_CATEGORY", "APPLIES_TO", "REQUIRES"}
 
 
 def clean(d: dict, drop: tuple[str, ...] = ()) -> dict:
@@ -213,6 +220,35 @@ def load_persona(g: Graph, path: Path, files: list[Path], perk_label: dict[str, 
             g.rel("IN_CATEGORY", "LifeEvent", e["id"], "Category", c, {}, src)
 
 
+def load_user_perks(g: Graph, path: Path) -> int:
+    """Replay confirmed Intake proposals (server/api.py confirm_perks) with source='user'. Returns ops applied."""
+    doc = yaml.safe_load(path.read_text()) or {}
+    curated = {k for k, defs in g.defs.items() if any(src != "user" for _, src, _ in defs)}
+    applied = 0
+    for entry in doc.get("confirmed") or []:
+        nodes = [op for op in entry.get("ops", []) if op.get("op") == "node"]
+        rels = [op for op in entry.get("ops", []) if op.get("op") == "rel"]
+        for op in nodes:
+            key = (op["label"], op["id"])
+            if op["label"] not in USER_LABELS:
+                print(f"  user perks: skipping {key}: label not allowed", file=sys.stderr)
+            elif key in curated:
+                if op["label"] != "Category":
+                    print(f"  user perks: skipping {key}: id now belongs to curated data", file=sys.stderr)
+            else:
+                g.node(op["label"], op["id"], dict(op.get("props") or {}), "user")
+                applied += 1
+        for op in rels:
+            (la, a), (lb, b) = op["from"], op["to"]
+            if op["type"] not in USER_RELS or (la, a) not in g.defs or (lb, b) not in g.defs:
+                print(f"  user perks: skipping {la} {a} -[{op['type']}]-> {lb} {b}: unknown endpoint or type",
+                      file=sys.stderr)
+                continue
+            g.rel(op["type"], la, a, lb, b, dict(op.get("props") or {}), "user")
+            applied += 1
+    return applied
+
+
 def write(conn, g: Graph) -> None:
     def batched(rows):
         for i in range(0, len(rows), BATCH):
@@ -240,7 +276,9 @@ def write(conn, g: Graph) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "graph.rl"))
-    out = Path(ap.parse_args().out).resolve()
+    ap.add_argument("--user-perks", default=str(USER_PERKS), help="confirmed Intake perks (loaded when present)")
+    args = ap.parse_args()
+    out = Path(args.out).resolve()
     if out.suffix != ".rl":
         sys.exit("--out must end in .rl (Relate picks single-file storage from the extension)")
     tmp = out.with_name(out.stem + ".building.rl")   # must end in .rl too, or Relate makes a directory store
@@ -251,6 +289,11 @@ def main() -> int:
     g = Graph()
     perk_label = load_providers(g, files)
     load_persona(g, ROOT / "data" / "persona.yaml", files, perk_label)
+    user = Path(args.user_perks)
+    if user.exists():
+        n = load_user_perks(g, user)
+        print(f"loaded {n} user nodes/links from {user} (source='user'). This graph.rl now holds your own perks:"
+              " don't commit it.", file=sys.stderr)
 
     print(f"building {tmp.name} from {len(files)} provider files + persona")
     with relate.connect(str(tmp)) as conn:

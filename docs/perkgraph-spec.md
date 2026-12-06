@@ -255,7 +255,11 @@ Implemented Dec 5 (`server/main.py`, `server/api.py`): `python -m server --http 
 `server/api.py` backs both: HTTP `GET/POST /api/<name>` on 127.0.0.1 and MCP tools (Python `mcp` SDK 2.x, `MCPServer`):
 `summary()`, `my_perks()`, `duplicates()`, `expiring(days)`, `cancel_ripple(product)`, `best_setup(goal?)`,
 `am_i_covered(kind, context?)`, `product_value(product)`, `keep_or_cancel(product?, goal?)`, `what_if(add[], remove[])`,
-`plan_event(event?)`, `weekly_brief()`, `run_cypher(query, params?)`, `propose_perks(items)`, `confirm_perks(proposal_id)`.
+`plan_event(event? | kind, start, end?, place?, categories[])`, `weekly_brief()`, `run_cypher(query, params?)`,
+`propose_perks(items)`, `confirm_perks(proposal_id)`, `log_usage(item, amount?, date?)`.
+The MCP server passes Ember's rules as `MCPServer(instructions=...)` (`server/main.py` INSTRUCTIONS): answer only from
+tool results and cite each finding's path; Intake always calls propose_perks, shows the preview, and confirms only after
+the person says yes; never claim to cancel, buy or send anything; findings are informational, not financial advice.
 - Summary headline is two numbers, never summed: "Save $X/yr" (best setup saving) · "Use $Y by <date>" (Q2 at stake,
   30 days; date = latest deadline among the counted items).
 - Intake is two tools: `propose_perks` validates agent-extracted items (type Service|Stipend|Credit|Discount|Protection,
@@ -263,14 +267,33 @@ Implemented Dec 5 (`server/main.py`, `server/api.py`): `python -m server --http 
   Stipend/Credit, kind for Protection, category for a new Service) and returns a preview + proposal id; it writes
   nothing. A Service matching an existing id or name is linked, not duplicated. `confirm_perks(proposal_id)` (single use)
   writes it in one transaction, MERGE on id, `source = 'user'` on nodes and relationships, then re-runs duplicates and
-  expiring. User perks live only in `graph.rl`: `make graph` rebuilds from YAML and drops them.
+  expiring. Changed Dec 6: it also appends the proposal (its node/link ops) to the gitignored
+  `private/user_perks.yaml` (`PERKGRAPH_USER_PERKS` overrides the path); `importers/import_all.py` replays that file
+  when present (source='user'; `--user-perks PATH`), so `make graph` keeps user perks. A user node whose id now belongs
+  to curated data, or a link with a missing endpoint, is skipped with a warning. A graph.rl built with that file holds
+  the person's own perks and must not be committed (the importer says so).
+- Intake rule (Dec 6, in the MCP instructions and `propose_perks`): benefit text saying the employer covers or provides
+  a membership or service itself (not a cash allowance) is a Service the employer PROVIDES, not a Stipend; a Stipend
+  whose `quote` says so (and names no money) is rejected. For a new Service, any service in the same category that I
+  USES or PAYS_FOR comes back in `questions` ("Is your current Neighborhood gym membership the same as the Partner gym
+  membership from northwind_labs?"); on yes the agent re-proposes with `id` = that service, which links it (e.g.
+  linking `local_gym_membership` makes it a $540/yr paid duplicate: employer route $0 vs $45/mo direct).
+- `log_usage(item, amount?, date?)` (Dec 6): a Service → `(me)-[:USES]->(s)` strength +1 capped at 10, `last_used` =
+  date (never moved backwards; MERGE creates the edge with source='user'). A Credit (of a product I hold) or Stipend
+  (from my employer) → `amount` (required) added to the Usage row for date's period (Q2 labels: `2026-12`, `2026-H2`,
+  `2026-Q4`, `2026`, anniversary `<start>..<end>` from HAS.renews_on; other periods use the year), MERGE on
+  `usage:<person>:<id>:<period>`, new rows source='user'. Date defaults to `$today`; future dates are refused.
+- `plan_event` (Dec 6): an `event` id reads that LifeEvent as before; with no id, kind (trip|move|new_job|baby|
+  big_purchase), start, end (default start), place and categories (existing Category ids) MERGE a LifeEvent
+  `user_<kind>_<place>_<yyyymmdd>` (source='user') with PLANS and IN_CATEGORY, then return its checklist.
+- Every write (confirm_perks, log_usage, plan_event) runs on the worker thread, through the same queue as reads.
 - `run_cypher`: one statement; every node pattern labeled (or bound with a label earlier); variable-length bounded;
   `LIMIT 100` appended when missing; executed with autocommit off and always rolled back (Relate connections default to
   autocommit on, so this is explicit).
 - weekly_brief window by nudge_style: early 45 days, monthly_checkin 30, just_tell_me 14; renewals come from
   `queries/renewals.cypher` (HAS.renews_on rolled to the next anniversary).
-- Not built yet (spec'd earlier): `add_product`, `log_usage`, `stacks`, `try_stack`; `plan_event` takes an existing
-  LifeEvent id rather than creating one.
+- Not built yet (spec'd earlier): `add_product`, `stacks`, `try_stack`. log_usage and created LifeEvents live only in
+  `graph.rl` (not in `private/user_perks.yaml`), so `make graph` drops them.
 Curated provider data lives in `data/providers/*.yaml` (one file per provider, each perk with source_url + as_of);
 importer MERGEs into graph.rl. Synthetic persona in `data/persona.yaml`; example Stacks in `data/stacks.yaml`.
 What-if never writes to graph.rl: it computes over query results in Python with the hypothetical holdings.
@@ -279,7 +302,7 @@ What-if never writes to graph.rl: it computes over query results in Python with 
 Light mode default, dark option, color themes (Ember coral→pink default), gradient accents only, Bricolage Grotesque +
 DM Sans, line icons. Plain-language findings first; path/Cypher behind "See the graph behind this".
 Screens (priority):
-- MUST: Summary ("$612/yr found" — duplicates + unused + expiring), Duplicates (each with both paths + annual cost),
+- MUST: Summary ("Save $624/yr · Use $2,240 by Dec 31": best setup saving · at stake, two numbers never summed), Duplicates (each with both paths + annual cost),
   Use it or lose it (deadline timeline), Cancel ripple (pick a product → lost vs still-covered), Ask Ember (orb + chat),
   Keep or cancel (score with reasons + goal switcher), Paste benefits guide (Intake).
 - SHOULD: What-if (before/after), Life event checklist (trip), Weekly brief, Your perks (grouped by source),

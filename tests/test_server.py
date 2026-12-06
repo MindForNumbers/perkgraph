@@ -1,6 +1,7 @@
 """Server tests. Each runs against its own copy of graph.rl (Intake writes), never the committed file."""
 import asyncio
 import json
+import os
 import shutil
 import socket
 import subprocess
@@ -16,7 +17,7 @@ from server import api, core
 ROOT = core.ROOT
 TOOLS = {"my_perks", "summary", "duplicates", "expiring", "cancel_ripple", "best_setup", "am_i_covered",
          "product_value", "keep_or_cancel", "what_if", "plan_event", "weekly_brief", "run_cypher",
-         "propose_perks", "confirm_perks"}
+         "propose_perks", "confirm_perks", "log_usage"}
 GYM = [{"type": "Service", "name": "Neighborhood gym membership", "from": "northwind_labs",
         "id": "local_gym_membership"},
        {"type": "Stipend", "name": "Home office stipend", "from": "northwind_labs", "amount": 500,
@@ -73,7 +74,7 @@ def test_mcp_tools_over_stdio(db):
 
     async def session():
         params = StdioServerParameters(command=sys.executable, args=["-m", "server", "--mcp", "--db", str(db)],
-                                       cwd=str(ROOT))
+                                       cwd=str(ROOT), env=dict(os.environ))
         async with stdio_client(params) as (r, w), ClientSession(r, w) as s:
             await s.initialize()
             assert {t.name for t in (await s.list_tools()).tools} == TOOLS
@@ -104,6 +105,16 @@ def test_mcp_tools_over_stdio(db):
             assert c["new_duplicates"] == ["local_gym_membership"]
             # the worker's connection saw the write: duplicates now include the employer gym
             assert _text(await s.call_tool("duplicates", {}))["annual_waste_total"] == 875.88
+            # writes go through the same worker: log_usage and a new life event are visible to the next call
+            lu = _text(await s.call_tool("log_usage", {"item": "csr_dining_credit", "amount": 60}))
+            assert lu["period"] == "2026-H2" and lu["remaining"] == 90
+            dining = [x for x in _text(await s.call_tool("expiring", {}))["items"] if x["id"] == "csr_dining_credit"]
+            assert dining[0]["status"] == "partly_used" and dining[0]["remaining"] == 90
+            ev = _text(await s.call_tool("plan_event", {"kind": "trip", "start": "2027-06-01", "end": "2027-06-07",
+                                                       "place": "Lisbon", "categories": ["travel", "dining"]}))
+            assert ev["created"]["id"] == "user_trip_lisbon_20270601" and ev["event"] == ev["created"]["id"]
+            rc = _text(await s.call_tool("run_cypher", {"query": "MATCH (e:LifeEvent) RETURN e.id AS id ORDER BY id"}))
+            assert [r["id"] for r in rc["rows"]] == ["hawaii_trip_2027", "user_trip_lisbon_20270601"]
 
     asyncio.run(asyncio.wait_for(session(), 120))
 
@@ -130,6 +141,8 @@ def test_http_json(db):
         assert set(get("")["endpoints"]) == {f"/api/{k}" for k in api.REGISTRY}
         assert get("/summary")["use_by"] == "2026-12-31"
         assert get("/what_if?remove=apple_one_individual")["used_services_lost"] == ["iCloud+ 50GB"]
+        assert get("/log_usage?item=local_gym_membership")["strength"] == 6
+        assert get("/plan_event?kind=move&start=2027-02-01&categories=travel")["created"]["categories"] == ["travel"]
         req = urllib.request.Request(base + "/run_cypher", data=json.dumps({"query": "MATCH (n) RETURN n"}).encode(),
                                      method="POST")
         with pytest.raises(urllib.error.HTTPError) as e:

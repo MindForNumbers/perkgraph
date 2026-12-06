@@ -105,9 +105,16 @@ through a queue to it. While it runs, nothing else (not even the `relate` CLI) c
 ```
 
 Tools: `summary`, `my_perks`, `duplicates`, `expiring`, `cancel_ripple`, `best_setup`, `am_i_covered`, `product_value`,
-`keep_or_cancel`, `what_if`, `plan_event`, `weekly_brief`, `run_cypher` (read-only: labeled nodes, LIMIT 100, always
-rolled back), and Intake as `propose_perks` (preview, writes nothing) + `confirm_perks` (writes with `source='user'`).
-The agent never cancels, buys or sends anything. User-confirmed perks live only in `graph.rl`; `make graph` drops them.
+`keep_or_cancel`, `what_if`, `plan_event` (an event id, or kind/start/end/place/categories to create one),
+`weekly_brief`, `log_usage` (a service: strength +1, last used; a credit/stipend: amount used this period), `run_cypher`
+(read-only: labeled nodes, LIMIT 100, always rolled back), and Intake as `propose_perks` (preview, writes nothing) +
+`confirm_perks` (writes with `source='user'`). The server gives the agent its rules as MCP instructions: answer only from
+tool results and cite each path, confirm Intake only after a yes, never claim to cancel, buy or send anything, and
+findings are informational, not financial advice.
+
+Your own perks: `confirm_perks` also appends to `private/user_perks.yaml` (gitignored, local only), and `make graph`
+loads it when present, so a rebuild keeps them. A `graph.rl` built with that file holds your own perks: don't commit
+it. Logged usage and life events created by `plan_event` live only in `graph.rl`.
 
 ## Relate version
 

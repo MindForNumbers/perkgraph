@@ -12,8 +12,10 @@ from server import core  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
-def fixed_today(monkeypatch):
+def fixed_today(monkeypatch, tmp_path):
     monkeypatch.delenv("PERKGRAPH_TODAY", raising=False)
+    # confirm_perks appends here: never the real private/user_perks.yaml (subprocesses inherit it via os.environ)
+    monkeypatch.setenv("PERKGRAPH_USER_PERKS", str(tmp_path / "private" / "user_perks.yaml"))
 
 
 @pytest.fixture(scope="session")
