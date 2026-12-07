@@ -12,7 +12,7 @@ def test_product_value(conn):
     q7 = core.keep_or_cancel(conn, goal="save_most", item="chase_sapphire_reserve")[0]
     assert csr["net"] == q7["score"]
     a1 = core.product_value(conn, "apple_one_individual")
-    assert (a1["annual_fee"], a1["worth_to_you"], a1["net"]) == (180.0, 45.0, -135.0)
+    assert (a1["annual_fee"], a1["worth_to_you"], a1["net"]) == (204.0, 51.0, -153.0)
     assert {x["name"]: x["note"] for x in a1["lines"]}["Apple TV"] == "also via Chase Sapphire Reserve"
     prime = core.product_value(conn, "amazon_prime")
     assert prime["used_without_value"] == ["Amazon Prime free shipping"]

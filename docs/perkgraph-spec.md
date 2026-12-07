@@ -42,7 +42,7 @@ Implemented Dec 5 (queries 4–6, 8, 9; same route rules and `$today` as Q1–Q7
   Peacock). A used service with a single route may be dropped (Q7 already weighed it); each drop lists what it
   loses. "not enough data", "close call" and "keep" items are never dropped. A drop that would lose a favorite
   (effective strength >= 4) happens only if that service has its own retail price: the plan says "replace with
-  <service> at $X/yr" and counts saving = fee − replacement (Apple One: $180 − iCloud+ $11.88 = $168.12);
+  <service> at $X/yr" and counts saving = fee − replacement (Apple One: $204 − iCloud+ $11.88 = $192.12);
   otherwise the item is kept.
 - Q5 `q5_am_i_covered.cypher($kind)`: protections in Category `$kind` with limit, deductible, coverage, conditions
   and REQUIRES; `held` marks products I hold. Products I don't hold are listed for information only.
@@ -98,7 +98,7 @@ Examples re-checked on live pages Dec 5, 2026 (curated in `data/providers/`; cor
   activation required, through 12/31/2027); Exclusive Tables dining $150 per half-year; also $300 travel credit,
   $10/mo Lyft (through 9/30/2027), $35/mo DoorDash promos, The Edit $500/yr, Priority Pass. Protections: see below.
   Source: creditcards.chase.com.
-- Verizon myPlan perks: Apple One Individual perk $15/mo (Verizon states a $19.95 value; Apple now lists $21.95*);
+- Verizon myPlan perks: Apple One Individual perk $17/mo (Verizon's perks page, 2026-12-06; it was $15/mo with a stated $19.95 value; Apple now lists $21.95*);
   Disney+, Hulu, ESPN+ (with ads) perk $12/mo* (Disney now calls ESPN+ "ESPN Select"*); Netflix & HBO Max (with ads)
   perk $13/mo. myPlan plan prices not yet verified. Sources: verizon.com perk pages and terms.
 - Apple One (apple.com): Individual $21.95, Family $27.95, Premier $39.95.
@@ -180,7 +180,7 @@ annual waste, and mark the cheapest route as the one to keep.
 Route cost (implemented Dec 5, `queries/q1_duplicates.cypher`): a route's cost is the `PAYS_FOR.monthly` on it x 12
 (direct subscription or add-on taken); a perk included with a held product or provided by the employer costs $0 extra,
 because the product is held for other reasons. Keep = cheapest route (ties: item id). The summary total counts each
-redundant paid route once (Apple One duplicates Apple TV and Apple Music: $180, not $360). A redundant route that
+redundant paid route once (Apple One duplicates Apple TV and Apple Music: $204, not $408). A redundant route that
 reaches the service through SUPERSET_OF (I pay for a higher tier) wastes only the overlap: min(its cost, the lower
 tier's retail price); a route's total waste is min(its cost, the sum of its overlaps). Protections overlap by `kind`
 across two different held products (one card with trip insurance + trip delay is not an overlap) and are always
@@ -196,7 +196,7 @@ listed but not counted.
 ## Scoring and mechanics (carried over from Tapin)
 Relate has no GDS/APOC: these are Cypher patterns + aggregation, or small Python over query results.
 - Keep/cancel score = sum of reasons, each a path and one plain-language sentence ("+$162 Apple TV you use",
-  "−$180/yr duplicate via Verizon Apple One", "−$795 annual fee").
+  "−$204/yr duplicate via Verizon Apple One", "−$795 annual fee").
 - Goal presets ($w weights): Save the most, Keep my favorites, Travel-heavy, Fewest products.
   Implemented Dec 5 (`queries/q7_keep_or_cancel.cypher` returns one row per reason with its path; `server/core.py`
   weighs and sums). Items: products held + bundles/services paid for. Not items: employer perks, and products of kind
@@ -314,7 +314,7 @@ What-if never writes to graph.rl: it computes over query results in Python with 
 Light mode default, dark option, color themes (Ember coral→pink default), gradient accents only, Bricolage Grotesque +
 DM Sans, line icons. Plain-language findings first; path/Cypher behind "See the graph behind this".
 Screens (priority):
-- MUST: Summary ("Save $624/yr · Use $2,240 by Dec 31": best setup saving · at stake, two numbers never summed), Duplicates (each with both paths + annual cost),
+- MUST: Summary ("Save $648/yr · Use $2,240 by Dec 31": best setup saving · at stake, two numbers never summed), Duplicates (each with both paths + annual cost),
   Use it or lose it (deadline timeline), Cancel ripple (pick a product → lost vs still-covered), Ask Ember (orb + chat),
   Keep or cancel (score with reasons + goal switcher), Paste benefits guide (Intake).
 - SHOULD: What-if (before/after), Life event checklist (trip), Weekly brief, Your perks (grouped by source),
@@ -330,7 +330,7 @@ One (cancelling Apple One would lose iCloud+ 50GB, which Alex uses daily: cancel
 at $0.99/mo); StubHub and dining credits ($150 each) + wellness stipend + $750 learning budget + $1,100 FSA lapse Dec 31;
 Peloton credit never activated; Disney bundle and Spotify fading (90+ days unused); $160 travel credit resets Mar 10,
 two days before the Hawaii trip.
-1. Summary: "Save $624/yr · Use $2,240 by Dec 31" (best setup saving · at stake; never summed).  2. Duplicate: Apple TV + Apple Music via Sapphire Reserve AND Verizon Apple One (path shown).
+1. Summary: "Save $648/yr · Use $2,240 by Dec 31" (best setup saving · at stake; never summed).  2. Duplicate: Apple TV + Apple Music via Sapphire Reserve AND Verizon Apple One (path shown).
 3. Use it or lose it: StubHub $150 half-year credit + FSA balance + wellness stipend before Dec 31.
 4. Paste employer benefits guide → Ember (Intake) adds perks → new duplicate appears (gym discount vs paid gym).
 5. Keep or cancel Verizon Apple One: score with reasons (−$180 fee, +$45 iCloud+, Apple TV/Music "also via Sapphire

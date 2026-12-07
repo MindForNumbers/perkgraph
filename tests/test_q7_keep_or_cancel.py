@@ -11,8 +11,8 @@ def test_keep_or_cancel(conn):
     save = core.keep_or_cancel(conn, goal="save_most", item="apple_one_individual")[0]
     assert save["owner"] == "verizon_unlimited_plus"
     texts = [r["text"] for r in save["reasons"]]
-    assert texts[0] == "−$180/yr fee"
-    assert "+$45 iCloud+ 50GB, you use it daily" in texts
+    assert texts[0] == "−$204/yr fee"
+    assert "+$51 iCloud+ 50GB, you use it daily" in texts
     tv = next(r for r in save["reasons"] if "Apple TV" in r["text"])
     assert tv["points"] == 0 and "also via Chase Sapphire Reserve" in tv["text"]
     assert tv["route"] == ["alex", "apple_one_individual", "apple_tv"]
@@ -50,8 +50,8 @@ def test_gym_is_never_consider_cancelling(conn):
 
 
 def test_every_reason_text_states_its_points(conn):
-    """A reason that counts points starts with exactly those points, signed ("−$90: $180/yr fee, weighted ½ when
-    keeping favorites", "+$45 iCloud+ 50GB, ..."); one that counts nothing either says $0 or names no amount."""
+    """A reason that counts points starts with exactly those points, signed ("−$102: $204/yr fee, weighted ½ when
+    keeping favorites", "+$51 iCloud+ 50GB, ..."); one that counts nothing either says $0 or names no amount."""
     lead = re.compile(r"^([+−])?\$([\d,]+(?:\.\d+)?)")
     for goal in core.GOALS:
         for it in core.keep_or_cancel(conn, goal=goal):
@@ -67,8 +67,8 @@ def test_every_reason_text_states_its_points(conn):
 
 def test_keep_favorites_fee_is_weighted_in_its_text(conn):
     fav = core.keep_or_cancel(conn, goal="keep_favorites", item="apple_one_individual")[0]
-    fee = fav["reasons"][[r["points"] for r in fav["reasons"]].index(-90)]
-    assert fee["text"] == "−$90: $180/yr fee, weighted ½ when keeping favorites"
+    fee = fav["reasons"][[r["points"] for r in fav["reasons"]].index(-102)]
+    assert fee["text"] == "−$102: $204/yr fee, weighted ½ when keeping favorites"
 
 
 def test_weighted_fee_text_multiplies_out_to_its_points(conn):

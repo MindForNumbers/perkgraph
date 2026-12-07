@@ -56,7 +56,7 @@ def test_run_cypher_and_intake(db):
         # confirm: writes with source='user', re-runs duplicates/expiring; the employer gym is a new paid duplicate
         c = api.confirm_perks(conn, p["proposal_id"])
         assert c["ok"] and c["new_duplicates"] == ["local_gym_membership"]
-        assert c["duplicates"]["annual_waste_total"] == round(335.88 + 540, 2)
+        assert c["duplicates"]["annual_waste_total"] == round(359.88 + 540, 2)
         assert "user_stipend_home_office_stipend" in [x["id"] for x in c["expiring"]["items"]]
         row = conn.execute("MATCH (:Provider {id: 'northwind_labs'})-[r:PROVIDES]->(s:Stipend {id: $id}) "
                            "RETURN s.source AS ns, r.source AS rs", {"id": "user_stipend_home_office_stipend"}).single()
@@ -79,12 +79,12 @@ def test_mcp_tools_over_stdio(db):
         async with stdio_client(params) as (r, w), ClientSession(r, w) as s:
             await s.initialize()
             assert {t.name for t in (await s.list_tools()).tools} == TOOLS
-            assert _text(await s.call_tool("summary", {}))["headline"] == "Save $624/yr · Use $2,240 by Dec 31"
-            assert _text(await s.call_tool("duplicates", {}))["annual_waste_total"] == 335.88
+            assert _text(await s.call_tool("summary", {}))["headline"] == "Save $648/yr · Use $2,240 by Dec 31"
+            assert _text(await s.call_tool("duplicates", {}))["annual_waste_total"] == 359.88
             assert _text(await s.call_tool("expiring", {"days": 30}))["at_stake_total"] == 2240
             rip = _text(await s.call_tool("cancel_ripple", {"product": "apple_one_individual"}))
             assert {x["id"] for x in rip["lost"]} == {"apple_arcade", "icloud_plus_50gb"}
-            assert _text(await s.call_tool("best_setup", {"goal": "save_most"}))["annual_saving"] == 623.88
+            assert _text(await s.call_tool("best_setup", {"goal": "save_most"}))["annual_saving"] == 647.88
             cov = _text(await s.call_tool("am_i_covered", {"kind": "rental_car", "context": "Maui"}))
             assert cov["covered"][0]["name"] == "Auto rental collision damage waiver"
             assert _text(await s.call_tool("product_value", {"product": "chase_sapphire_reserve"}))["net"] == 313.45
@@ -105,7 +105,7 @@ def test_mcp_tools_over_stdio(db):
             c = _text(await s.call_tool("confirm_perks", {"proposal_id": p["proposal_id"]}))
             assert c["new_duplicates"] == ["local_gym_membership"]
             # the worker's connection saw the write: duplicates now include the employer gym
-            assert _text(await s.call_tool("duplicates", {}))["annual_waste_total"] == 875.88
+            assert _text(await s.call_tool("duplicates", {}))["annual_waste_total"] == 899.88
             # writes go through the same worker: log_usage and a new life event are visible to the next call
             lu = _text(await s.call_tool("log_usage", {"item": "csr_dining_credit", "amount": 60}))
             assert lu["period"] == "2026-H2" and lu["remaining"] == 90

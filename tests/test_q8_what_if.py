@@ -10,15 +10,15 @@ def test_what_if(conn):
     q1 = core.duplicates(conn)
     assert same["waste"] == {"before": q1["annual_waste_total"], "after": q1["annual_waste_total"]}
     assert same["annual_cost"]["change"] == 0 and not same["duplicates_added"] and not same["duplicates_resolved"]
-    # remove the Verizon Apple One add-on: resolves Apple TV/Music duplicates, loses iCloud+ (used daily), -$180/yr
+    # remove the Verizon Apple One add-on: resolves Apple TV/Music duplicates, loses iCloud+ (used daily), -$204/yr
     a1 = core.what_if(conn, remove=["apple_one_individual"])
     assert set(a1["duplicates_resolved"]) == {"apple_tv", "apple_music"}
-    assert a1["used_services_lost"] == ["iCloud+ 50GB"] and a1["annual_cost"]["change"] == -180.0
-    assert a1["waste"] == {"before": 335.88, "after": 155.88}
+    assert a1["used_services_lost"] == ["iCloud+ 50GB"] and a1["annual_cost"]["change"] == -204.0
+    assert a1["waste"] == {"before": 359.88, "after": 155.88}
     # removing the Verizon plan also drops both add-ons taken through it
     vz = core.what_if(conn, remove=["verizon_unlimited_plus"])
     assert vz["used_services_lost"] == ["Disney+ (With Ads)", "Hulu (With Ads)", "iCloud+ 50GB"]
-    assert vz["annual_cost"]["change"] == -324.0 and "verizon_unlimited_plus" in vz["annual_cost"]["unpriced"]
+    assert vz["annual_cost"]["change"] == -348.0 and "verizon_unlimited_plus" in vz["annual_cost"]["unpriced"]
     # add a card Alex doesn't hold: new duplicate (Priority Pass), only phone coverage is new (Sapphire Reserve has
     # the rest), +$895 gross
     amex = core.what_if(conn, add=["amex_platinum"])
@@ -38,7 +38,7 @@ def test_what_if(conn):
     # superset duplicate: Peacock Premium Plus overlaps the Walmart+ Peacock pick; waste is the lower tier's retail
     # price ($155.88), not the Plus price ($239.88)
     plus = core.what_if(conn, add=["peacock_premium_plus"], remove=["peacock_premium"])
-    assert plus["waste"] == {"before": 335.88, "after": 335.88}
+    assert plus["waste"] == {"before": 359.88, "after": 359.88}
     assert core.what_if(conn, add=["no_such_thing"])["unknown_ids"] == ["no_such_thing"]
     # what-if never writes to graph.rl
     assert hashlib.sha256(core.GRAPH.read_bytes()).hexdigest() == digest

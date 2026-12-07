@@ -35,8 +35,8 @@ writes (source='user').
 ### `GET /api/summary`
 
 ```yaml
-headline: string ("Save $624/yr · Use $2,240 by Dec 31")
-save_per_year: number (623.88)
+headline: string ("Save $648/yr · Use $2,240 by Dec 31")
+save_per_year: number (647.88)
 goal: string ("save_most")
 use_amount: number (2240)
 use_by: string ("2026-12-31")
@@ -105,7 +105,7 @@ free_overlaps:
 redundant_routes:
   apple_one_individual: number (180.0)
   peacock_premium: number (155.88)
-annual_waste_total: number (335.88)
+annual_waste_total: number (359.88)
 ```
 
 ### `GET /api/expiring?days=120 (same shape for ?days=30)`
@@ -189,7 +189,7 @@ kept_to_avoid_losing:
     why: string ("last remaining route to Peacock Premium (With Ads), which yo")
 annual_cost_today: number (2512.64)
 annual_cost_after: number (1888.76)
-annual_saving: number (623.88)
+annual_saving: number (647.88)
 unpriced_items: []
 ```
 
@@ -370,7 +370,7 @@ lines:
 today: string ("2026-12-05")
 window_days: number (30)
 nudge_style: string ("monthly_checkin")
-headline: string ("Save $624/yr · Use $2,240 by Dec 31")
+headline: string ("Save $648/yr · Use $2,240 by Dec 31")
 activate:
   - [2 items, each]
     kind: string ("Credit")
@@ -435,8 +435,8 @@ renewals:
     verdict: string ("consider cancelling")
     note: string ("keep: last remaining route to Peacock Premium (With Ads), wh")
 money_found:
-  best_setup_saving: number (623.88)
-  duplicates_waste: number (335.88)
+  best_setup_saving: number (647.88)
+  duplicates_waste: number (359.88)
   at_stake: number (2240)
 ```
 

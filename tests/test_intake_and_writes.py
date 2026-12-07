@@ -78,7 +78,7 @@ def test_user_perks_file_survives_rebuild(conn, tmp_path):
         assert (row["rs"], row["ns"]) == ("user", "data/persona.yaml")     # linked, the curated node is untouched
         assert c2.execute("MATCH (s:Stipend {id: 'user_stipend_home_office_stipend'}) RETURN s.source AS s"
                           ).single()["s"] == "user"
-        assert core.duplicates(c2)["annual_waste_total"] == round(335.88 + 540, 2)
+        assert core.duplicates(c2)["annual_waste_total"] == round(359.88 + 540, 2)
 
     # without the file the rebuild is the curated graph only
     r = subprocess.run([sys.executable, "importers/import_all.py", "--out", str(out),

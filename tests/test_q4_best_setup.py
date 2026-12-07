@@ -15,10 +15,10 @@ def test_best_setup(conn):
     # iCloud+ is a favorite (daily) with its own price: drop Apple One, replace iCloud+ at $0.99/mo
     a1 = next(x for x in b["drop"] if x["item"] == "apple_one_individual")
     assert [r["text"] for r in a1["replace"]] == ["replace with iCloud+ 50GB at $11.88/yr"]
-    assert a1["saving"] == 168.12
+    assert a1["saving"] == 192.12
     assert loses["disney_hulu_espn_select_ads"] == ["Disney+ (With Ads) (rarely)", "Hulu (With Ads) (rarely)"]
-    assert b["annual_saving"] == round(155.88 + 168.12 + 144 + 155.88, 2) == 623.88
-    assert b["annual_cost_after"] == round(b["annual_cost_today"] - 623.88, 2)
+    assert b["annual_saving"] == round(155.88 + 192.12 + 144 + 155.88, 2) == 647.88
+    assert b["annual_cost_after"] == round(b["annual_cost_today"] - 647.88, 2)
     # never drops "not enough data" items (Costco, Prime) or keepers
     assert not {"costco_gold_star", "amazon_prime", "chase_sapphire_reserve", "local_gym_membership"} & set(loses)
     # goal changes the plan: keep_favorites keeps Apple One (close call) and saves less
