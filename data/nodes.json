@@ -1,0 +1,1608 @@
+{
+ "nodes": {
+  "apple_one_individual": {
+   "as_of": "2026-12-03",
+   "id": "apple_one_individual",
+   "monthly_price": 21.95,
+   "name": "Apple One Individual",
+   "shareable_with": 0,
+   "source": "data/providers/apple-one.yaml",
+   "source_url": "https://www.apple.com/apple-one/",
+   "label": "Bundle"
+  },
+  "apple_one_family": {
+   "as_of": "2026-12-03",
+   "id": "apple_one_family",
+   "monthly_price": 27.95,
+   "name": "Apple One Family",
+   "shareable_with": 5,
+   "source": "data/providers/apple-one.yaml",
+   "source_url": "https://www.apple.com/apple-one/",
+   "label": "Bundle"
+  },
+  "apple_one_premier": {
+   "as_of": "2026-12-03",
+   "id": "apple_one_premier",
+   "monthly_price": 39.95,
+   "name": "Apple One Premier",
+   "shareable_with": 5,
+   "source": "data/providers/apple-one.yaml",
+   "source_url": "https://www.apple.com/apple-one/",
+   "label": "Bundle"
+  },
+  "disney_hulu_ads": {
+   "as_of": "2026-12-05",
+   "id": "disney_hulu_ads",
+   "intro_price": 11.99,
+   "monthly_price": 12.99,
+   "name": "Disney+, Hulu Bundle (With Ads)",
+   "source": "data/providers/disney-bundle.yaml",
+   "source_url": "https://www.disneyplus.com/welcome/disney-hulu-espn-bundle",
+   "label": "Bundle"
+  },
+  "disney_hulu_premium": {
+   "as_of": "2026-12-05",
+   "id": "disney_hulu_premium",
+   "intro_price": 19.99,
+   "monthly_price": 21.99,
+   "name": "Disney+, Hulu Bundle Premium (No Ads)",
+   "source": "data/providers/disney-bundle.yaml",
+   "source_url": "https://www.disneyplus.com/welcome/disney-hulu-espn-bundle",
+   "label": "Bundle"
+  },
+  "disney_hulu_espn_select_ads": {
+   "as_of": "2026-12-05",
+   "id": "disney_hulu_espn_select_ads",
+   "monthly_price": 21.99,
+   "name": "Disney+, Hulu, ESPN Select Bundle (With Ads)",
+   "source": "data/providers/disney-bundle.yaml",
+   "source_url": "https://www.disneyplus.com/welcome/disney-hulu-espn-bundle",
+   "label": "Bundle"
+  },
+  "disney_hulu_espn_select_premium": {
+   "as_of": "2026-12-05",
+   "id": "disney_hulu_espn_select_premium",
+   "monthly_price": 32.99,
+   "name": "Disney+, Hulu, ESPN Select Bundle Premium",
+   "source": "data/providers/disney-bundle.yaml",
+   "source_url": "https://www.disneyplus.com/welcome/disney-hulu-espn-bundle",
+   "label": "Bundle"
+  },
+  "disney_hulu_hbo_max_ads": {
+   "as_of": "2026-12-05",
+   "id": "disney_hulu_hbo_max_ads",
+   "monthly_price": 21.99,
+   "name": "Disney+, Hulu, HBO Max Bundle (With Ads)",
+   "source": "data/providers/disney-bundle.yaml",
+   "source_url": "https://www.disneyplus.com/welcome/disney-hulu-espn-bundle",
+   "label": "Bundle"
+  },
+  "disney_hulu_hbo_max_no_ads": {
+   "as_of": "2026-12-05",
+   "id": "disney_hulu_hbo_max_no_ads",
+   "monthly_price": 34.99,
+   "name": "Disney+, Hulu, HBO Max Bundle (No Ads)",
+   "source": "data/providers/disney-bundle.yaml",
+   "source_url": "https://www.disneyplus.com/welcome/disney-hulu-espn-bundle",
+   "label": "Bundle"
+  },
+  "disney_hulu_espn_unlimited_ads": {
+   "as_of": "2026-12-05",
+   "id": "disney_hulu_espn_unlimited_ads",
+   "monthly_price": 35.99,
+   "name": "Disney+, Hulu, ESPN Unlimited Bundle (With Ads)",
+   "source": "data/providers/disney-bundle.yaml",
+   "source_url": "https://www.disneyplus.com/welcome/disney-hulu-espn-bundle",
+   "label": "Bundle"
+  },
+  "disney_hulu_espn_unlimited_premium": {
+   "as_of": "2026-12-05",
+   "id": "disney_hulu_espn_unlimited_premium",
+   "monthly_price": 44.99,
+   "name": "Disney+, Hulu, ESPN Unlimited Bundle Premium",
+   "source": "data/providers/disney-bundle.yaml",
+   "source_url": "https://www.disneyplus.com/welcome/disney-hulu-espn-bundle",
+   "label": "Bundle"
+  },
+  "spotify_premium_student": {
+   "as_of": "2026-10-27",
+   "id": "spotify_premium_student",
+   "monthly_price": 6.99,
+   "name": "Spotify Premium Student (includes Hulu)",
+   "notes": "Hulu tier not named on the page; modeled as with ads. Students at eligible schools only.",
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://www.spotify.com/us/premium/",
+   "label": "Bundle"
+  },
+  "spotify_premium_duo": {
+   "as_of": "2026-10-27",
+   "id": "spotify_premium_duo",
+   "monthly_price": 18.99,
+   "name": "Spotify Premium Duo",
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://www.spotify.com/us/premium/",
+   "label": "Bundle"
+  },
+  "spotify_premium_family": {
+   "as_of": "2026-10-27",
+   "id": "spotify_premium_family",
+   "monthly_price": 21.99,
+   "name": "Spotify Premium Family",
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://www.spotify.com/us/premium/",
+   "label": "Bundle"
+  },
+  "youtube_premium_family": {
+   "as_of": "2026-12-05",
+   "id": "youtube_premium_family",
+   "monthly_price": 26.99,
+   "name": "YouTube Premium Family",
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://www.macrumors.com/2026/04/10/youtube-premium-price-increase/",
+   "label": "Bundle"
+  },
+  "verizon_netflix_hbo_max_ads": {
+   "as_of": "2026-12-05",
+   "id": "verizon_netflix_hbo_max_ads",
+   "name": "Netflix & HBO Max (With Ads) \u2014 Verizon perk",
+   "source": "data/providers/verizon.yaml",
+   "source_url": "https://www.verizon.com/plans/unlimited/",
+   "label": "Bundle"
+  },
+  "travel": {
+   "id": "travel",
+   "name": "travel",
+   "source": "data/providers/amex-platinum.yaml",
+   "label": "Category"
+  },
+  "streaming": {
+   "id": "streaming",
+   "name": "streaming",
+   "source": "data/providers/amex-platinum.yaml",
+   "label": "Category"
+  },
+  "rideshare": {
+   "id": "rideshare",
+   "name": "rideshare",
+   "source": "data/providers/amex-platinum.yaml",
+   "label": "Category"
+  },
+  "dining": {
+   "id": "dining",
+   "name": "dining",
+   "source": "data/providers/amex-platinum.yaml",
+   "label": "Category"
+  },
+  "fitness": {
+   "id": "fitness",
+   "name": "fitness",
+   "source": "data/providers/amex-platinum.yaml",
+   "label": "Category"
+  },
+  "phone": {
+   "id": "phone",
+   "name": "phone",
+   "source": "data/providers/amex-platinum.yaml",
+   "label": "Category"
+  },
+  "rental_car": {
+   "id": "rental_car",
+   "name": "rental car",
+   "source": "data/providers/amex-platinum.yaml",
+   "label": "Category"
+  },
+  "purchase": {
+   "id": "purchase",
+   "name": "purchase",
+   "source": "data/providers/amex-platinum.yaml",
+   "label": "Category"
+  },
+  "extended_warranty": {
+   "id": "extended_warranty",
+   "name": "extended warranty",
+   "source": "data/providers/amex-platinum.yaml",
+   "label": "Category"
+  },
+  "music": {
+   "id": "music",
+   "name": "music",
+   "source": "data/providers/apple-one.yaml",
+   "label": "Category"
+  },
+  "gaming": {
+   "id": "gaming",
+   "name": "gaming",
+   "source": "data/providers/apple-one.yaml",
+   "label": "Category"
+  },
+  "cloud_storage": {
+   "id": "cloud_storage",
+   "name": "cloud storage",
+   "source": "data/providers/apple-one.yaml",
+   "label": "Category"
+  },
+  "news": {
+   "id": "news",
+   "name": "news",
+   "source": "data/providers/apple-one.yaml",
+   "label": "Category"
+  },
+  "delivery": {
+   "id": "delivery",
+   "name": "delivery",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "label": "Category"
+  },
+  "events": {
+   "id": "events",
+   "name": "events",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "label": "Category"
+  },
+  "sports": {
+   "id": "sports",
+   "name": "sports",
+   "source": "data/providers/disney-bundle.yaml",
+   "label": "Category"
+  },
+  "wellness": {
+   "id": "wellness",
+   "name": "wellness",
+   "source": "data/providers/employer-synthetic.yaml",
+   "label": "Category"
+  },
+  "learning": {
+   "id": "learning",
+   "name": "learning",
+   "source": "data/providers/employer-synthetic.yaml",
+   "label": "Category"
+  },
+  "shopping": {
+   "id": "shopping",
+   "name": "shopping",
+   "source": "data/providers/employer-synthetic.yaml",
+   "label": "Category"
+  },
+  "commute": {
+   "id": "commute",
+   "name": "commute",
+   "source": "data/providers/employer-synthetic.yaml",
+   "label": "Category"
+  },
+  "health": {
+   "id": "health",
+   "name": "health",
+   "source": "data/providers/employer-synthetic.yaml",
+   "label": "Category"
+  },
+  "retirement": {
+   "id": "retirement",
+   "name": "retirement",
+   "source": "data/providers/employer-synthetic.yaml",
+   "label": "Category"
+  },
+  "fuel": {
+   "id": "fuel",
+   "name": "fuel",
+   "source": "data/providers/memberships.yaml",
+   "label": "Category"
+  },
+  "auto": {
+   "id": "auto",
+   "name": "auto",
+   "source": "data/providers/other-cards.yaml",
+   "label": "Category"
+  },
+  "reading": {
+   "id": "reading",
+   "name": "reading",
+   "source": "data/providers/sj-public-library.yaml",
+   "label": "Category"
+  },
+  "amex_plat_digital_entertainment": {
+   "amount": 25,
+   "as_of": "2026-10-27",
+   "cap_per_year": 300,
+   "id": "amex_plat_digital_entertainment",
+   "name": "Digital entertainment credit",
+   "needs_activation": true,
+   "notes": "Also NYT, WSJ and YouTube TV.",
+   "period": "monthly",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Credit"
+  },
+  "amex_plat_uber_cash": {
+   "amount": 15,
+   "as_of": "2026-10-27",
+   "cap_per_year": 200,
+   "id": "amex_plat_uber_cash",
+   "name": "Uber Cash",
+   "needs_activation": true,
+   "period": "monthly",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Credit"
+  },
+  "amex_plat_uber_one": {
+   "amount": 120,
+   "as_of": "2026-10-27",
+   "id": "amex_plat_uber_one",
+   "name": "Uber One membership credit",
+   "needs_activation": true,
+   "period": "annual",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Credit"
+  },
+  "amex_plat_walmart_plus": {
+   "amount": 12.95,
+   "as_of": "2026-10-27",
+   "cap_per_year": 155,
+   "conditions": "Monthly (not annual) Walmart+ membership only",
+   "id": "amex_plat_walmart_plus",
+   "name": "Walmart+ membership credit",
+   "needs_activation": true,
+   "period": "monthly",
+   "requires_billing": "monthly",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Credit"
+  },
+  "amex_plat_hotel": {
+   "amount": 300,
+   "as_of": "2026-10-27",
+   "cap_per_year": 600,
+   "id": "amex_plat_hotel",
+   "name": "Fine Hotels + Resorts / The Hotel Collection credit",
+   "needs_activation": false,
+   "period": "half_year",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Credit"
+  },
+  "amex_plat_airline": {
+   "amount": 200,
+   "as_of": "2026-10-27",
+   "id": "amex_plat_airline",
+   "name": "Airline fee credit",
+   "needs_activation": true,
+   "period": "annual",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Credit"
+  },
+  "amex_plat_clear": {
+   "amount": 219,
+   "as_of": "2026-10-27",
+   "id": "amex_plat_clear",
+   "name": "CLEAR+ credit",
+   "needs_activation": false,
+   "period": "annual",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Credit"
+  },
+  "amex_plat_resy": {
+   "amount": 100,
+   "as_of": "2026-10-27",
+   "cap_per_year": 400,
+   "id": "amex_plat_resy",
+   "name": "Resy dining credit",
+   "needs_activation": true,
+   "period": "quarterly",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Credit"
+  },
+  "amex_plat_lululemon": {
+   "amount": 75,
+   "as_of": "2026-10-27",
+   "cap_per_year": 300,
+   "id": "amex_plat_lululemon",
+   "name": "lululemon credit",
+   "needs_activation": true,
+   "period": "quarterly",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Credit"
+  },
+  "amex_plat_oura": {
+   "amount": 200,
+   "as_of": "2026-10-27",
+   "id": "amex_plat_oura",
+   "name": "Oura Ring credit",
+   "needs_activation": true,
+   "period": "annual",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Credit"
+  },
+  "amex_plat_global_entry": {
+   "amount": 120,
+   "as_of": "2026-10-27",
+   "id": "amex_plat_global_entry",
+   "name": "Global Entry / TSA PreCheck credit",
+   "needs_activation": false,
+   "period": "every_4_years",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Credit"
+  },
+  "csr_travel_credit": {
+   "amount": 300,
+   "as_of": "2026-12-05",
+   "id": "csr_travel_credit",
+   "name": "Annual travel credit",
+   "needs_activation": false,
+   "period": "anniversary_year",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+   "label": "Credit"
+  },
+  "csr_the_edit_credit": {
+   "amount": 250,
+   "as_of": "2026-12-05",
+   "cap_per_year": 500,
+   "id": "csr_the_edit_credit",
+   "name": "The Edit hotel credit",
+   "needs_activation": false,
+   "period": "per_booking",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+   "label": "Credit"
+  },
+  "csr_dining_credit": {
+   "amount": 150,
+   "as_of": "2026-12-05",
+   "cap_per_year": 300,
+   "expires_on": "2030-06-30",
+   "id": "csr_dining_credit",
+   "name": "Exclusive Tables dining credit",
+   "needs_activation": false,
+   "period": "half_year",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+   "label": "Credit"
+  },
+  "csr_stubhub_credit": {
+   "amount": 150,
+   "as_of": "2026-12-05",
+   "cap_per_year": 300,
+   "expires_on": "2027-12-31",
+   "id": "csr_stubhub_credit",
+   "name": "StubHub / viagogo credit",
+   "needs_activation": true,
+   "period": "half_year",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+   "label": "Credit"
+  },
+  "csr_lyft_credit": {
+   "amount": 10,
+   "as_of": "2026-12-05",
+   "cap_per_year": 120,
+   "expires_on": "2027-09-30",
+   "id": "csr_lyft_credit",
+   "name": "Lyft credit",
+   "needs_activation": true,
+   "period": "monthly",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+   "label": "Credit"
+  },
+  "csr_peloton_credit": {
+   "amount": 10,
+   "as_of": "2026-12-05",
+   "cap_per_year": 120,
+   "expires_on": "2027-12-31",
+   "id": "csr_peloton_credit",
+   "name": "Peloton membership credit",
+   "needs_activation": true,
+   "period": "monthly",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+   "label": "Credit"
+  },
+  "csr_doordash_promos": {
+   "amount": 35,
+   "as_of": "2026-12-05",
+   "cap_per_year": 420,
+   "expires_on": "2029-12-31",
+   "id": "csr_doordash_promos",
+   "name": "DoorDash promos",
+   "needs_activation": false,
+   "period": "monthly",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+   "label": "Credit"
+  },
+  "csr_global_entry_credit": {
+   "amount": 120,
+   "as_of": "2026-12-05",
+   "id": "csr_global_entry_credit",
+   "name": "Global Entry / TSA PreCheck / NEXUS fee credit",
+   "needs_activation": false,
+   "period": "every_4_years",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+   "label": "Credit"
+  },
+  "costco_executive_reward": {
+   "as_of": "2026-12-05",
+   "cap_per_year": 1250,
+   "id": "costco_executive_reward",
+   "name": "Executive 2% annual reward",
+   "needs_activation": false,
+   "period": "annual",
+   "rate_pct": 2,
+   "source": "data/providers/memberships.yaml",
+   "source_url": "https://www.costco.com/join-costco.html",
+   "label": "Credit"
+  },
+  "costco_executive_delivery_credit": {
+   "amount": 10,
+   "as_of": "2026-12-05",
+   "conditions": "Orders of $150+",
+   "id": "costco_executive_delivery_credit",
+   "name": "Same-day delivery credit",
+   "needs_activation": false,
+   "period": "monthly",
+   "source": "data/providers/memberships.yaml",
+   "source_url": "https://www.costco.com/join-costco.html",
+   "label": "Credit"
+  },
+  "boa_pr_airline_incidental": {
+   "amount": 100,
+   "as_of": "2026-12-05",
+   "id": "boa_pr_airline_incidental",
+   "name": "Airline incidental credit",
+   "needs_activation": false,
+   "period": "annual",
+   "source": "data/providers/other-cards.yaml",
+   "source_url": "https://www.bankofamerica.com/credit-cards/products/premium-rewards-credit-card/",
+   "label": "Credit"
+  },
+  "boa_pr_global_entry": {
+   "amount": 100,
+   "as_of": "2026-12-05",
+   "id": "boa_pr_global_entry",
+   "name": "TSA PreCheck / Global Entry credit",
+   "needs_activation": false,
+   "period": "every_4_years",
+   "source": "data/providers/other-cards.yaml",
+   "source_url": "https://www.bankofamerica.com/credit-cards/products/premium-rewards-credit-card/",
+   "label": "Credit"
+  },
+  "venture_x_premier_collection": {
+   "amount": 100,
+   "as_of": "2026-10-26",
+   "id": "venture_x_premier_collection",
+   "name": "Premier Collection hotel credit",
+   "needs_activation": false,
+   "period": "per_booking",
+   "source": "data/providers/other-cards.yaml",
+   "source_url": "https://www.capitalone.com/credit-cards/venture-x/",
+   "label": "Credit"
+  },
+  "csr_apple_one_discount": {
+   "amount_monthly": 8.0,
+   "as_of": "2026-12-05",
+   "conditions": "Apple One subscribers, with the Apple TV + Apple Music benefit activated",
+   "id": "csr_apple_one_discount",
+   "name": "Apple One discount for cardmembers",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+   "label": "Discount"
+  },
+  "nw_discount_portal": {
+   "id": "nw_discount_portal",
+   "name": "Employee discount portal",
+   "source": "data/providers/employer-synthetic.yaml",
+   "synthetic": true,
+   "label": "Discount"
+  },
+  "nw_gym_discount": {
+   "id": "nw_gym_discount",
+   "name": "Corporate gym network rate",
+   "pct": 25,
+   "source": "data/providers/employer-synthetic.yaml",
+   "synthetic": true,
+   "label": "Discount"
+  },
+  "kaiser_one_pass_select": {
+   "as_of": "2026-12-05",
+   "conditions": "5 tiers with different monthly fees; 19,000+ gyms and studios",
+   "id": "kaiser_one_pass_select",
+   "name": "One Pass Select Affinity gym network (reduced rates)",
+   "source": "data/providers/kaiser.yaml",
+   "source_url": "https://healthy.kaiserpermanente.org/health-wellness/fitness-deals",
+   "label": "Discount"
+  },
+  "kaiser_complementary_care": {
+   "as_of": "2026-12-05",
+   "id": "kaiser_complementary_care",
+   "name": "20% off chiropractors, acupuncturists and massage therapists",
+   "pct": 20,
+   "source": "data/providers/kaiser.yaml",
+   "source_url": "https://healthy.kaiserpermanente.org/nevada/health-wellness/fitness-offerings",
+   "label": "Discount"
+  },
+  "walmart_plus_fuel": {
+   "amount": 0.1,
+   "as_of": "2026-10-23",
+   "conditions": "Participating Walmart, Murphy, Exxon, Mobil and CITGO stations",
+   "id": "walmart_plus_fuel",
+   "name": "Fuel savings",
+   "source": "data/providers/memberships.yaml",
+   "source_url": "https://www.walmart.com/plus",
+   "unit": "per_gallon",
+   "label": "Discount"
+  },
+  "hawaii_trip_2027": {
+   "end": "2027-03-19",
+   "id": "hawaii_trip_2027",
+   "kind": "trip",
+   "place": "Maui, Hawaii",
+   "source": "data/persona.yaml",
+   "start": "2027-03-12",
+   "synthetic": true,
+   "label": "LifeEvent"
+  },
+  "alex": {
+   "demo_today": "2026-12-05",
+   "goal": "save_most",
+   "id": "alex",
+   "is_me": true,
+   "name": "Alex (demo persona)",
+   "nudge_style": "monthly_checkin",
+   "role": "Marketing manager",
+   "source": "data/persona.yaml",
+   "synthetic": true,
+   "label": "Person"
+  },
+  "amex_platinum": {
+   "annual_fee": 895,
+   "as_of": "2026-10-27",
+   "authorized_user_fee": 195,
+   "id": "amex_platinum",
+   "kind": "credit_card",
+   "name": "American Express Platinum Card",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Product"
+  },
+  "chase_sapphire_reserve": {
+   "annual_fee": 795,
+   "as_of": "2026-12-05",
+   "authorized_user_fee": 195,
+   "id": "chase_sapphire_reserve",
+   "kind": "credit_card",
+   "name": "Chase Sapphire Reserve",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+   "label": "Product"
+  },
+  "kaiser_health_plan": {
+   "as_of": "2026-12-05",
+   "id": "kaiser_health_plan",
+   "kind": "health_plan",
+   "name": "Kaiser Permanente health plan (member extras)",
+   "source": "data/providers/kaiser.yaml",
+   "source_url": "https://healthy.kaiserpermanente.org/health-wellness/fitness-deals",
+   "label": "Product"
+  },
+  "amazon_prime": {
+   "annual_fee": 139,
+   "as_of": "2026-12-05",
+   "id": "amazon_prime",
+   "kind": "membership",
+   "monthly_price": 14.99,
+   "name": "Amazon Prime",
+   "source": "data/providers/memberships.yaml",
+   "source_url": "https://www.aboutamazon.com/news/entertainment/prime-video-ultra-ad-free-streaming-subscription",
+   "label": "Product"
+  },
+  "walmart_plus": {
+   "annual_fee": 98,
+   "as_of": "2026-10-23",
+   "id": "walmart_plus",
+   "kind": "membership",
+   "name": "Walmart+",
+   "source": "data/providers/memberships.yaml",
+   "source_url": "https://www.walmart.com/plus",
+   "label": "Product"
+  },
+  "costco_gold_star": {
+   "annual_fee": 65,
+   "as_of": "2026-12-05",
+   "id": "costco_gold_star",
+   "kind": "membership",
+   "name": "Costco Gold Star",
+   "source": "data/providers/memberships.yaml",
+   "source_url": "https://www.costco.com/join-costco.html",
+   "label": "Product"
+  },
+  "costco_executive": {
+   "annual_fee": 130,
+   "as_of": "2026-12-05",
+   "id": "costco_executive",
+   "kind": "membership",
+   "name": "Costco Executive",
+   "source": "data/providers/memberships.yaml",
+   "source_url": "https://www.costco.com/join-costco.html",
+   "label": "Product"
+  },
+  "uber_one": {
+   "as_of": "2026-12-05",
+   "id": "uber_one",
+   "kind": "membership",
+   "monthly_price": 9.99,
+   "name": "Uber One",
+   "source": "data/providers/memberships.yaml",
+   "source_url": "https://www.uber.com/us/en/u/uber-one/",
+   "label": "Product"
+  },
+  "instacart_plus": {
+   "annual_fee": 99,
+   "as_of": "2026-12-05",
+   "id": "instacart_plus",
+   "kind": "membership",
+   "name": "Instacart+",
+   "source": "data/providers/memberships.yaml",
+   "source_url": "https://www.instacart.com/p/peacock",
+   "label": "Product"
+  },
+  "capital_one_venture_x": {
+   "annual_fee": 395,
+   "as_of": "2026-10-26",
+   "id": "capital_one_venture_x",
+   "kind": "credit_card",
+   "name": "Capital One Venture X",
+   "source": "data/providers/other-cards.yaml",
+   "source_url": "https://www.capitalone.com/credit-cards/venture-x/",
+   "label": "Product"
+  },
+  "boa_premium_rewards": {
+   "annual_fee": 95,
+   "as_of": "2026-12-05",
+   "id": "boa_premium_rewards",
+   "kind": "credit_card",
+   "name": "Bank of America Premium Rewards",
+   "source": "data/providers/other-cards.yaml",
+   "source_url": "https://www.bankofamerica.com/credit-cards/products/premium-rewards-credit-card/",
+   "label": "Product"
+  },
+  "first_tech_choice_rewards": {
+   "annual_fee": 0,
+   "as_of": "2026-12-05",
+   "id": "first_tech_choice_rewards",
+   "kind": "credit_card",
+   "name": "First Tech Choice Rewards World Mastercard",
+   "notes": "First Tech credit union membership required. Earns double points on everyday purchases.",
+   "source": "data/providers/other-cards.yaml",
+   "source_url": "https://www.firsttechfed.com/Rates/Credit-Cards",
+   "label": "Product"
+  },
+  "sjpl_card": {
+   "annual_fee": 0,
+   "as_of": "2026-12-05",
+   "id": "sjpl_card",
+   "kind": "library_card",
+   "name": "San Jos\u00e9 Public Library card",
+   "source": "data/providers/sj-public-library.yaml",
+   "source_url": "https://www.sjpl.org/elibrary",
+   "label": "Product"
+  },
+  "verizon_unlimited_welcome": {
+   "id": "verizon_unlimited_welcome",
+   "kind": "phone_plan",
+   "name": "Verizon Unlimited Welcome (myPlan)",
+   "source": "data/providers/verizon.yaml",
+   "label": "Product"
+  },
+  "verizon_unlimited_plus": {
+   "id": "verizon_unlimited_plus",
+   "kind": "phone_plan",
+   "name": "Verizon Unlimited Plus (myPlan)",
+   "source": "data/providers/verizon.yaml",
+   "label": "Product"
+  },
+  "verizon_unlimited_ultimate": {
+   "id": "verizon_unlimited_ultimate",
+   "kind": "phone_plan",
+   "name": "Verizon Unlimited Ultimate (myPlan)",
+   "source": "data/providers/verizon.yaml",
+   "label": "Product"
+  },
+  "amex_plat_cell_phone": {
+   "as_of": "2026-10-27",
+   "deductible": 50,
+   "id": "amex_plat_cell_phone",
+   "kind": "phone",
+   "limit": 800,
+   "max_claims_per_year": 2,
+   "name": "Cell phone protection",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Protection"
+  },
+  "amex_plat_car_rental": {
+   "as_of": "2026-10-27",
+   "conditions": "No liability coverage; not available in Australia, Italy or New Zealand",
+   "coverage": "secondary",
+   "id": "amex_plat_car_rental",
+   "kind": "rental_car",
+   "name": "Car rental loss and damage insurance",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Protection"
+  },
+  "amex_plat_purchase": {
+   "as_of": "2026-10-27",
+   "id": "amex_plat_purchase",
+   "kind": "purchase",
+   "limit": 10000,
+   "name": "Purchase protection",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Protection"
+  },
+  "amex_plat_extended_warranty": {
+   "as_of": "2026-10-27",
+   "id": "amex_plat_extended_warranty",
+   "kind": "extended_warranty",
+   "limit": 10000,
+   "name": "Extended warranty",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Protection"
+  },
+  "csr_rental_car": {
+   "as_of": "2026-12-05",
+   "coverage": "primary",
+   "id": "csr_rental_car",
+   "kind": "rental_car",
+   "limit": 75000,
+   "name": "Auto rental collision damage waiver",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+   "label": "Protection"
+  },
+  "csr_purchase": {
+   "as_of": "2026-12-05",
+   "conditions": "Up to $10,000 per item, within 120 days of purchase",
+   "id": "csr_purchase",
+   "kind": "purchase",
+   "limit": 10000,
+   "name": "Purchase protection",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+   "label": "Protection"
+  },
+  "csr_trip_insurance": {
+   "as_of": "2026-12-05",
+   "conditions": "Trip cancellation / interruption; lost luggage up to $2,000 per bag and $10,000 per trip",
+   "id": "csr_trip_insurance",
+   "kind": "travel",
+   "limit": 10000,
+   "name": "Trip cancellation, interruption and lost luggage",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+   "label": "Protection"
+  },
+  "csr_trip_delay": {
+   "as_of": "2026-12-05",
+   "conditions": "Trip delay over 6 hours, up to $500 per ticket",
+   "id": "csr_trip_delay",
+   "kind": "travel",
+   "limit": 500,
+   "name": "Trip delay reimbursement",
+   "notes": "Third-party source (LendingTree), not Chase's page; confirm in the Guide to Benefits.",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://www.lendingtree.com/credit-cards/guides/chase-sapphire-reserve-travel-insurance-benefits",
+   "label": "Protection"
+  },
+  "csr_extended_warranty": {
+   "as_of": "2026-12-05",
+   "conditions": "Adds 1 year to eligible manufacturer warranties of 3 years or less",
+   "id": "csr_extended_warranty",
+   "kind": "extended_warranty",
+   "name": "Extended warranty",
+   "notes": "Third-party source (The Motley Fool), not Chase's page; confirm in the Guide to Benefits.",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://fool.com/the-ascent/credit-cards/articles/3-little-known-perks-of-the-chase-sapphire-reserve",
+   "label": "Protection"
+  },
+  "venture_x_cell_phone": {
+   "as_of": "2026-10-26",
+   "id": "venture_x_cell_phone",
+   "kind": "phone",
+   "limit": 800,
+   "name": "Cell phone protection",
+   "source": "data/providers/other-cards.yaml",
+   "source_url": "https://www.capitalone.com/credit-cards/venture-x/",
+   "label": "Protection"
+  },
+  "first_tech_cell_phone": {
+   "as_of": "2026-12-05",
+   "id": "first_tech_cell_phone",
+   "kind": "phone",
+   "limit": 600,
+   "name": "Cell phone protection",
+   "notes": "From CNBC Select's review; confirm in First Tech's Mastercard benefits guide.",
+   "source": "data/providers/other-cards.yaml",
+   "source_url": "https://www.cnbc.com/select/choice-rewards-world-mastercard-review-2025/",
+   "label": "Protection"
+  },
+  "boa_pr_rental_car": {
+   "as_of": "2026-12-05",
+   "id": "boa_pr_rental_car",
+   "kind": "rental_car",
+   "name": "Auto rental collision damage waiver",
+   "notes": "Page lists Auto Rental Collision Damage Waiver without limits; see BofA's benefits guide.",
+   "source": "data/providers/other-cards.yaml",
+   "source_url": "https://www.bankofamerica.com/credit-cards/products/premium-rewards-credit-card/",
+   "label": "Protection"
+  },
+  "boa_pr_travel": {
+   "as_of": "2026-12-05",
+   "conditions": "Trip delay, cancellation and interruption; baggage delay and lost luggage (no limits on page)",
+   "id": "boa_pr_travel",
+   "kind": "travel",
+   "name": "Trip delay, cancellation and baggage insurance",
+   "source": "data/providers/other-cards.yaml",
+   "source_url": "https://www.bankofamerica.com/credit-cards/products/premium-rewards-credit-card/",
+   "label": "Protection"
+  },
+  "boa_pr_extended_warranty": {
+   "as_of": "2026-12-05",
+   "id": "boa_pr_extended_warranty",
+   "kind": "extended_warranty",
+   "name": "Warranty Manager",
+   "notes": "Listed as Purchase Security / Warranty Manager without limits.",
+   "source": "data/providers/other-cards.yaml",
+   "source_url": "https://www.bankofamerica.com/credit-cards/products/premium-rewards-credit-card/",
+   "label": "Protection"
+  },
+  "amex": {
+   "id": "amex",
+   "kind": "card_issuer",
+   "name": "American Express",
+   "source": "data/providers/amex-platinum.yaml",
+   "label": "Provider"
+  },
+  "apple": {
+   "id": "apple",
+   "kind": "streaming",
+   "name": "Apple",
+   "source": "data/providers/apple-one.yaml",
+   "label": "Provider"
+  },
+  "chase": {
+   "id": "chase",
+   "kind": "card_issuer",
+   "name": "Chase",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "label": "Provider"
+  },
+  "disney": {
+   "id": "disney",
+   "kind": "streaming",
+   "name": "Disney",
+   "source": "data/providers/disney-bundle.yaml",
+   "label": "Provider"
+  },
+  "northwind_labs": {
+   "id": "northwind_labs",
+   "kind": "employer",
+   "name": "Northwind Labs (synthetic example employer)",
+   "source": "data/providers/employer-synthetic.yaml",
+   "synthetic": true,
+   "label": "Provider"
+  },
+  "kaiser": {
+   "id": "kaiser",
+   "kind": "insurer",
+   "name": "Kaiser Permanente",
+   "source": "data/providers/kaiser.yaml",
+   "label": "Provider"
+  },
+  "amazon": {
+   "id": "amazon",
+   "kind": "membership",
+   "name": "Amazon",
+   "source": "data/providers/memberships.yaml",
+   "label": "Provider"
+  },
+  "walmart": {
+   "id": "walmart",
+   "kind": "membership",
+   "name": "Walmart",
+   "source": "data/providers/memberships.yaml",
+   "label": "Provider"
+  },
+  "costco": {
+   "id": "costco",
+   "kind": "membership",
+   "name": "Costco",
+   "source": "data/providers/memberships.yaml",
+   "label": "Provider"
+  },
+  "uber": {
+   "id": "uber",
+   "kind": "membership",
+   "name": "Uber",
+   "source": "data/providers/memberships.yaml",
+   "label": "Provider"
+  },
+  "instacart": {
+   "id": "instacart",
+   "kind": "membership",
+   "name": "Instacart",
+   "source": "data/providers/memberships.yaml",
+   "label": "Provider"
+  },
+  "capital_one": {
+   "id": "capital_one",
+   "kind": "card_issuer",
+   "name": "Capital One",
+   "source": "data/providers/other-cards.yaml",
+   "label": "Provider"
+  },
+  "bank_of_america": {
+   "id": "bank_of_america",
+   "kind": "card_issuer",
+   "name": "Bank of America",
+   "source": "data/providers/other-cards.yaml",
+   "label": "Provider"
+  },
+  "first_tech": {
+   "id": "first_tech",
+   "kind": "card_issuer",
+   "name": "First Tech Federal Credit Union",
+   "source": "data/providers/other-cards.yaml",
+   "label": "Provider"
+  },
+  "sjpl": {
+   "id": "sjpl",
+   "kind": "library",
+   "name": "San Jos\u00e9 Public Library",
+   "source": "data/providers/sj-public-library.yaml",
+   "label": "Provider"
+  },
+  "netflix": {
+   "id": "netflix",
+   "kind": "streaming",
+   "name": "Netflix",
+   "source": "data/providers/streaming-direct.yaml",
+   "label": "Provider"
+  },
+  "spotify": {
+   "id": "spotify",
+   "kind": "streaming",
+   "name": "Spotify",
+   "source": "data/providers/streaming-direct.yaml",
+   "label": "Provider"
+  },
+  "youtube": {
+   "id": "youtube",
+   "kind": "streaming",
+   "name": "YouTube",
+   "source": "data/providers/streaming-direct.yaml",
+   "label": "Provider"
+  },
+  "peacock": {
+   "id": "peacock",
+   "kind": "streaming",
+   "name": "Peacock",
+   "source": "data/providers/streaming-direct.yaml",
+   "label": "Provider"
+  },
+  "paramount": {
+   "id": "paramount",
+   "kind": "streaming",
+   "name": "Paramount+",
+   "source": "data/providers/streaming-direct.yaml",
+   "label": "Provider"
+  },
+  "hbo_max": {
+   "id": "hbo_max",
+   "kind": "streaming",
+   "name": "HBO Max",
+   "source": "data/providers/streaming-direct.yaml",
+   "label": "Provider"
+  },
+  "verizon": {
+   "id": "verizon",
+   "kind": "carrier",
+   "name": "Verizon",
+   "source": "data/providers/verizon.yaml",
+   "label": "Provider"
+  },
+  "priority_pass_select": {
+   "as_of": "2026-12-05",
+   "id": "priority_pass_select",
+   "name": "Priority Pass Select",
+   "retail_annual": 469,
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+   "label": "Service"
+  },
+  "centurion_lounge": {
+   "id": "centurion_lounge",
+   "name": "Centurion Lounges",
+   "source": "data/providers/amex-platinum.yaml",
+   "label": "Service"
+  },
+  "clear_plus": {
+   "id": "clear_plus",
+   "name": "CLEAR+",
+   "retail_annual": 219,
+   "source": "data/providers/amex-platinum.yaml",
+   "label": "Service"
+  },
+  "trusted_traveler_fee": {
+   "id": "trusted_traveler_fee",
+   "name": "Global Entry / TSA PreCheck application fee",
+   "source": "data/providers/amex-platinum.yaml",
+   "label": "Service"
+  },
+  "apple_tv": {
+   "id": "apple_tv",
+   "name": "Apple TV",
+   "source": "data/providers/apple-one.yaml",
+   "label": "Service"
+  },
+  "apple_music": {
+   "id": "apple_music",
+   "name": "Apple Music",
+   "source": "data/providers/apple-one.yaml",
+   "label": "Service"
+  },
+  "apple_arcade": {
+   "id": "apple_arcade",
+   "name": "Apple Arcade",
+   "source": "data/providers/apple-one.yaml",
+   "label": "Service"
+  },
+  "icloud_plus_50gb": {
+   "as_of": "2026-12-05",
+   "id": "icloud_plus_50gb",
+   "name": "iCloud+ 50GB",
+   "retail_monthly": 0.99,
+   "source": "data/providers/apple-one.yaml",
+   "source_url": "https://support.apple.com/en-us/108047",
+   "label": "Service"
+  },
+  "icloud_plus_200gb": {
+   "id": "icloud_plus_200gb",
+   "name": "iCloud+ 200GB",
+   "source": "data/providers/apple-one.yaml",
+   "label": "Service"
+  },
+  "icloud_plus_2tb": {
+   "id": "icloud_plus_2tb",
+   "name": "iCloud+ 2TB",
+   "source": "data/providers/apple-one.yaml",
+   "label": "Service"
+  },
+  "apple_fitness_plus": {
+   "id": "apple_fitness_plus",
+   "name": "Apple Fitness+",
+   "source": "data/providers/apple-one.yaml",
+   "label": "Service"
+  },
+  "apple_news_plus": {
+   "id": "apple_news_plus",
+   "name": "Apple News+",
+   "source": "data/providers/apple-one.yaml",
+   "label": "Service"
+  },
+  "dashpass": {
+   "as_of": "2026-12-05",
+   "id": "dashpass",
+   "name": "DashPass",
+   "retail_annual": 96,
+   "retail_monthly": 9.99,
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://help.doordash.com/en-us/consumers/article/what-is-dashpass?ctry=US",
+   "label": "Service"
+  },
+  "peloton_app_membership": {
+   "id": "peloton_app_membership",
+   "name": "Peloton membership",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "label": "Service"
+  },
+  "disney_plus_ads": {
+   "id": "disney_plus_ads",
+   "name": "Disney+ (With Ads)",
+   "source": "data/providers/disney-bundle.yaml",
+   "label": "Service"
+  },
+  "disney_plus_no_ads": {
+   "id": "disney_plus_no_ads",
+   "name": "Disney+ (No Ads)",
+   "source": "data/providers/disney-bundle.yaml",
+   "label": "Service"
+  },
+  "hulu_ads": {
+   "id": "hulu_ads",
+   "name": "Hulu (With Ads)",
+   "source": "data/providers/disney-bundle.yaml",
+   "label": "Service"
+  },
+  "hulu_no_ads": {
+   "id": "hulu_no_ads",
+   "name": "Hulu (No Ads)",
+   "source": "data/providers/disney-bundle.yaml",
+   "label": "Service"
+  },
+  "espn_select_ads": {
+   "aliases": [
+    "ESPN+ (With Ads)"
+   ],
+   "id": "espn_select_ads",
+   "name": "ESPN Select (With Ads)",
+   "source": "data/providers/disney-bundle.yaml",
+   "label": "Service"
+  },
+  "espn_unlimited_ads": {
+   "id": "espn_unlimited_ads",
+   "name": "ESPN Unlimited (With Ads)",
+   "source": "data/providers/disney-bundle.yaml",
+   "label": "Service"
+  },
+  "hbo_max_ads": {
+   "as_of": "2026-12-05",
+   "id": "hbo_max_ads",
+   "name": "HBO Max Basic with Ads",
+   "provider_id": "hbo_max",
+   "retail_monthly": 10.99,
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://help.hbomax.com/Answer/detail/000002547",
+   "label": "Service"
+  },
+  "hbo_max_no_ads": {
+   "as_of": "2026-12-05",
+   "id": "hbo_max_no_ads",
+   "name": "HBO Max Standard",
+   "provider_id": "hbo_max",
+   "retail_monthly": 18.49,
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://help.hbomax.com/Answer/detail/000002547",
+   "label": "Service"
+  },
+  "headspace": {
+   "id": "headspace",
+   "name": "Headspace",
+   "source": "data/providers/employer-synthetic.yaml",
+   "label": "Service"
+  },
+  "linkedin_learning": {
+   "id": "linkedin_learning",
+   "name": "LinkedIn Learning",
+   "source": "data/providers/employer-synthetic.yaml",
+   "label": "Service"
+  },
+  "eap_counseling": {
+   "id": "eap_counseling",
+   "name": "Employee Assistance Program (counseling sessions)",
+   "source": "data/providers/employer-synthetic.yaml",
+   "label": "Service"
+  },
+  "calm_premium": {
+   "id": "calm_premium",
+   "name": "Calm",
+   "source": "data/providers/kaiser.yaml",
+   "label": "Service"
+  },
+  "classpass_on_demand": {
+   "id": "classpass_on_demand",
+   "name": "ClassPass on-demand video workouts",
+   "source": "data/providers/kaiser.yaml",
+   "label": "Service"
+  },
+  "prime_video_ads": {
+   "as_of": "2026-12-05",
+   "id": "prime_video_ads",
+   "name": "Prime Video (With Ads)",
+   "retail_monthly": 8.99,
+   "source": "data/providers/memberships.yaml",
+   "source_url": "https://www.dealnews.com/features/streaming/prime-video/",
+   "label": "Service"
+  },
+  "prime_video_ultra": {
+   "id": "prime_video_ultra",
+   "name": "Prime Video Ultra (ad-free + 4K)",
+   "source": "data/providers/memberships.yaml",
+   "label": "Service"
+  },
+  "amazon_music_prime": {
+   "id": "amazon_music_prime",
+   "name": "Amazon Music Prime",
+   "source": "data/providers/memberships.yaml",
+   "label": "Service"
+  },
+  "grubhub_plus": {
+   "id": "grubhub_plus",
+   "name": "Grubhub+",
+   "source": "data/providers/memberships.yaml",
+   "label": "Service"
+  },
+  "prime_shipping": {
+   "id": "prime_shipping",
+   "name": "Amazon Prime free shipping",
+   "source": "data/providers/memberships.yaml",
+   "label": "Service"
+  },
+  "peacock_premium": {
+   "as_of": "2026-12-05",
+   "id": "peacock_premium",
+   "name": "Peacock Premium (With Ads)",
+   "provider_id": "peacock",
+   "retail_monthly": 12.99,
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://www.peacocktv.com/help/article/price-increase",
+   "label": "Service"
+  },
+  "paramount_plus_essential": {
+   "as_of": "2026-12-05",
+   "id": "paramount_plus_essential",
+   "name": "Paramount+ Essential (With Ads)",
+   "notes": "Price from coverage of Paramount's Jan 15, 2026 US increase.",
+   "provider_id": "paramount",
+   "retail_monthly": 8.99,
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://9to5mac.com/2025/11/11/paramount-announces-price-increases-for-every-streaming-plan/",
+   "label": "Service"
+  },
+  "walmart_free_delivery": {
+   "id": "walmart_free_delivery",
+   "name": "Walmart+ free delivery ($35+)",
+   "source": "data/providers/memberships.yaml",
+   "label": "Service"
+  },
+  "uber_one_benefits": {
+   "id": "uber_one_benefits",
+   "name": "Uber One member benefits",
+   "source": "data/providers/memberships.yaml",
+   "label": "Service"
+  },
+  "instacart_free_delivery": {
+   "id": "instacart_free_delivery",
+   "name": "Instacart free delivery ($35+)",
+   "source": "data/providers/memberships.yaml",
+   "label": "Service"
+  },
+  "costco_member_pricing": {
+   "id": "costco_member_pricing",
+   "name": "Costco warehouse access",
+   "source": "data/providers/memberships.yaml",
+   "label": "Service"
+  },
+  "capital_one_lounge": {
+   "id": "capital_one_lounge",
+   "name": "Capital One Lounges",
+   "source": "data/providers/other-cards.yaml",
+   "label": "Service"
+  },
+  "hertz_gold_plus_status": {
+   "id": "hertz_gold_plus_status",
+   "name": "Hertz Gold Plus Rewards upgraded status",
+   "source": "data/providers/other-cards.yaml",
+   "label": "Service"
+  },
+  "roadside_dispatch": {
+   "id": "roadside_dispatch",
+   "name": "24/7 Roadside Dispatch",
+   "source": "data/providers/other-cards.yaml",
+   "label": "Service"
+  },
+  "great_courses": {
+   "id": "great_courses",
+   "name": "The Great Courses (via Libby)",
+   "source": "data/providers/sj-public-library.yaml",
+   "label": "Service"
+  },
+  "tutor_com": {
+   "id": "tutor_com",
+   "name": "Tutor.com",
+   "source": "data/providers/sj-public-library.yaml",
+   "label": "Service"
+  },
+  "oreilly_learning": {
+   "id": "oreilly_learning",
+   "name": "O'Reilly eBooks and videos",
+   "source": "data/providers/sj-public-library.yaml",
+   "label": "Service"
+  },
+  "library_ebooks": {
+   "id": "library_ebooks",
+   "name": "eBooks and audiobooks (Libby)",
+   "source": "data/providers/sj-public-library.yaml",
+   "label": "Service"
+  },
+  "netflix_ads": {
+   "as_of": "2026-12-05",
+   "id": "netflix_ads",
+   "name": "Netflix Standard with ads",
+   "provider_id": "netflix",
+   "retail_monthly": 8.99,
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://help.netflix.com/en/node/24926",
+   "label": "Service"
+  },
+  "netflix_standard": {
+   "as_of": "2026-12-05",
+   "id": "netflix_standard",
+   "name": "Netflix Standard",
+   "provider_id": "netflix",
+   "retail_monthly": 19.99,
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://help.netflix.com/en/node/24926",
+   "label": "Service"
+  },
+  "netflix_premium": {
+   "as_of": "2026-12-05",
+   "id": "netflix_premium",
+   "name": "Netflix Premium",
+   "provider_id": "netflix",
+   "retail_monthly": 26.99,
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://help.netflix.com/en/node/24926",
+   "label": "Service"
+  },
+  "spotify_premium": {
+   "as_of": "2026-10-27",
+   "id": "spotify_premium",
+   "name": "Spotify Premium",
+   "provider_id": "spotify",
+   "retail_monthly": 12.99,
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://www.spotify.com/us/premium/",
+   "label": "Service"
+  },
+  "youtube_premium": {
+   "as_of": "2026-12-05",
+   "id": "youtube_premium",
+   "name": "YouTube Premium",
+   "notes": "Includes YouTube Music Premium. Price from coverage of YouTube's April 2026 US increase (MacRumors).",
+   "provider_id": "youtube",
+   "retail_monthly": 15.99,
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://www.macrumors.com/2026/04/10/youtube-premium-price-increase/",
+   "label": "Service"
+  },
+  "youtube_music_premium": {
+   "as_of": "2026-12-05",
+   "id": "youtube_music_premium",
+   "name": "YouTube Music Premium",
+   "provider_id": "youtube",
+   "retail_monthly": 11.99,
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://9to5google.com/2026/04/10/youtube-premium-us-price-hike/",
+   "label": "Service"
+  },
+  "peacock_premium_plus": {
+   "as_of": "2026-12-05",
+   "id": "peacock_premium_plus",
+   "name": "Peacock Premium Plus",
+   "provider_id": "peacock",
+   "retail_monthly": 19.99,
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://www.peacocktv.com/help/article/price-increase",
+   "label": "Service"
+  },
+  "paramount_plus_premium": {
+   "as_of": "2026-12-05",
+   "id": "paramount_plus_premium",
+   "name": "Paramount+ Premium",
+   "provider_id": "paramount",
+   "retail_monthly": 13.99,
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://9to5mac.com/2025/11/11/paramount-announces-price-increases-for-every-streaming-plan/",
+   "label": "Service"
+  },
+  "hbo_max_premium": {
+   "as_of": "2026-12-05",
+   "id": "hbo_max_premium",
+   "name": "HBO Max Premium",
+   "provider_id": "hbo_max",
+   "retail_monthly": 22.99,
+   "source": "data/providers/streaming-direct.yaml",
+   "source_url": "https://help.hbomax.com/Answer/detail/000002547",
+   "label": "Service"
+  },
+  "local_gym_membership": {
+   "id": "local_gym_membership",
+   "name": "Neighborhood gym membership (synthetic)",
+   "source": "data/persona.yaml",
+   "synthetic": true,
+   "label": "Service"
+  },
+  "nw_wellness_stipend": {
+   "amount": 50,
+   "id": "nw_wellness_stipend",
+   "name": "Wellness stipend",
+   "period": "monthly",
+   "source": "data/providers/employer-synthetic.yaml",
+   "synthetic": true,
+   "label": "Stipend"
+  },
+  "nw_learning_budget": {
+   "amount": 1000,
+   "id": "nw_learning_budget",
+   "name": "Learning budget",
+   "period": "annual",
+   "source": "data/providers/employer-synthetic.yaml",
+   "synthetic": true,
+   "use_by": "2026-12-31",
+   "label": "Stipend"
+  },
+  "nw_phone_stipend": {
+   "amount": 50,
+   "id": "nw_phone_stipend",
+   "name": "Phone stipend",
+   "period": "monthly",
+   "source": "data/providers/employer-synthetic.yaml",
+   "synthetic": true,
+   "label": "Stipend"
+  },
+  "nw_commuter": {
+   "amount": 325,
+   "id": "nw_commuter",
+   "name": "Commuter benefit (pre-tax)",
+   "period": "monthly",
+   "source": "data/providers/employer-synthetic.yaml",
+   "synthetic": true,
+   "label": "Stipend"
+  },
+  "nw_fsa": {
+   "amount": 3200,
+   "id": "nw_fsa",
+   "name": "Health FSA",
+   "notes": "Plan-year deadline; carryover rules vary by employer. Synthetic plan has no carryover.",
+   "period": "annual",
+   "source": "data/providers/employer-synthetic.yaml",
+   "synthetic": true,
+   "use_by": "2026-12-31",
+   "label": "Stipend"
+  },
+  "nw_401k_match": {
+   "id": "nw_401k_match",
+   "name": "401(k) match",
+   "period": "annual",
+   "rate_pct": 4,
+   "source": "data/providers/employer-synthetic.yaml",
+   "synthetic": true,
+   "label": "Stipend"
+  }
+ },
+ "paid_add_ons": {
+  "disney_hulu_espn_select_ads": {
+   "as_of": "2026-12-05",
+   "conditions": "With ads. One per line. An existing directly billed Disney subscription is paused while the perk is active.",
+   "monthly_price": 12,
+   "source": "data/providers/verizon.yaml",
+   "source_url": "https://www.verizon.com/solutions-and-services/disneyplus",
+   "value_monthly_stated": 21.99,
+   "product": "verizon_unlimited_plus",
+   "target": "disney_hulu_espn_select_ads"
+  },
+  "apple_one_individual": {
+   "as_of": "2026-12-06",
+   "conditions": "One per line. If you already pay Apple for Apple One Individual on the same Apple ID, it is suspended while the perk is active.",
+   "monthly_price": 17,
+   "source": "data/providers/verizon.yaml",
+   "source_url": "https://www.verizon.com/plans/perks/",
+   "terms_url": "https://www.verizon.com/support/apple-one-perk-legal/",
+   "upgrade_bundle": "apple_one_family",
+   "upgrade_extra_monthly": 5,
+   "value_monthly_stated": 19.95,
+   "product": "verizon_unlimited_plus",
+   "target": "apple_one_individual"
+  }
+ }
+}

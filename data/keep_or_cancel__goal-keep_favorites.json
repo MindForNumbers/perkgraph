@@ -1,0 +1,460 @@
+{
+ "items": [
+  {
+   "item": "peacock_premium",
+   "name": "Peacock Premium (With Ads)",
+   "owner": "peacock_premium",
+   "goal": "keep_favorites",
+   "score": -77.94,
+   "reasons": [
+    {
+     "points": -77.94,
+     "text": "\u2212$77.94: $155.88/yr fee, weighted \u00bd when keeping favorites",
+     "route": [
+      "alex",
+      "peacock_premium"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Peacock Premium (With Ads): also via Walmart+, no extra value",
+     "route": [
+      "alex",
+      "peacock_premium"
+     ]
+    }
+   ],
+   "fee": 155.88,
+   "verdict": "consider cancelling"
+  },
+  {
+   "item": "disney_hulu_espn_select_ads",
+   "name": "Disney+, Hulu, ESPN Select Bundle (With Ads)",
+   "owner": "verizon_unlimited_plus",
+   "goal": "keep_favorites",
+   "score": -60.38,
+   "reasons": [
+    {
+     "points": -72.0,
+     "text": "\u2212$72: $144/yr fee, weighted \u00bd when keeping favorites",
+     "route": [
+      "alex",
+      "disney_hulu_espn_select_ads"
+     ]
+    },
+    {
+     "points": 8.06,
+     "text": "+$8.06 Disney+ (With Ads), not used in 112 days",
+     "route": [
+      "alex",
+      "disney_hulu_espn_select_ads",
+      "disney_plus_ads"
+     ]
+    },
+    {
+     "points": 3.55,
+     "text": "+$3.55 Hulu (With Ads), not used in 128 days",
+     "route": [
+      "alex",
+      "disney_hulu_espn_select_ads",
+      "hulu_ads"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 ESPN Select (With Ads): not used",
+     "route": [
+      "alex",
+      "disney_hulu_espn_select_ads",
+      "espn_select_ads"
+     ]
+    }
+   ],
+   "fee": 144.0,
+   "verdict": "consider cancelling"
+  },
+  {
+   "item": "spotify_premium",
+   "name": "Spotify Premium",
+   "owner": "spotify_premium",
+   "goal": "keep_favorites",
+   "score": -48.01,
+   "reasons": [
+    {
+     "points": -77.94,
+     "text": "\u2212$77.94: $155.88/yr fee, weighted \u00bd when keeping favorites",
+     "route": [
+      "alex",
+      "spotify_premium"
+     ]
+    },
+    {
+     "points": 29.93,
+     "text": "+$29.93 Spotify Premium, not used in 95 days",
+     "route": [
+      "alex",
+      "spotify_premium"
+     ]
+    }
+   ],
+   "fee": 155.88,
+   "verdict": "consider cancelling"
+  },
+  {
+   "item": "costco_gold_star",
+   "name": "Costco Gold Star",
+   "owner": "costco_gold_star",
+   "goal": "keep_favorites",
+   "score": -32.5,
+   "reasons": [
+    {
+     "points": -32.5,
+     "text": "\u2212$32.50: $65/yr fee, weighted \u00bd when keeping favorites",
+     "route": [
+      "alex",
+      "costco_gold_star"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Costco warehouse access: you use it monthly, value not listed",
+     "route": [
+      "alex",
+      "costco_gold_star",
+      "costco_member_pricing"
+     ]
+    }
+   ],
+   "fee": 65,
+   "verdict": "not enough data"
+  },
+  {
+   "item": "walmart_plus",
+   "name": "Walmart+",
+   "owner": "walmart_plus",
+   "goal": "keep_favorites",
+   "score": -4.37,
+   "reasons": [
+    {
+     "points": -49.0,
+     "text": "\u2212$49: $98/yr fee, weighted \u00bd when keeping favorites",
+     "route": [
+      "alex",
+      "walmart_plus"
+     ]
+    },
+    {
+     "points": 44.63,
+     "text": "+$44.63 Peacock Premium (With Ads), you use it monthly",
+     "route": [
+      "alex",
+      "walmart_plus",
+      "peacock_premium"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Walmart+ free delivery ($35+): not used",
+     "route": [
+      "alex",
+      "walmart_plus",
+      "walmart_free_delivery"
+     ]
+    }
+   ],
+   "fee": 98,
+   "verdict": "close call"
+  },
+  {
+   "item": "apple_one_individual",
+   "name": "Apple One Individual",
+   "owner": "verizon_unlimited_plus",
+   "goal": "keep_favorites",
+   "score": 0.0,
+   "reasons": [
+    {
+     "points": -102.0,
+     "text": "\u2212$102: $204/yr fee, weighted \u00bd when keeping favorites",
+     "route": [
+      "alex",
+      "apple_one_individual"
+     ]
+    },
+    {
+     "points": 102.0,
+     "text": "+$102 iCloud+ 50GB, you use it daily",
+     "route": [
+      "alex",
+      "apple_one_individual",
+      "icloud_plus_50gb"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Apple Arcade: not used",
+     "route": [
+      "alex",
+      "apple_one_individual",
+      "apple_arcade"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Apple Music: also via Chase Sapphire Reserve, no extra value",
+     "route": [
+      "alex",
+      "apple_one_individual",
+      "apple_music"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Apple TV: also via Chase Sapphire Reserve, no extra value",
+     "route": [
+      "alex",
+      "apple_one_individual",
+      "apple_tv"
+     ]
+    }
+   ],
+   "fee": 204.0,
+   "verdict": "close call"
+  },
+  {
+   "item": "amazon_prime",
+   "name": "Amazon Prime",
+   "owner": "amazon_prime",
+   "goal": "keep_favorites",
+   "score": 12.92,
+   "reasons": [
+    {
+     "points": 82.42,
+     "text": "+$82.42 Prime Video (With Ads), you use it weekly",
+     "route": [
+      "alex",
+      "amazon_prime",
+      "prime_video_ads"
+     ]
+    },
+    {
+     "points": -69.5,
+     "text": "\u2212$69.50: $139/yr fee, weighted \u00bd when keeping favorites",
+     "route": [
+      "alex",
+      "amazon_prime"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Amazon Music Prime: not used",
+     "route": [
+      "alex",
+      "amazon_prime",
+      "amazon_music_prime"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Grubhub+: not used",
+     "route": [
+      "alex",
+      "amazon_prime",
+      "grubhub_plus"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Amazon Prime free shipping: you use it weekly, value not listed",
+     "route": [
+      "alex",
+      "amazon_prime",
+      "prime_shipping"
+     ]
+    }
+   ],
+   "fee": 139,
+   "verdict": "not enough data"
+  },
+  {
+   "item": "netflix_standard",
+   "name": "Netflix Standard",
+   "owner": "netflix_standard",
+   "goal": "keep_favorites",
+   "score": 359.82,
+   "reasons": [
+    {
+     "points": 479.76,
+     "text": "+$480 Netflix Standard, you use it weekly",
+     "route": [
+      "alex",
+      "netflix_standard"
+     ]
+    },
+    {
+     "points": -119.94,
+     "text": "\u2212$119.94: $239.88/yr fee, weighted \u00bd when keeping favorites",
+     "route": [
+      "alex",
+      "netflix_standard"
+     ]
+    }
+   ],
+   "fee": 239.88,
+   "verdict": "keep"
+  },
+  {
+   "item": "local_gym_membership",
+   "name": "Neighborhood gym membership (synthetic)",
+   "owner": "local_gym_membership",
+   "goal": "keep_favorites",
+   "score": 810.0,
+   "reasons": [
+    {
+     "points": 1080.0,
+     "text": "+$1,080 Neighborhood gym membership (synthetic), you use it weekly",
+     "route": [
+      "alex",
+      "local_gym_membership"
+     ]
+    },
+    {
+     "points": -270.0,
+     "text": "\u2212$270: $540/yr fee, weighted \u00bd when keeping favorites",
+     "route": [
+      "alex",
+      "local_gym_membership"
+     ]
+    }
+   ],
+   "fee": 540.0,
+   "verdict": "keep"
+  },
+  {
+   "item": "chase_sapphire_reserve",
+   "name": "Chase Sapphire Reserve",
+   "owner": "chase_sapphire_reserve",
+   "goal": "keep_favorites",
+   "score": 1130.95,
+   "reasons": [
+    {
+     "points": -397.5,
+     "text": "\u2212$397.50: $795/yr fee, weighted \u00bd when keeping favorites",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve"
+     ]
+    },
+    {
+     "points": 324.0,
+     "text": "+$324 Apple Music, you use it daily",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "apple_music"
+     ]
+    },
+    {
+     "points": 324.0,
+     "text": "+$324 Apple TV, you use it weekly",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "apple_tv"
+     ]
+    },
+    {
+     "points": 285.0,
+     "text": "+$285 DoorDash promos used this year",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_doordash_promos"
+     ]
+    },
+    {
+     "points": 192.0,
+     "text": "+$192 DashPass, you use it weekly",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "dashpass"
+     ]
+    },
+    {
+     "points": 150.0,
+     "text": "+$150 Exclusive Tables dining credit used this year",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_dining_credit"
+     ]
+    },
+    {
+     "points": 140.0,
+     "text": "+$140 Annual travel credit used this year",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_travel_credit"
+     ]
+    },
+    {
+     "points": 90.0,
+     "text": "+$90 Lyft credit used this year",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_lyft_credit"
+     ]
+    },
+    {
+     "points": 23.45,
+     "text": "+$23.45 Priority Pass Select, not used in 178 days",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "priority_pass_select"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Global Entry / TSA PreCheck / NEXUS fee credit: none used this year",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_global_entry_credit"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Peloton membership credit: not activated",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_peloton_credit"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 StubHub / viagogo credit: not activated",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_stubhub_credit"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 The Edit hotel credit: none used this year",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_the_edit_credit"
+     ]
+    }
+   ],
+   "fee": 795,
+   "verdict": "keep"
+  }
+ ]
+}

@@ -1,0 +1,192 @@
+{
+ "item": "verizon_unlimited_plus",
+ "lost": [
+  {
+   "kind": "Service",
+   "id": "apple_arcade",
+   "name": "Apple Arcade",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "apple_one_individual",
+     "apple_arcade"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "disney_plus_ads",
+   "name": "Disney+ (With Ads)",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "disney_hulu_espn_select_ads",
+     "disney_plus_ads"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": "rarely",
+   "last_used": "2026-08-15",
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "espn_select_ads",
+   "name": "ESPN Select (With Ads)",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "disney_hulu_espn_select_ads",
+     "espn_select_ads"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "hulu_ads",
+   "name": "Hulu (With Ads)",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "disney_hulu_espn_select_ads",
+     "hulu_ads"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": "rarely",
+   "last_used": "2026-07-30",
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "icloud_plus_50gb",
+   "name": "iCloud+ 50GB",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "apple_one_individual",
+     "icloud_plus_50gb"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": "daily",
+   "last_used": "2026-12-05",
+   "annual_amount": null
+  }
+ ],
+ "still_covered": [
+  {
+   "kind": "Service",
+   "id": "apple_music",
+   "name": "Apple Music",
+   "status": "still_covered",
+   "lost_routes": [
+    [
+     "alex",
+     "apple_one_individual",
+     "apple_music"
+    ]
+   ],
+   "remaining_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "apple_music"
+    ]
+   ],
+   "you_use": "daily",
+   "last_used": "2026-12-05",
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "apple_tv",
+   "name": "Apple TV",
+   "status": "still_covered",
+   "lost_routes": [
+    [
+     "alex",
+     "apple_one_individual",
+     "apple_tv"
+    ]
+   ],
+   "remaining_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "apple_tv"
+    ]
+   ],
+   "you_use": "weekly",
+   "last_used": "2026-12-02",
+   "annual_amount": null
+  }
+ ],
+ "stops_paying": [
+  {
+   "kind": "Cost",
+   "id": "apple_one_individual",
+   "name": "Apple One Individual",
+   "status": "stops_paying",
+   "lost_routes": [
+    [
+     "alex",
+     "apple_one_individual"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 204.0
+  },
+  {
+   "kind": "Cost",
+   "id": "disney_hulu_espn_select_ads",
+   "name": "Disney+, Hulu, ESPN Select Bundle (With Ads)",
+   "status": "stops_paying",
+   "lost_routes": [
+    [
+     "alex",
+     "disney_hulu_espn_select_ads"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 144.0
+  },
+  {
+   "kind": "Cost",
+   "id": "verizon_unlimited_plus",
+   "name": "Verizon Unlimited Plus (myPlan)",
+   "status": "stops_paying",
+   "lost_routes": [
+    [
+     "alex",
+     "verizon_unlimited_plus"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  }
+ ],
+ "annual_saving": 348.0,
+ "unknown_costs": [
+  "verizon_unlimited_plus"
+ ]
+}

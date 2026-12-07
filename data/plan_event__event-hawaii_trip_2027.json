@@ -1,0 +1,273 @@
+{
+ "event": "hawaii_trip_2027",
+ "start": "2027-03-12",
+ "categories": [
+  "dining",
+  "rental_car",
+  "travel"
+ ],
+ "checklist": [
+  {
+   "kind": "Credit",
+   "id": "csr_dining_credit",
+   "name": "Exclusive Tables dining credit",
+   "category": "dining",
+   "from_id": "chase_sapphire_reserve",
+   "from_name": "Chase Sapphire Reserve",
+   "from_kind": "credit_card",
+   "amount": 150,
+   "now": {
+    "anchor": "now",
+    "deadline": "2026-12-31",
+    "period": "2026-H2",
+    "remaining": 150,
+    "used": 0
+   },
+   "at_event": {
+    "anchor": "event",
+    "deadline": "2027-06-30",
+    "period": "2027-H1",
+    "remaining": 150,
+    "used": 0
+   },
+   "needs_activation": false,
+   "activated": false,
+   "requires": null,
+   "event_start": "2027-03-12",
+   "route": [
+    "alex",
+    "chase_sapphire_reserve",
+    "csr_dining_credit",
+    "dining"
+   ]
+  },
+  {
+   "kind": "Protection",
+   "id": "csr_rental_car",
+   "name": "Auto rental collision damage waiver",
+   "category": "rental_car",
+   "from_id": "chase_sapphire_reserve",
+   "from_name": "Chase Sapphire Reserve",
+   "from_kind": "credit_card",
+   "amount": 75000,
+   "now": null,
+   "at_event": null,
+   "needs_activation": false,
+   "activated": true,
+   "requires": "Decline the rental company's collision insurance and charge the entire rental cost to your card",
+   "event_start": "2027-03-12",
+   "route": [
+    "alex",
+    "chase_sapphire_reserve",
+    "csr_rental_car",
+    "rental_car"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "csr_global_entry_credit",
+   "name": "Global Entry / TSA PreCheck / NEXUS fee credit",
+   "category": "travel",
+   "from_id": "chase_sapphire_reserve",
+   "from_name": "Chase Sapphire Reserve",
+   "from_kind": "credit_card",
+   "amount": 120,
+   "now": {
+    "anchor": "now",
+    "deadline": null,
+    "period": null,
+    "remaining": 120,
+    "used": 0
+   },
+   "at_event": {
+    "anchor": "event",
+    "deadline": null,
+    "period": null,
+    "remaining": 120,
+    "used": 0
+   },
+   "needs_activation": false,
+   "activated": false,
+   "requires": null,
+   "event_start": "2027-03-12",
+   "route": [
+    "alex",
+    "chase_sapphire_reserve",
+    "csr_global_entry_credit",
+    "travel"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "csr_the_edit_credit",
+   "name": "The Edit hotel credit",
+   "category": "travel",
+   "from_id": "chase_sapphire_reserve",
+   "from_name": "Chase Sapphire Reserve",
+   "from_kind": "credit_card",
+   "amount": 250,
+   "now": {
+    "anchor": "now",
+    "deadline": null,
+    "period": null,
+    "remaining": 250,
+    "used": 0
+   },
+   "at_event": {
+    "anchor": "event",
+    "deadline": null,
+    "period": null,
+    "remaining": 250,
+    "used": 0
+   },
+   "needs_activation": false,
+   "activated": false,
+   "requires": null,
+   "event_start": "2027-03-12",
+   "route": [
+    "alex",
+    "chase_sapphire_reserve",
+    "csr_the_edit_credit",
+    "travel"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "csr_travel_credit",
+   "name": "Annual travel credit",
+   "category": "travel",
+   "from_id": "chase_sapphire_reserve",
+   "from_name": "Chase Sapphire Reserve",
+   "from_kind": "credit_card",
+   "amount": 300,
+   "now": {
+    "anchor": "now",
+    "deadline": "2027-03-10",
+    "period": "2026-03-10..2027-03-10",
+    "remaining": 160,
+    "used": 140
+   },
+   "at_event": {
+    "anchor": "event",
+    "deadline": "2028-03-10",
+    "period": "2027-03-10..2028-03-10",
+    "remaining": 300,
+    "used": 0
+   },
+   "needs_activation": false,
+   "activated": false,
+   "requires": null,
+   "event_start": "2027-03-12",
+   "route": [
+    "alex",
+    "chase_sapphire_reserve",
+    "csr_travel_credit",
+    "travel"
+   ]
+  },
+  {
+   "kind": "Protection",
+   "id": "csr_trip_delay",
+   "name": "Trip delay reimbursement",
+   "category": "travel",
+   "from_id": "chase_sapphire_reserve",
+   "from_name": "Chase Sapphire Reserve",
+   "from_kind": "credit_card",
+   "amount": 500,
+   "now": null,
+   "at_event": null,
+   "needs_activation": false,
+   "activated": true,
+   "requires": null,
+   "event_start": "2027-03-12",
+   "route": [
+    "alex",
+    "chase_sapphire_reserve",
+    "csr_trip_delay",
+    "travel"
+   ]
+  },
+  {
+   "kind": "Protection",
+   "id": "csr_trip_insurance",
+   "name": "Trip cancellation, interruption and lost luggage",
+   "category": "travel",
+   "from_id": "chase_sapphire_reserve",
+   "from_name": "Chase Sapphire Reserve",
+   "from_kind": "credit_card",
+   "amount": 10000,
+   "now": null,
+   "at_event": null,
+   "needs_activation": false,
+   "activated": true,
+   "requires": null,
+   "event_start": "2027-03-12",
+   "route": [
+    "alex",
+    "chase_sapphire_reserve",
+    "csr_trip_insurance",
+    "travel"
+   ]
+  },
+  {
+   "kind": "Service",
+   "id": "priority_pass_select",
+   "name": "Priority Pass Select",
+   "category": "travel",
+   "from_id": "chase_sapphire_reserve",
+   "from_name": "Chase Sapphire Reserve",
+   "from_kind": "credit_card",
+   "amount": 469,
+   "now": null,
+   "at_event": null,
+   "needs_activation": false,
+   "activated": false,
+   "requires": null,
+   "event_start": "2027-03-12",
+   "route": [
+    "alex",
+    "chase_sapphire_reserve",
+    "priority_pass_select",
+    "travel"
+   ]
+  }
+ ],
+ "use_before_it_resets": [
+  {
+   "name": "Exclusive Tables dining credit",
+   "from": "Chase Sapphire Reserve",
+   "remaining": 150,
+   "by": "2026-12-31",
+   "fresh_at_event": 150,
+   "route": [
+    "alex",
+    "chase_sapphire_reserve",
+    "csr_dining_credit",
+    "dining"
+   ]
+  },
+  {
+   "name": "Annual travel credit",
+   "from": "Chase Sapphire Reserve",
+   "remaining": 160,
+   "by": "2027-03-10",
+   "fresh_at_event": 300,
+   "route": [
+    "alex",
+    "chase_sapphire_reserve",
+    "csr_travel_credit",
+    "travel"
+   ]
+  }
+ ],
+ "activate_first": [],
+ "pay_with": {
+  "dining": "Chase Sapphire Reserve",
+  "rental_car": "Chase Sapphire Reserve",
+  "travel": "Chase Sapphire Reserve"
+ },
+ "nothing_covers": [],
+ "no_protection_for": [
+  "dining"
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "item": "walmart_plus",
+ "lost": [
+  {
+   "kind": "Discount",
+   "id": "walmart_plus_fuel",
+   "name": "Fuel savings",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "walmart_plus",
+     "walmart_plus_fuel"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 0.1
+  },
+  {
+   "kind": "Service",
+   "id": "walmart_free_delivery",
+   "name": "Walmart+ free delivery ($35+)",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "walmart_plus",
+     "walmart_free_delivery"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  }
+ ],
+ "still_covered": [
+  {
+   "kind": "Service",
+   "id": "peacock_premium",
+   "name": "Peacock Premium (With Ads)",
+   "status": "still_covered",
+   "lost_routes": [
+    [
+     "alex",
+     "walmart_plus",
+     "peacock_premium"
+    ]
+   ],
+   "remaining_routes": [
+    [
+     "alex",
+     "peacock_premium"
+    ]
+   ],
+   "you_use": "monthly",
+   "last_used": "2026-11-16",
+   "annual_amount": null
+  }
+ ],
+ "stops_paying": [
+  {
+   "kind": "Cost",
+   "id": "walmart_plus",
+   "name": "Walmart+",
+   "status": "stops_paying",
+   "lost_routes": [
+    [
+     "alex",
+     "walmart_plus"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 98
+  }
+ ],
+ "annual_saving": 98,
+ "unknown_costs": []
+}

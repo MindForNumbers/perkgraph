@@ -1,0 +1,891 @@
+{
+ "count": 58,
+ "by_source": [
+  {
+   "from_id": "amazon_prime",
+   "from": "Amazon Prime",
+   "perks": [
+    {
+     "kind": "Service",
+     "id": "amazon_music_prime",
+     "name": "Amazon Music Prime",
+     "amount": null,
+     "period": null,
+     "category": "music",
+     "source": "data/providers/memberships.yaml",
+     "route": [
+      "alex",
+      "amazon_prime",
+      "amazon_music_prime"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "prime_shipping",
+     "name": "Amazon Prime free shipping",
+     "amount": null,
+     "period": null,
+     "category": "shopping",
+     "source": "data/providers/memberships.yaml",
+     "route": [
+      "alex",
+      "amazon_prime",
+      "prime_shipping"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "grubhub_plus",
+     "name": "Grubhub+",
+     "amount": null,
+     "period": null,
+     "category": "delivery",
+     "source": "data/providers/memberships.yaml",
+     "route": [
+      "alex",
+      "amazon_prime",
+      "grubhub_plus"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "prime_video_ads",
+     "name": "Prime Video (With Ads)",
+     "amount": null,
+     "period": null,
+     "category": "streaming",
+     "source": "data/providers/memberships.yaml",
+     "route": [
+      "alex",
+      "amazon_prime",
+      "prime_video_ads"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "apple_one_individual",
+   "from": "Apple One Individual",
+   "perks": [
+    {
+     "kind": "Service",
+     "id": "apple_arcade",
+     "name": "Apple Arcade",
+     "amount": null,
+     "period": null,
+     "category": "gaming",
+     "source": "data/providers/apple-one.yaml",
+     "route": [
+      "alex",
+      "apple_one_individual",
+      "apple_arcade"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "apple_music",
+     "name": "Apple Music",
+     "amount": null,
+     "period": null,
+     "category": "music",
+     "source": "data/providers/apple-one.yaml",
+     "route": [
+      "alex",
+      "apple_one_individual",
+      "apple_music"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "apple_tv",
+     "name": "Apple TV",
+     "amount": null,
+     "period": null,
+     "category": "streaming",
+     "source": "data/providers/apple-one.yaml",
+     "route": [
+      "alex",
+      "apple_one_individual",
+      "apple_tv"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "icloud_plus_50gb",
+     "name": "iCloud+ 50GB",
+     "amount": null,
+     "period": null,
+     "category": "cloud_storage",
+     "source": "data/providers/apple-one.yaml",
+     "route": [
+      "alex",
+      "apple_one_individual",
+      "icloud_plus_50gb"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "chase_sapphire_reserve",
+   "from": "Chase Sapphire Reserve",
+   "perks": [
+    {
+     "kind": "Credit",
+     "id": "csr_travel_credit",
+     "name": "Annual travel credit",
+     "amount": 300,
+     "period": "anniversary_year",
+     "category": "travel",
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_travel_credit"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "csr_doordash_promos",
+     "name": "DoorDash promos",
+     "amount": 35,
+     "period": "monthly",
+     "category": null,
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_doordash_promos"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "csr_dining_credit",
+     "name": "Exclusive Tables dining credit",
+     "amount": 150,
+     "period": "half_year",
+     "category": "dining",
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_dining_credit"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "csr_global_entry_credit",
+     "name": "Global Entry / TSA PreCheck / NEXUS fee credit",
+     "amount": 120,
+     "period": "every_4_years",
+     "category": null,
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_global_entry_credit"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "csr_lyft_credit",
+     "name": "Lyft credit",
+     "amount": 10,
+     "period": "monthly",
+     "category": "rideshare",
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_lyft_credit"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "csr_peloton_credit",
+     "name": "Peloton membership credit",
+     "amount": 10,
+     "period": "monthly",
+     "category": null,
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_peloton_credit"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "csr_stubhub_credit",
+     "name": "StubHub / viagogo credit",
+     "amount": 150,
+     "period": "half_year",
+     "category": "events",
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_stubhub_credit"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "csr_the_edit_credit",
+     "name": "The Edit hotel credit",
+     "amount": 250,
+     "period": "per_booking",
+     "category": "travel",
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_the_edit_credit"
+     ]
+    },
+    {
+     "kind": "Discount",
+     "id": "csr_apple_one_discount",
+     "name": "Apple One discount for cardmembers",
+     "amount": 8.0,
+     "period": null,
+     "category": null,
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_apple_one_discount"
+     ]
+    },
+    {
+     "kind": "Protection",
+     "id": "csr_rental_car",
+     "name": "Auto rental collision damage waiver",
+     "amount": 75000,
+     "period": null,
+     "category": "rental_car",
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_rental_car"
+     ]
+    },
+    {
+     "kind": "Protection",
+     "id": "csr_extended_warranty",
+     "name": "Extended warranty",
+     "amount": null,
+     "period": null,
+     "category": "extended_warranty",
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_extended_warranty"
+     ]
+    },
+    {
+     "kind": "Protection",
+     "id": "csr_purchase",
+     "name": "Purchase protection",
+     "amount": 10000,
+     "period": null,
+     "category": "purchase",
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_purchase"
+     ]
+    },
+    {
+     "kind": "Protection",
+     "id": "csr_trip_insurance",
+     "name": "Trip cancellation, interruption and lost luggage",
+     "amount": 10000,
+     "period": null,
+     "category": "travel",
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_trip_insurance"
+     ]
+    },
+    {
+     "kind": "Protection",
+     "id": "csr_trip_delay",
+     "name": "Trip delay reimbursement",
+     "amount": 500,
+     "period": null,
+     "category": "travel",
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_trip_delay"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "apple_music",
+     "name": "Apple Music",
+     "amount": null,
+     "period": null,
+     "category": "music",
+     "source": "data/providers/apple-one.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "apple_music"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "apple_tv",
+     "name": "Apple TV",
+     "amount": null,
+     "period": null,
+     "category": "streaming",
+     "source": "data/providers/apple-one.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "apple_tv"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "dashpass",
+     "name": "DashPass",
+     "amount": null,
+     "period": null,
+     "category": "delivery",
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "dashpass"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "priority_pass_select",
+     "name": "Priority Pass Select",
+     "amount": null,
+     "period": null,
+     "category": "travel",
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "priority_pass_select"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "costco_gold_star",
+   "from": "Costco Gold Star",
+   "perks": [
+    {
+     "kind": "Service",
+     "id": "costco_member_pricing",
+     "name": "Costco warehouse access",
+     "amount": null,
+     "period": null,
+     "category": "shopping",
+     "source": "data/providers/memberships.yaml",
+     "route": [
+      "alex",
+      "costco_gold_star",
+      "costco_member_pricing"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "disney_hulu_espn_select_ads",
+   "from": "Disney+, Hulu, ESPN Select Bundle (With Ads)",
+   "perks": [
+    {
+     "kind": "Service",
+     "id": "disney_plus_ads",
+     "name": "Disney+ (With Ads)",
+     "amount": null,
+     "period": null,
+     "category": "streaming",
+     "source": "data/providers/disney-bundle.yaml",
+     "route": [
+      "alex",
+      "disney_hulu_espn_select_ads",
+      "disney_plus_ads"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "espn_select_ads",
+     "name": "ESPN Select (With Ads)",
+     "amount": null,
+     "period": null,
+     "category": "sports",
+     "source": "data/providers/disney-bundle.yaml",
+     "route": [
+      "alex",
+      "disney_hulu_espn_select_ads",
+      "espn_select_ads"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "hulu_ads",
+     "name": "Hulu (With Ads)",
+     "amount": null,
+     "period": null,
+     "category": "streaming",
+     "source": "data/providers/disney-bundle.yaml",
+     "route": [
+      "alex",
+      "disney_hulu_espn_select_ads",
+      "hulu_ads"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "kaiser_health_plan",
+   "from": "Kaiser Permanente health plan (member extras)",
+   "perks": [
+    {
+     "kind": "Discount",
+     "id": "kaiser_complementary_care",
+     "name": "20% off chiropractors, acupuncturists and massage therapists",
+     "amount": null,
+     "period": null,
+     "category": "wellness",
+     "source": "data/providers/kaiser.yaml",
+     "route": [
+      "alex",
+      "kaiser_health_plan",
+      "kaiser_complementary_care"
+     ]
+    },
+    {
+     "kind": "Discount",
+     "id": "kaiser_one_pass_select",
+     "name": "One Pass Select Affinity gym network (reduced rates)",
+     "amount": null,
+     "period": null,
+     "category": "fitness",
+     "source": "data/providers/kaiser.yaml",
+     "route": [
+      "alex",
+      "kaiser_health_plan",
+      "kaiser_one_pass_select"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "calm_premium",
+     "name": "Calm",
+     "amount": null,
+     "period": null,
+     "category": "wellness",
+     "source": "data/providers/kaiser.yaml",
+     "route": [
+      "alex",
+      "kaiser_health_plan",
+      "calm_premium"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "classpass_on_demand",
+     "name": "ClassPass on-demand video workouts",
+     "amount": null,
+     "period": null,
+     "category": "fitness",
+     "source": "data/providers/kaiser.yaml",
+     "route": [
+      "alex",
+      "kaiser_health_plan",
+      "classpass_on_demand"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "headspace",
+     "name": "Headspace",
+     "amount": null,
+     "period": null,
+     "category": "wellness",
+     "source": "data/providers/employer-synthetic.yaml",
+     "route": [
+      "alex",
+      "kaiser_health_plan",
+      "headspace"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "local_gym_membership",
+   "from": "Neighborhood gym membership (synthetic)",
+   "perks": [
+    {
+     "kind": "Service",
+     "id": "local_gym_membership",
+     "name": "Neighborhood gym membership (synthetic)",
+     "amount": null,
+     "period": null,
+     "category": "fitness",
+     "source": "data/persona.yaml",
+     "route": [
+      "alex",
+      "local_gym_membership"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "netflix_standard",
+   "from": "Netflix Standard",
+   "perks": [
+    {
+     "kind": "Service",
+     "id": "netflix_standard",
+     "name": "Netflix Standard",
+     "amount": null,
+     "period": null,
+     "category": "streaming",
+     "source": "data/providers/streaming-direct.yaml",
+     "route": [
+      "alex",
+      "netflix_standard"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "northwind_labs",
+   "from": "Northwind Labs (synthetic example employer)",
+   "perks": [
+    {
+     "kind": "Discount",
+     "id": "nw_gym_discount",
+     "name": "Corporate gym network rate",
+     "amount": 25,
+     "period": null,
+     "category": "fitness",
+     "source": "data/providers/employer-synthetic.yaml",
+     "route": [
+      "alex",
+      "northwind_labs",
+      "nw_gym_discount"
+     ]
+    },
+    {
+     "kind": "Discount",
+     "id": "nw_discount_portal",
+     "name": "Employee discount portal",
+     "amount": null,
+     "period": null,
+     "category": "shopping",
+     "source": "data/providers/employer-synthetic.yaml",
+     "route": [
+      "alex",
+      "northwind_labs",
+      "nw_discount_portal"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "eap_counseling",
+     "name": "Employee Assistance Program (counseling sessions)",
+     "amount": null,
+     "period": null,
+     "category": "wellness",
+     "source": "data/providers/employer-synthetic.yaml",
+     "route": [
+      "alex",
+      "northwind_labs",
+      "eap_counseling"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "headspace",
+     "name": "Headspace",
+     "amount": null,
+     "period": null,
+     "category": "wellness",
+     "source": "data/providers/employer-synthetic.yaml",
+     "route": [
+      "alex",
+      "northwind_labs",
+      "headspace"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "linkedin_learning",
+     "name": "LinkedIn Learning",
+     "amount": null,
+     "period": null,
+     "category": "learning",
+     "source": "data/providers/employer-synthetic.yaml",
+     "route": [
+      "alex",
+      "northwind_labs",
+      "linkedin_learning"
+     ]
+    },
+    {
+     "kind": "Stipend",
+     "id": "nw_401k_match",
+     "name": "401(k) match",
+     "amount": null,
+     "period": "annual",
+     "category": "retirement",
+     "source": "data/providers/employer-synthetic.yaml",
+     "route": [
+      "alex",
+      "northwind_labs",
+      "nw_401k_match"
+     ]
+    },
+    {
+     "kind": "Stipend",
+     "id": "nw_commuter",
+     "name": "Commuter benefit (pre-tax)",
+     "amount": 325,
+     "period": "monthly",
+     "category": "commute",
+     "source": "data/providers/employer-synthetic.yaml",
+     "route": [
+      "alex",
+      "northwind_labs",
+      "nw_commuter"
+     ]
+    },
+    {
+     "kind": "Stipend",
+     "id": "nw_fsa",
+     "name": "Health FSA",
+     "amount": 3200,
+     "period": "annual",
+     "category": "health",
+     "source": "data/providers/employer-synthetic.yaml",
+     "route": [
+      "alex",
+      "northwind_labs",
+      "nw_fsa"
+     ]
+    },
+    {
+     "kind": "Stipend",
+     "id": "nw_learning_budget",
+     "name": "Learning budget",
+     "amount": 1000,
+     "period": "annual",
+     "category": "learning",
+     "source": "data/providers/employer-synthetic.yaml",
+     "route": [
+      "alex",
+      "northwind_labs",
+      "nw_learning_budget"
+     ]
+    },
+    {
+     "kind": "Stipend",
+     "id": "nw_phone_stipend",
+     "name": "Phone stipend",
+     "amount": 50,
+     "period": "monthly",
+     "category": "phone",
+     "source": "data/providers/employer-synthetic.yaml",
+     "route": [
+      "alex",
+      "northwind_labs",
+      "nw_phone_stipend"
+     ]
+    },
+    {
+     "kind": "Stipend",
+     "id": "nw_wellness_stipend",
+     "name": "Wellness stipend",
+     "amount": 50,
+     "period": "monthly",
+     "category": "fitness",
+     "source": "data/providers/employer-synthetic.yaml",
+     "route": [
+      "alex",
+      "northwind_labs",
+      "nw_wellness_stipend"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "peacock_premium",
+   "from": "Peacock Premium (With Ads)",
+   "perks": [
+    {
+     "kind": "Service",
+     "id": "peacock_premium",
+     "name": "Peacock Premium (With Ads)",
+     "amount": null,
+     "period": null,
+     "category": "streaming",
+     "source": "data/providers/streaming-direct.yaml",
+     "route": [
+      "alex",
+      "peacock_premium"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "sjpl_card",
+   "from": "San Jos\u00e9 Public Library card",
+   "perks": [
+    {
+     "kind": "Service",
+     "id": "linkedin_learning",
+     "name": "LinkedIn Learning",
+     "amount": null,
+     "period": null,
+     "category": "learning",
+     "source": "data/providers/employer-synthetic.yaml",
+     "route": [
+      "alex",
+      "sjpl_card",
+      "linkedin_learning"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "oreilly_learning",
+     "name": "O'Reilly eBooks and videos",
+     "amount": null,
+     "period": null,
+     "category": "learning",
+     "source": "data/providers/sj-public-library.yaml",
+     "route": [
+      "alex",
+      "sjpl_card",
+      "oreilly_learning"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "great_courses",
+     "name": "The Great Courses (via Libby)",
+     "amount": null,
+     "period": null,
+     "category": "learning",
+     "source": "data/providers/sj-public-library.yaml",
+     "route": [
+      "alex",
+      "sjpl_card",
+      "great_courses"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "tutor_com",
+     "name": "Tutor.com",
+     "amount": null,
+     "period": null,
+     "category": "learning",
+     "source": "data/providers/sj-public-library.yaml",
+     "route": [
+      "alex",
+      "sjpl_card",
+      "tutor_com"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "library_ebooks",
+     "name": "eBooks and audiobooks (Libby)",
+     "amount": null,
+     "period": null,
+     "category": "reading",
+     "source": "data/providers/sj-public-library.yaml",
+     "route": [
+      "alex",
+      "sjpl_card",
+      "library_ebooks"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "spotify_premium",
+   "from": "Spotify Premium",
+   "perks": [
+    {
+     "kind": "Service",
+     "id": "spotify_premium",
+     "name": "Spotify Premium",
+     "amount": null,
+     "period": null,
+     "category": "music",
+     "source": "data/providers/streaming-direct.yaml",
+     "route": [
+      "alex",
+      "spotify_premium"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "walmart_plus",
+   "from": "Walmart+",
+   "perks": [
+    {
+     "kind": "Discount",
+     "id": "walmart_plus_fuel",
+     "name": "Fuel savings",
+     "amount": 0.1,
+     "period": null,
+     "category": "fuel",
+     "source": "data/providers/memberships.yaml",
+     "route": [
+      "alex",
+      "walmart_plus",
+      "walmart_plus_fuel"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "peacock_premium",
+     "name": "Peacock Premium (With Ads)",
+     "amount": null,
+     "period": null,
+     "category": "streaming",
+     "source": "data/providers/streaming-direct.yaml",
+     "route": [
+      "alex",
+      "walmart_plus",
+      "peacock_premium"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "walmart_free_delivery",
+     "name": "Walmart+ free delivery ($35+)",
+     "amount": null,
+     "period": null,
+     "category": "delivery",
+     "source": "data/providers/memberships.yaml",
+     "route": [
+      "alex",
+      "walmart_plus",
+      "walmart_free_delivery"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "ok": true,
+ "proposal_id": "bddf3325b6e7",
+ "preview": [
+  "create Service 'Gym membership at partner gyms' (user_service_gym_membership_at_partner_gyms) from northwind_labs, category fitness (you said 'gym')"
+ ],
+ "warnings": [
+  "item 1 (Service 'Gym membership at partner gyms'): category 'gym' mapped to existing category 'fitness'"
+ ],
+ "writes": "nothing yet",
+ "next": "ask the user each question first. Yes: call propose_perks again with that item's id set to existing_id and show the new preview. No: show this preview and confirm it after they say yes.",
+ "questions": [
+  {
+   "item": 1,
+   "name": "Gym membership at partner gyms",
+   "existing_id": "local_gym_membership",
+   "existing_name": "Neighborhood gym membership (synthetic)",
+   "you_pay_for_it": true,
+   "ask": "Is your current Neighborhood gym membership (synthetic) the same as the Gym membership at partner gyms from northwind_labs?",
+   "if_yes": "call propose_perks again with this item's id set to 'local_gym_membership' (links it, no new node)",
+   "if_no": "confirm this proposal as is"
+  }
+ ]
+}

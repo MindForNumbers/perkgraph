@@ -1,0 +1,77 @@
+{
+ "kind": "rental_car",
+ "covered": [
+  {
+   "held": true,
+   "product": "chase_sapphire_reserve",
+   "product_name": "Chase Sapphire Reserve",
+   "protection": "csr_rental_car",
+   "name": "Auto rental collision damage waiver",
+   "kind": "rental_car",
+   "limit": 75000,
+   "deductible": null,
+   "max_claims_per_year": null,
+   "coverage": "primary",
+   "conditions": null,
+   "notes": null,
+   "requires": "Decline the rental company's collision insurance and charge the entire rental cost to your card",
+   "pay_with": "chase_sapphire_reserve",
+   "route": [
+    "alex",
+    "chase_sapphire_reserve",
+    "csr_rental_car",
+    "rental_car"
+   ],
+   "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+   "as_of": "2026-12-05"
+  }
+ ],
+ "not_held": [
+  {
+   "held": false,
+   "product": "amex_platinum",
+   "product_name": "American Express Platinum Card",
+   "protection": "amex_plat_car_rental",
+   "name": "Car rental loss and damage insurance",
+   "kind": "rental_car",
+   "limit": null,
+   "deductible": null,
+   "max_claims_per_year": null,
+   "coverage": "secondary",
+   "conditions": "No liability coverage; not available in Australia, Italy or New Zealand",
+   "notes": null,
+   "requires": "Reserve and pay for the entire rental with the card; decline the rental company's CDW",
+   "pay_with": "amex_platinum",
+   "route": [
+    "amex_platinum",
+    "amex_plat_car_rental",
+    "rental_car"
+   ],
+   "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "as_of": "2026-10-27"
+  },
+  {
+   "held": false,
+   "product": "boa_premium_rewards",
+   "product_name": "Bank of America Premium Rewards",
+   "protection": "boa_pr_rental_car",
+   "name": "Auto rental collision damage waiver",
+   "kind": "rental_car",
+   "limit": null,
+   "deductible": null,
+   "max_claims_per_year": null,
+   "coverage": null,
+   "conditions": null,
+   "notes": "Page lists Auto Rental Collision Damage Waiver without limits; see BofA's benefits guide.",
+   "requires": "Pay for the rental with the card and decline the rental company's CDW",
+   "pay_with": "boa_premium_rewards",
+   "route": [
+    "boa_premium_rewards",
+    "boa_pr_rental_car",
+    "rental_car"
+   ],
+   "source_url": "https://www.bankofamerica.com/credit-cards/products/premium-rewards-credit-card/",
+   "as_of": "2026-12-05"
+  }
+ ]
+}

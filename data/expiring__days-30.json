@@ -1,0 +1,247 @@
+{
+ "items": [
+  {
+   "kind": "Credit",
+   "id": "csr_dining_credit",
+   "name": "Exclusive Tables dining credit",
+   "from_id": "chase_sapphire_reserve",
+   "from_name": "Chase Sapphire Reserve",
+   "period": "half_year",
+   "period_label": "2026-H2",
+   "amount": 150,
+   "used": 0,
+   "remaining": 150,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "unused",
+   "route": [
+    "alex",
+    "chase_sapphire_reserve",
+    "csr_dining_credit"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "csr_doordash_promos",
+   "name": "DoorDash promos",
+   "from_id": "chase_sapphire_reserve",
+   "from_name": "Chase Sapphire Reserve",
+   "period": "monthly",
+   "period_label": "2026-12",
+   "amount": 35,
+   "used": 15,
+   "remaining": 20,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "partly_used",
+   "route": [
+    "alex",
+    "chase_sapphire_reserve",
+    "csr_doordash_promos"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "csr_lyft_credit",
+   "name": "Lyft credit",
+   "from_id": "chase_sapphire_reserve",
+   "from_name": "Chase Sapphire Reserve",
+   "period": "monthly",
+   "period_label": "2026-12",
+   "amount": 10,
+   "used": 0,
+   "remaining": 10,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "unused",
+   "route": [
+    "alex",
+    "chase_sapphire_reserve",
+    "csr_lyft_credit"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "csr_peloton_credit",
+   "name": "Peloton membership credit",
+   "from_id": "chase_sapphire_reserve",
+   "from_name": "Chase Sapphire Reserve",
+   "period": "monthly",
+   "period_label": "2026-12",
+   "amount": 10,
+   "used": 0,
+   "remaining": 10,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "not_activated",
+   "route": [
+    "alex",
+    "chase_sapphire_reserve",
+    "csr_peloton_credit"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "csr_stubhub_credit",
+   "name": "StubHub / viagogo credit",
+   "from_id": "chase_sapphire_reserve",
+   "from_name": "Chase Sapphire Reserve",
+   "period": "half_year",
+   "period_label": "2026-H2",
+   "amount": 150,
+   "used": 0,
+   "remaining": 150,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "not_activated",
+   "route": [
+    "alex",
+    "chase_sapphire_reserve",
+    "csr_stubhub_credit"
+   ]
+  },
+  {
+   "kind": "Stipend",
+   "id": "nw_commuter",
+   "name": "Commuter benefit (pre-tax)",
+   "from_id": "northwind_labs",
+   "from_name": "Northwind Labs (synthetic example employer)",
+   "period": "monthly",
+   "period_label": "2026-12",
+   "amount": 325,
+   "used": 0,
+   "remaining": 325,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "no_usage_logged",
+   "route": [
+    "alex",
+    "northwind_labs",
+    "nw_commuter"
+   ]
+  },
+  {
+   "kind": "Stipend",
+   "id": "nw_fsa",
+   "name": "Health FSA",
+   "from_id": "northwind_labs",
+   "from_name": "Northwind Labs (synthetic example employer)",
+   "period": "annual",
+   "period_label": "2026",
+   "amount": 3200,
+   "used": 2100,
+   "remaining": 1100,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "partly_used",
+   "route": [
+    "alex",
+    "northwind_labs",
+    "nw_fsa"
+   ]
+  },
+  {
+   "kind": "Stipend",
+   "id": "nw_learning_budget",
+   "name": "Learning budget",
+   "from_id": "northwind_labs",
+   "from_name": "Northwind Labs (synthetic example employer)",
+   "period": "annual",
+   "period_label": "2026",
+   "amount": 1000,
+   "used": 250,
+   "remaining": 750,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "partly_used",
+   "route": [
+    "alex",
+    "northwind_labs",
+    "nw_learning_budget"
+   ]
+  },
+  {
+   "kind": "Stipend",
+   "id": "nw_phone_stipend",
+   "name": "Phone stipend",
+   "from_id": "northwind_labs",
+   "from_name": "Northwind Labs (synthetic example employer)",
+   "period": "monthly",
+   "period_label": "2026-12",
+   "amount": 50,
+   "used": 0,
+   "remaining": 50,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "no_usage_logged",
+   "route": [
+    "alex",
+    "northwind_labs",
+    "nw_phone_stipend"
+   ]
+  },
+  {
+   "kind": "Stipend",
+   "id": "nw_wellness_stipend",
+   "name": "Wellness stipend",
+   "from_id": "northwind_labs",
+   "from_name": "Northwind Labs (synthetic example employer)",
+   "period": "monthly",
+   "period_label": "2026-12",
+   "amount": 50,
+   "used": 0,
+   "remaining": 50,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "unused",
+   "route": [
+    "alex",
+    "northwind_labs",
+    "nw_wellness_stipend"
+   ]
+  }
+ ],
+ "at_stake_total": 2240,
+ "no_usage_logged": [
+  {
+   "kind": "Stipend",
+   "id": "nw_commuter",
+   "name": "Commuter benefit (pre-tax)",
+   "from_id": "northwind_labs",
+   "from_name": "Northwind Labs (synthetic example employer)",
+   "period": "monthly",
+   "period_label": "2026-12",
+   "amount": 325,
+   "used": 0,
+   "remaining": 325,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "no_usage_logged",
+   "route": [
+    "alex",
+    "northwind_labs",
+    "nw_commuter"
+   ]
+  },
+  {
+   "kind": "Stipend",
+   "id": "nw_phone_stipend",
+   "name": "Phone stipend",
+   "from_id": "northwind_labs",
+   "from_name": "Northwind Labs (synthetic example employer)",
+   "period": "monthly",
+   "period_label": "2026-12",
+   "amount": 50,
+   "used": 0,
+   "remaining": 50,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "no_usage_logged",
+   "route": [
+    "alex",
+    "northwind_labs",
+    "nw_phone_stipend"
+   ]
+  }
+ ]
+}

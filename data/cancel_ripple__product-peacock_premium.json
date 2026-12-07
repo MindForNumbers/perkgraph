@@ -1,0 +1,48 @@
+{
+ "item": "peacock_premium",
+ "lost": [],
+ "still_covered": [
+  {
+   "kind": "Service",
+   "id": "peacock_premium",
+   "name": "Peacock Premium (With Ads)",
+   "status": "still_covered",
+   "lost_routes": [
+    [
+     "alex",
+     "peacock_premium"
+    ]
+   ],
+   "remaining_routes": [
+    [
+     "alex",
+     "walmart_plus",
+     "peacock_premium"
+    ]
+   ],
+   "you_use": "monthly",
+   "last_used": "2026-11-16",
+   "annual_amount": null
+  }
+ ],
+ "stops_paying": [
+  {
+   "kind": "Cost",
+   "id": "peacock_premium",
+   "name": "Peacock Premium (With Ads)",
+   "status": "stops_paying",
+   "lost_routes": [
+    [
+     "alex",
+     "peacock_premium"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 155.88
+  }
+ ],
+ "annual_saving": 155.88,
+ "unknown_costs": []
+}

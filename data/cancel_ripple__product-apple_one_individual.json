@@ -1,0 +1,107 @@
+{
+ "item": "apple_one_individual",
+ "lost": [
+  {
+   "kind": "Service",
+   "id": "apple_arcade",
+   "name": "Apple Arcade",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "apple_one_individual",
+     "apple_arcade"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "icloud_plus_50gb",
+   "name": "iCloud+ 50GB",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "apple_one_individual",
+     "icloud_plus_50gb"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": "daily",
+   "last_used": "2026-12-05",
+   "annual_amount": null
+  }
+ ],
+ "still_covered": [
+  {
+   "kind": "Service",
+   "id": "apple_music",
+   "name": "Apple Music",
+   "status": "still_covered",
+   "lost_routes": [
+    [
+     "alex",
+     "apple_one_individual",
+     "apple_music"
+    ]
+   ],
+   "remaining_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "apple_music"
+    ]
+   ],
+   "you_use": "daily",
+   "last_used": "2026-12-05",
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "apple_tv",
+   "name": "Apple TV",
+   "status": "still_covered",
+   "lost_routes": [
+    [
+     "alex",
+     "apple_one_individual",
+     "apple_tv"
+    ]
+   ],
+   "remaining_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "apple_tv"
+    ]
+   ],
+   "you_use": "weekly",
+   "last_used": "2026-12-02",
+   "annual_amount": null
+  }
+ ],
+ "stops_paying": [
+  {
+   "kind": "Cost",
+   "id": "apple_one_individual",
+   "name": "Apple One Individual",
+   "status": "stops_paying",
+   "lost_routes": [
+    [
+     "alex",
+     "apple_one_individual"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 204.0
+  }
+ ],
+ "annual_saving": 204.0,
+ "unknown_costs": []
+}

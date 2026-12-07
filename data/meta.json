@@ -1,0 +1,33 @@
+{
+ "exported_at": "2026-12-07T03:07:06+00:00",
+ "today": "2026-12-05",
+ "files": [
+  "am_i_covered__kind-rental_car",
+  "am_i_covered__kind-travel",
+  "best_setup",
+  "best_setup__goal-fewest_products",
+  "best_setup__goal-keep_favorites",
+  "best_setup__goal-save_most",
+  "best_setup__goal-travel",
+  "cancel_ripple__product-apple_one_individual",
+  "cancel_ripple__product-peacock_premium",
+  "cancel_ripple__product-verizon_unlimited_plus",
+  "cancel_ripple__product-walmart_plus",
+  "duplicates",
+  "expiring__days-120",
+  "expiring__days-30",
+  "keep_or_cancel__goal-fewest_products",
+  "keep_or_cancel__goal-keep_favorites",
+  "keep_or_cancel__goal-save_most",
+  "keep_or_cancel__goal-travel",
+  "my_perks",
+  "nodes",
+  "plan_event__event-hawaii_trip_2027",
+  "propose_perks__sample",
+  "propose_perks__sample_linked",
+  "query_text__file-q1_duplicates",
+  "sample_guide",
+  "summary",
+  "weekly_brief"
+ ]
+}

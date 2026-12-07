@@ -1,0 +1,64 @@
+{
+ "goal": "travel",
+ "drop": [
+  {
+   "item": "peacock_premium",
+   "name": "Peacock Premium (With Ads)",
+   "score": -155.88,
+   "annual_fee": 155.88,
+   "replace": [],
+   "saving": 155.88,
+   "loses": []
+  },
+  {
+   "item": "apple_one_individual",
+   "name": "Apple One Individual",
+   "score": -153.0,
+   "annual_fee": 204.0,
+   "replace": [
+    {
+     "service": "iCloud+ 50GB",
+     "annual": 11.88,
+     "text": "replace with iCloud+ 50GB at $11.88/yr"
+    }
+   ],
+   "saving": 192.12,
+   "loses": []
+  },
+  {
+   "item": "disney_hulu_espn_select_ads",
+   "name": "Disney+, Hulu, ESPN Select Bundle (With Ads)",
+   "score": -132.38,
+   "annual_fee": 144.0,
+   "replace": [],
+   "saving": 144.0,
+   "loses": [
+    "Disney+ (With Ads) (rarely)",
+    "Hulu (With Ads) (rarely)"
+   ]
+  },
+  {
+   "item": "spotify_premium",
+   "name": "Spotify Premium",
+   "score": -125.95,
+   "annual_fee": 155.88,
+   "replace": [],
+   "saving": 155.88,
+   "loses": [
+    "Spotify Premium (rarely)"
+   ]
+  }
+ ],
+ "kept_to_avoid_losing": [
+  {
+   "item": "walmart_plus",
+   "name": "Walmart+",
+   "score": -53.37,
+   "why": "last remaining route to Peacock Premium (With Ads), which you use monthly"
+  }
+ ],
+ "annual_cost_today": 2536.64,
+ "annual_cost_after": 1888.76,
+ "annual_saving": 647.88,
+ "unpriced_items": []
+}

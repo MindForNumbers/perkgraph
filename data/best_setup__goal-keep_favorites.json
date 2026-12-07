@@ -1,0 +1,42 @@
+{
+ "goal": "keep_favorites",
+ "drop": [
+  {
+   "item": "peacock_premium",
+   "name": "Peacock Premium (With Ads)",
+   "score": -77.94,
+   "annual_fee": 155.88,
+   "replace": [],
+   "saving": 155.88,
+   "loses": []
+  },
+  {
+   "item": "disney_hulu_espn_select_ads",
+   "name": "Disney+, Hulu, ESPN Select Bundle (With Ads)",
+   "score": -60.38,
+   "annual_fee": 144.0,
+   "replace": [],
+   "saving": 144.0,
+   "loses": [
+    "Disney+ (With Ads) (rarely)",
+    "Hulu (With Ads) (rarely)"
+   ]
+  },
+  {
+   "item": "spotify_premium",
+   "name": "Spotify Premium",
+   "score": -48.01,
+   "annual_fee": 155.88,
+   "replace": [],
+   "saving": 155.88,
+   "loses": [
+    "Spotify Premium (rarely)"
+   ]
+  }
+ ],
+ "kept_to_avoid_losing": [],
+ "annual_cost_today": 2536.64,
+ "annual_cost_after": 2080.88,
+ "annual_saving": 455.76,
+ "unpriced_items": []
+}

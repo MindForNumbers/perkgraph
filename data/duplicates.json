@@ -1,0 +1,214 @@
+{
+ "paid": [
+  {
+   "kind": "Service",
+   "id": "apple_music",
+   "name": "Apple Music",
+   "status": "paid_duplicate",
+   "keep": {
+    "annual_cost": 0.0,
+    "item": "chase_sapphire_reserve",
+    "item_name": "Chase Sapphire Reserve",
+    "overlap_cost": 0.0,
+    "route": [
+     "alex",
+     "chase_sapphire_reserve",
+     "apple_music"
+    ],
+    "via": [
+     "HAS",
+     "INCLUDES"
+    ],
+    "via_product": null
+   },
+   "redundant": [
+    {
+     "annual_cost": 204.0,
+     "item": "apple_one_individual",
+     "item_name": "Apple One Individual",
+     "overlap_cost": 204.0,
+     "route": [
+      "alex",
+      "apple_one_individual",
+      "apple_music"
+     ],
+     "via": [
+      "PAYS_FOR",
+      "CONTAINS"
+     ],
+     "via_product": "verizon_unlimited_plus"
+    }
+   ],
+   "annual_waste": 204.0
+  },
+  {
+   "kind": "Service",
+   "id": "apple_tv",
+   "name": "Apple TV",
+   "status": "paid_duplicate",
+   "keep": {
+    "annual_cost": 0.0,
+    "item": "chase_sapphire_reserve",
+    "item_name": "Chase Sapphire Reserve",
+    "overlap_cost": 0.0,
+    "route": [
+     "alex",
+     "chase_sapphire_reserve",
+     "apple_tv"
+    ],
+    "via": [
+     "HAS",
+     "INCLUDES"
+    ],
+    "via_product": null
+   },
+   "redundant": [
+    {
+     "annual_cost": 204.0,
+     "item": "apple_one_individual",
+     "item_name": "Apple One Individual",
+     "overlap_cost": 204.0,
+     "route": [
+      "alex",
+      "apple_one_individual",
+      "apple_tv"
+     ],
+     "via": [
+      "PAYS_FOR",
+      "CONTAINS"
+     ],
+     "via_product": "verizon_unlimited_plus"
+    }
+   ],
+   "annual_waste": 204.0
+  },
+  {
+   "kind": "Service",
+   "id": "peacock_premium",
+   "name": "Peacock Premium (With Ads)",
+   "status": "paid_duplicate",
+   "keep": {
+    "annual_cost": 0.0,
+    "item": "walmart_plus",
+    "item_name": "Walmart+",
+    "overlap_cost": 0.0,
+    "route": [
+     "alex",
+     "walmart_plus",
+     "peacock_premium"
+    ],
+    "via": [
+     "HAS",
+     "INCLUDES"
+    ],
+    "via_product": null
+   },
+   "redundant": [
+    {
+     "annual_cost": 155.88,
+     "item": "peacock_premium",
+     "item_name": "Peacock Premium (With Ads)",
+     "overlap_cost": 155.88,
+     "route": [
+      "alex",
+      "peacock_premium"
+     ],
+     "via": [
+      "PAYS_FOR"
+     ],
+     "via_product": null
+    }
+   ],
+   "annual_waste": 155.88
+  }
+ ],
+ "free_overlaps": [
+  {
+   "kind": "Service",
+   "id": "headspace",
+   "name": "Headspace",
+   "status": "covered_twice_nothing_to_cancel",
+   "keep": {
+    "annual_cost": 0.0,
+    "item": "kaiser_health_plan",
+    "item_name": "Kaiser Permanente health plan (member extras)",
+    "overlap_cost": 0.0,
+    "route": [
+     "alex",
+     "kaiser_health_plan",
+     "headspace"
+    ],
+    "via": [
+     "HAS",
+     "INCLUDES"
+    ],
+    "via_product": null
+   },
+   "redundant": [
+    {
+     "annual_cost": 0.0,
+     "item": "northwind_labs",
+     "item_name": "Northwind Labs (synthetic example employer)",
+     "overlap_cost": 0.0,
+     "route": [
+      "alex",
+      "northwind_labs",
+      "headspace"
+     ],
+     "via": [
+      "WORKS_AT",
+      "PROVIDES"
+     ],
+     "via_product": null
+    }
+   ],
+   "annual_waste": 0.0
+  },
+  {
+   "kind": "Service",
+   "id": "linkedin_learning",
+   "name": "LinkedIn Learning",
+   "status": "covered_twice_nothing_to_cancel",
+   "keep": {
+    "annual_cost": 0.0,
+    "item": "northwind_labs",
+    "item_name": "Northwind Labs (synthetic example employer)",
+    "overlap_cost": 0.0,
+    "route": [
+     "alex",
+     "northwind_labs",
+     "linkedin_learning"
+    ],
+    "via": [
+     "WORKS_AT",
+     "PROVIDES"
+    ],
+    "via_product": null
+   },
+   "redundant": [
+    {
+     "annual_cost": 0.0,
+     "item": "sjpl_card",
+     "item_name": "San Jos\u00e9 Public Library card",
+     "overlap_cost": 0.0,
+     "route": [
+      "alex",
+      "sjpl_card",
+      "linkedin_learning"
+     ],
+     "via": [
+      "HAS",
+      "INCLUDES"
+     ],
+     "via_product": null
+    }
+   ],
+   "annual_waste": 0.0
+  }
+ ],
+ "redundant_routes": {
+  "apple_one_individual": 204.0,
+  "peacock_premium": 155.88
+ },
+ "annual_waste_total": 359.88
+}

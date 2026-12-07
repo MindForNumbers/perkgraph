@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "proposal_id": "3e32c2bcfca1",
+ "preview": [
+  "link Service 'Gym membership at partner gyms' (local_gym_membership) from northwind_labs"
+ ],
+ "warnings": [
+  "item 1 (Service 'Gym membership at partner gyms'): matches existing service 'local_gym_membership'; will link it, not create a new node",
+  "item 1 (Service 'Gym membership at partner gyms'): category 'gym' mapped to existing category 'fitness'"
+ ],
+ "writes": "nothing yet",
+ "next": "show the preview to the user; call confirm_perks(proposal_id) only after they confirm"
+}
