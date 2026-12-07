@@ -148,12 +148,20 @@ main:has(.ember-fab) { padding-bottom: 120px; }
 .bubble-close { flex-shrink: 0; width: 44px; height: 44px; margin: -10px 0 -10px 0; border: 0; border-radius: 0 16px 0 12px;
   background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
 .bubble-close:hover { background: rgba(26,10,6,0.08); }
-.orb { position: relative; width: 56px; height: 56px; display: block; flex-shrink: 0; }
+.orb { position: relative; width: 44px; height: 44px; display: block; flex-shrink: 0; padding: 0; border: 0;
+  border-radius: 50%; background: transparent; cursor: pointer; }
+.orb:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .orb > span { position: absolute; border-radius: 50%; }
-.orb .core { inset: 13px; background: var(--ember); box-shadow: 0 0 0 6px rgba(234,90,46,0.16), 0 0 24px #EA5A2E; }
-.orb .s1 { left: 4px; top: 9px; width: 6px; height: 6px; background: #FFD08A; }
-.orb .s2 { right: 3px; top: 24px; width: 5px; height: 5px; background: #FFD08A; }
-.orb .s3 { left: 22px; bottom: 2px; width: 5px; height: 5px; background: #FFD08A; }
+.orb .core { inset: 9px; background: var(--ember); box-shadow: 0 0 0 5px rgba(234,90,46,0.16), 0 0 20px #EA5A2E; }
+.orb .s1 { left: 2px; top: 6px; width: 5px; height: 5px; background: #FFD08A; }
+.orb .s2 { right: 1px; top: 18px; width: 4px; height: 4px; background: #FFD08A; }
+.orb .s3 { left: 17px; bottom: 1px; width: 4px; height: 4px; background: #FFD08A; }
+/* Motion only for people who haven't asked for less: the bubble fades in, and out when it collapses to the orb. */
+@media (prefers-reduced-motion: no-preference) {
+  .ember-fab .bubble { animation: bubble-in 200ms ease-out; transition: opacity 200ms ease, transform 200ms ease; }
+  .ember-fab .bubble.leaving { opacity: 0; transform: translateX(8px); }
+  @keyframes bubble-in { from { opacity: 0; transform: translateX(8px); } }
+}
 
 /* States */
 .notice { padding: 14px 16px; border-radius: 14px; background: var(--surface2); font-size: 14px; line-height: 1.5; color: var(--text2); }

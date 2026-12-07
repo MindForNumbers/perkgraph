@@ -292,10 +292,10 @@ function openEmber(ask, trigger) {
     h('div', { class: 'ember-head' }, h('span', { class: 'orb-sm', 'aria-hidden': 'true' }),
       h('div', { class: 'ember-titles' }, h('h2', { id: 'ember-title', class: 'ember-name', tabindex: '-1' }, 'Ember'), h('span', { class: 'fine' }, 'Answers only from your graph')),
       h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close Ember', onclick: closeEmber }, '✕')),
-    h('div', { class: 'you-say' }, ask.q),
+    ask.q ? h('div', { class: 'you-say' }, ask.q) : null,
     h('div', { class: 'ember-say' }, h('span', { class: 'orb-xs', 'aria-hidden': 'true' }),
       h('div', { class: 'bubble-ember stack-sm' }, ask.a.filter(Boolean).map((p) => h('p', null, p)))),
-    h('section', { class: 'ember-path', 'aria-labelledby': 'ember-path' },
+    ask.routes && ask.routes.length ? h('section', { class: 'ember-path', 'aria-labelledby': 'ember-path' },
       h('h3', { id: 'ember-path', class: 'label sm' }, 'The path behind this'),
       ask.routes.map((r) => {
         const k = ROUTE_LINE[r.kind] ? r.kind : 'plain';
@@ -303,7 +303,7 @@ function openEmber(ask, trigger) {
           h('ol', { class: `path-list trail-${k}` }, [who, ...r.via, r.target || ask.target].map((x) => h('li', null, fullText(x)))));
       }),
       sourceLine(ask.ids || ask.routes.flatMap((r) => r.ids || [])),
-      h('p', { class: 'mono fine' }, `Called ${ask.tool} on graph.rl`)),
+      h('p', { class: 'mono fine' }, `Called ${ask.tool} on graph.rl`)) : null,
     ask.follow && ask.follow.length ? h('div', { class: 'stack-sm' }, h('span', { class: 'label sm' }, 'Ask next'),
       ask.follow.map((f) => h('button', { type: 'button', class: 'follow', onclick: () => openEmber(f.ask()) }, f.label))) : null,
     h('div', { class: 'ember-foot' },
@@ -940,9 +940,13 @@ function behind(q) {
   return h('details', { class: 'behind' }, h('summary', null, 'See the graph behind this'),
     h('p', { class: 'fine' }, q.file), h('pre', null, q.cypher.trim()));
 }
-/* Ember's launcher on the Summary: the orb always; its nudge bubble at most once per browser session, with a close
-   button. sessionStorage can throw (blocked storage, some private modes): then it's remembered for this page load. */
+/* Ember's launcher on the Summary: a 44px orb ("Ask Ember") that opens the Ember panel with an intro. On the first
+   Summary of a browser session (wide screens only) the orb also carries a nudge bubble. A fixed bubble covers whatever
+   scrolls under it, so it collapses to the orb after 8 s, on the first scroll or on close, whichever comes first, and
+   is never shown again that session. sessionStorage can throw (blocked storage, some private modes): then it's
+   remembered for this page load only. */
 const NUDGE_KEY = 'perkgraph.ember-nudge';
+const NUDGE_MS = 8000;
 let nudgeSeenHere = false;
 function nudgeSeen() {
   try { return nudgeSeenHere || sessionStorage.getItem(NUDGE_KEY) != null; } catch { return nudgeSeenHere; }
@@ -951,16 +955,43 @@ function markNudge(value) {
   nudgeSeenHere = true;
   try { sessionStorage.setItem(NUDGE_KEY, value); } catch { /* remembered in memory only */ }
 }
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EMBER_INTRO = {
+  a: ["I'm Ember. I answer only from your graph, and every finding I give you comes with the path that proves it.",
+      ['Got a benefits guide from work? ', h('a', { href: '#/add-guide' }, 'Add a benefits guide'),
+       " and I'll check it for overlaps with what you already have."]],
+};
 function emberFab() {
   const show = !nudgeSeen() && !matchMedia('(max-width: 760px)').matches;     // narrow screens: the orb only
   if (show) markNudge('shown');
-  const orb = h('a', { class: 'orb', href: '#/add-guide', 'aria-label': 'Ember: add a benefits guide' },
+  let timer = null;                                         // set while the bubble is up
+  const orb = h('button', { type: 'button', class: 'orb', 'aria-label': 'Ask Ember',
+    onclick: (ev) => { collapse(); openEmber(EMBER_INTRO, ev.currentTarget); } },
     h('span', { class: 'core' }), h('span', { class: 's1' }), h('span', { class: 's2' }), h('span', { class: 's3' }));
-  const bubble = show ? h('div', { class: 'bubble', role: 'note' },
+  if (!show) return h('div', { class: 'ember-fab' }, orb);
+
+  const y0 = window.scrollY;                                 // the page (window) is what scrolls under the bubble
+  const onScroll = () => { if (Math.abs(window.scrollY - y0) > 8) collapse('scrolled'); };   // not a reset to the top
+  const bubble = h('div', { class: 'bubble', role: 'note' },
     h('a', { href: '#/add-guide' }, "Got a benefits guide from work? Paste it and I'll check for overlaps."),
-    h('button', { type: 'button', class: 'bubble-close', 'aria-label': "Dismiss Ember's tip", onclick: () => {
-      markNudge('dismissed'); bubble.remove(); orb.focus();
-    } }, '✕')) : null;
+    h('button', { type: 'button', class: 'bubble-close', 'aria-label': "Dismiss Ember's tip",
+      onclick: () => { collapse('dismissed'); orb.focus(); } }, '✕'));
+  function collapse(why) {
+    if (timer == null) return;                              // already collapsed
+    clearTimeout(timer); timer = null;
+    window.removeEventListener('scroll', onScroll);
+    if (why) markNudge(why);
+    const hadFocus = bubble.contains(document.activeElement);
+    if (reducedMotion() || !bubble.isConnected) bubble.remove();
+    else {
+      bubble.classList.add('leaving');
+      bubble.addEventListener('transitionend', () => bubble.remove(), { once: true });
+      setTimeout(() => bubble.remove(), 400);               // in case transitionend never fires
+    }
+    if (hadFocus && orb.isConnected) orb.focus();
+  }
+  timer = setTimeout(() => collapse('timed out'), NUDGE_MS);
+  window.addEventListener('scroll', onScroll, { passive: true });
   return h('div', { class: 'ember-fab' }, bubble, orb);
 }
 function moveCard({ title, amount, amountClass, body, routes, target, src, ask }) {

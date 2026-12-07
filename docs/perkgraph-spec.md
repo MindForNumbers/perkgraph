@@ -234,7 +234,9 @@ AI does language, the graph does facts; every claim carries its path. Never canc
 - Watcher: weekly brief (activate, use-by, renewals, money found), timed by nudge_style.
 - Advisor: "Am I covered if I rent a car in Hawaii?", "Should I keep Walmart+?" — answers with paths.
 - What-if: question 8, including "try this Stack on my graph".
-UI: Ember orb on every screen, at most one nudge per screen, backs off when dismissed.
+UI: Ember orb on every screen (44px, "Ask Ember": opens Ember with a short intro). One nudge bubble per browser
+session, on the first Summary only; it collapses to the orb after 8 s, on the first scroll or on close, and never
+returns that session. Motion only when prefers-reduced-motion allows it.
 Layers: (1) MCP tools for Claude Desktop/Code — core demo, no key needed; (2) optional in-app chat with a model key from
 env (README names provider, model, where to enter key; video shows it working).
 
