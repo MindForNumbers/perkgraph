@@ -62,10 +62,30 @@ def test_every_reason_text_states_its_points(conn):
                     continue
                 assert m, where
                 assert m.group(1) == ("+" if pts > 0 else "−"), where
-                assert "$" + m.group(2) == core.money(abs(pts)), where
+                assert "$" + m.group(2) in (core.money(abs(pts)), core.money_exact(abs(pts))), where
 
 
 def test_keep_favorites_fee_is_weighted_in_its_text(conn):
     fav = core.keep_or_cancel(conn, goal="keep_favorites", item="apple_one_individual")[0]
     fee = fav["reasons"][[r["points"] for r in fav["reasons"]].index(-90)]
     assert fee["text"] == "−$90: $180/yr fee, weighted ½ when keeping favorites"
+
+
+def test_weighted_fee_text_multiplies_out_to_its_points(conn):
+    """"−$77.94: $155.88/yr fee, weighted ½" — the stated fee times the stated weight is the stated points."""
+    pat = re.compile(r"^−\$([\d,.]+): \$([\d,.]+)/yr fee, weighted (¼|½|¾|×[\d.]+)")
+    frac = {"¼": 0.25, "½": 0.5, "¾": 0.75}
+    seen = 0
+    for goal in core.GOALS:
+        for it in core.keep_or_cancel(conn, goal=goal):
+            for r in it["reasons"]:
+                m = pat.match(r["text"])
+                if not m:
+                    continue
+                seen += 1
+                lead, fee = (float(m.group(i).replace(",", "")) for i in (1, 2))
+                w = frac.get(m.group(3)) or float(m.group(3)[1:])
+                where = (goal, it["item"], r["text"])
+                assert abs(lead - abs(r["points"])) < 0.005, where
+                assert abs(fee * w - lead) < 0.005, where
+    assert seen

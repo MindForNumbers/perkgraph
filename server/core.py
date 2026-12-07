@@ -65,6 +65,11 @@ def money(x: float) -> str:
     return f"${x:,.0f}" if float(x).is_integer() or abs(x) >= 100 else f"${x:,.2f}"
 
 
+def money_exact(x: float) -> str:
+    """Like money(), but keeps cents at any size: for sentences whose numbers must multiply out."""
+    return f"${x:,.0f}" if float(x).is_integer() else f"${x:,.2f}"
+
+
 # Q1 ------------------------------------------------------------------------------------------------------------------
 def duplicates(conn, person: str | None = None) -> dict:
     rows = run(conn, "q1_duplicates", person=person or me())
@@ -131,7 +136,8 @@ def _reason(r: dict, w: dict, goal: str | None = None) -> tuple[float, str, str 
             return -pts, f"−{money(amt)}/yr fee", None
         weight = _FRACTION.get(w["fee"], f"×{w['fee']:g}")
         when = f" when {GOAL_WHEN[goal]}" if goal in GOAL_WHEN else ""
-        return -pts, f"−{money(pts)}: {money(amt)}/yr fee, weighted {weight}{when}", None
+        # to the cent (money() rounds to whole dollars over $100), so fee × weight visibly equals the points
+        return -pts, f"−{money_exact(pts)}: {money_exact(amt)}/yr fee, weighted {weight}{when}", None
     if r["reason"] == "credit":
         if r["needs_activation"] and not r["activated"]:
             return 0.0, f"$0 {name}: not activated", None
