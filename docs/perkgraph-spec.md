@@ -310,14 +310,17 @@ Curated provider data lives in `data/providers/*.yaml` (one file per provider, e
 importer MERGEs into graph.rl. Synthetic persona in `data/persona.yaml`; example Stacks in `data/stacks.yaml`.
 What-if never writes to graph.rl: it computes over query results in Python with the hypothetical holdings.
 
-## UI (one page; reuse Tapin's visual design)
-Light mode default, dark option, color themes (Ember coral→pink default), gradient accents only, Bricolage Grotesque +
-DM Sans, line icons. Plain-language findings first; path/Cypher behind "See the graph behind this".
+## UI (one page)
+Hearth palette: paper #FAF7F2, ink #1C1917, savings green #17704A, deadline amber #9A5600, problem brick #A12D1E.
+Ember's coral→amber gradient appears only on Ember (orb, bubbles, "Ask Ember" dots); buttons are solid ink.
+Type: Bricolage Grotesque (display) + DM Sans (body), tabular digits. Mockups: `docs/design/`; `web/` implements them.
+Plain-language findings first; path/Cypher behind "See the graph behind this".
 Screens (priority):
-- MUST: Summary ("Save $648/yr · Use $2,240 by Dec 31": best setup saving · at stake, two numbers never summed), Duplicates (each with both paths + annual cost),
-  Use it or lose it (deadline timeline), Cancel ripple (pick a product → lost vs still-covered), Ask Ember (orb + chat),
-  Keep or cancel (score with reasons + goal switcher), Paste benefits guide (Intake).
-- SHOULD: What-if (before/after), Life event checklist (trip), Weekly brief, Your perks (grouped by source),
+- MUST (built): Summary ("Save $648/yr · Use $2,240 by Dec 31": best setup saving · at stake, two numbers never summed), Duplicates (each with both paths + annual cost),
+  Use it or lose it (deadline timeline), Cancel ripple (pick a product → lost vs still-covered),
+  Keep or cancel (score with reasons + goal switcher), Paste benefits guide (Intake), Hawaii trip (life event
+  checklist), Ember side panel (orb → answer with its path and sources).
+- SHOULD: What-if (before/after), Weekly brief, Your perks (grouped by source),
   "Am I covered?" checker, Your perk year (Wrapped).
 - COULD: Stacks feed (example stacks, match %, "Try on my graph"), Product value vs fee chart, graph visualization.
 
