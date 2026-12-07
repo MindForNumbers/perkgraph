@@ -31,14 +31,14 @@ a{color:#A12D1E}a:hover{color:#7A2316}
 <article style="display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E5DED4">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: baseline">
 <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 700">Apple TV and Apple Music</h2>
-<span style="font-weight: 700; font-size: 18px; color: #17704A">$180/yr wasted</span>
+<span style="font-weight: 700; font-size: 18px; color: #17704A">$204/yr wasted</span>
 </div>
 <dc-import name="Route" routes="{{appleRoutes}}" target="Apple TV, Apple Music" hint-size="100%,176px"></dc-import>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; font-size: 13px; line-height: 1.45">
 <span style="color: #35503F">Included with your card. Activated Mar 2025.</span>
 <span style="color: #7A2316">Billed through Verizon Unlimited Plus. Counted once, though it overlaps on two services.</span>
 </div>
-<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #625A52">Source: <a href="https://espanol.verizon.com/support/apple-one-perk-faqs/" style="color: #44403C; text-decoration: underline">Verizon Apple One perk FAQ</a> ($15/mo) · <a href="https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve" style="color: #44403C; text-decoration: underline">Chase Sapphire Reserve benefits</a> · as of Dec 5, 2026</p>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #625A52">Source: <a href="https://www.verizon.com/plans/perks/" style="color: #44403C; text-decoration: underline">Verizon plan perks</a> ($17/mo) · <a href="https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve" style="color: #44403C; text-decoration: underline">Chase Sapphire Reserve benefits</a> · as of Dec 5–6, 2026</p>
 <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
 <a href="CancelRipple.dc.html" style="min-height: 44px; padding: 0 16px; border-radius: 12px; background: #1C1917; color: #FAF7F2; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; text-decoration: none">Check what cancelling loses</a>
 <span style="font-size: 13px; color: #625A52">Apple One also includes iCloud+ 50GB, which you use daily.</span>
@@ -90,8 +90,8 @@ class Component extends DCLogic {
   asks() {
     return {
       apple: { q: 'Why drop Apple One?', tool: 'duplicates()', target: 'Apple TV, Apple Music',
-        a: ['Your Chase Sapphire Reserve already includes Apple TV and Apple Music, so the $15/mo Apple One add-on pays for them a second time.',
-            'The one part you use that the card doesn\u2019t cover is iCloud+ 50GB. On its own it\u2019s $0.99/mo, so you save $168 a year.'],
+        a: ['Your Chase Sapphire Reserve already includes Apple TV and Apple Music, so the $17/mo Apple One add-on pays for them a second time.',
+            'The one part you use that the card doesn\u2019t cover is iCloud+ 50GB. On its own it\u2019s $0.99/mo, so you save $192 a year.'],
         routes: [{ kind: 'keep', label: 'KEEP · FREE WITH YOUR CARD', via: ['Chase Sapphire Reserve'] }, { kind: 'paid', label: 'PAID · $15/MO', via: ['Verizon Unlimited Plus', 'Apple One add-on'] }],
         follow: [{ label: 'And Peacock?', key: 'peacock' }] },
       peacock: { q: 'Why cancel my Peacock subscription?', tool: 'duplicates()', target: 'Peacock Premium',

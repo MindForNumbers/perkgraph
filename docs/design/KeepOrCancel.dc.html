@@ -70,7 +70,7 @@ class Component extends DCLogic {
   asks() {
     return {
       apple_one: { q: 'Why is Apple One "consider cancelling"?', tool: 'keep_or_cancel()', target: 'Apple TV, Apple Music',
-        a: ['With the goal Save the most, it scores \u2212$135: the $180 fee against $45 for iCloud+ 50GB, which you use daily.',
+        a: ['With the goal Save the most, it scores \u2212$153: the $204 fee against $51 for iCloud+ 50GB, which you use daily.',
             'Apple TV and Apple Music add nothing here, because your Chase Sapphire Reserve already covers them.'],
         routes: [{ kind: 'keep', label: 'ALREADY COVERED', via: ['Chase Sapphire Reserve'] }, { kind: 'paid', label: 'PAID AGAIN · $15/MO', via: ['Verizon Unlimited Plus', 'Apple One add-on'] }],
         follow: [{ label: 'Is my card worth its fee?', key: 'csr' }] },
@@ -93,7 +93,7 @@ class Component extends DCLogic {
     const N = null;
     const data = [
       { id: 'peacock', name: 'Peacock Premium (direct)', sub: '$12.99/mo · also via Walmart+', s: [-155.88, -77.94, -155.88, -205.88] },
-      { id: 'apple_one', name: 'Apple One (Verizon add-on)', sub: '$15/mo · Apple TV and Music also via your card', s: [-135, 0, -135, -162.5] },
+      { id: 'apple_one', name: 'Apple One (Verizon add-on)', sub: '$17/mo · Apple TV and Music also via your card', s: [-153, 0, -153, -177.5] },
       { id: 'disney', name: 'Disney+, Hulu, ESPN (Verizon add-on)', sub: '$12/mo · not used in 112 days', s: [-132.38, -60.38, -132.38, -185.29] },
       { id: 'spotify', name: 'Spotify Premium', sub: '$12.99/mo · not used in 95 days', s: [-125.95, -48.01, -125.95, -183.43] },
       { id: 'walmart', name: 'Walmart+', sub: '$98/yr · your only free route to Peacock', s: [-53.37, -4.37, -53.37, -114.52] },
@@ -141,8 +141,8 @@ class Component extends DCLogic {
     const half = g === 1;
     const why = {
       apple_one: [
-        { text: half ? '−$90 fee (weighs half when keeping favorites)' : '−$180/yr fee', path: 'Alex → Verizon Unlimited Plus → Apple One' },
-        { text: half ? '+$90 iCloud+ 50GB, a favorite (used daily)' : '+$45 iCloud+ 50GB, you use it daily', path: 'Alex → Apple One → iCloud+ 50GB' },
+        { text: half ? '−$102 fee (weighs half when keeping favorites)' : '−$204/yr fee', path: 'Alex → Verizon Unlimited Plus → Apple One' },
+        { text: half ? '+$102 iCloud+ 50GB, a favorite (used daily)' : '+$51 iCloud+ 50GB, you use it daily', path: 'Alex → Apple One → iCloud+ 50GB' },
         { text: '$0 Apple TV: also via Chase Sapphire Reserve', path: 'Alex → Chase Sapphire Reserve → Apple TV' },
         { text: '$0 Apple Music: also via Chase Sapphire Reserve', path: 'Alex → Chase Sapphire Reserve → Apple Music' },
         { text: '$0 Apple Arcade: not used', path: 'Alex → Apple One → Apple Arcade' }
@@ -162,7 +162,7 @@ class Component extends DCLogic {
     };
     const srcOf = {
       peacock: 'peacocktv.com, $12.99/mo, as of Dec 5, 2026',
-      apple_one: 'Verizon Apple One perk FAQ, $15/mo, as of Dec 5, 2026',
+      apple_one: 'Verizon plan perks, $17/mo, as of Dec 6, 2026',
       disney: 'verizon.com Disney add-on, $12/mo, as of Dec 5, 2026',
       spotify: 'spotify.com, as of Oct 27, 2026',
       walmart: 'walmart.com/plus, $98/yr, as of Oct 23, 2026',

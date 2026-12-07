@@ -64,16 +64,16 @@ paid:
       via_product: null
     redundant:
       - [1 items, each]
-        annual_cost: number (180.0)
+        annual_cost: number (204.0)
         item: string ("apple_one_individual")
         item_name: string ("Apple One Individual")
-        overlap_cost: number (180.0)
+        overlap_cost: number (204.0)
         route:
           [string ("alex"), string ("apple_one_individual"), string ("apple_music")]
         via:
           [string ("PAYS_FOR"), string ("CONTAINS")]
         via_product: string ("verizon_unlimited_plus")
-    annual_waste: number (180.0)
+    annual_waste: number (204.0)
 free_overlaps:
   - [2 items, each]
     kind: string ("Service")
@@ -103,7 +103,7 @@ free_overlaps:
         via_product: null
     annual_waste: number (0.0)
 redundant_routes:
-  apple_one_individual: number (180.0)
+  apple_one_individual: number (204.0)
   peacock_premium: number (155.88)
 annual_waste_total: number (359.88)
 ```
@@ -237,8 +237,8 @@ stops_paying:
     remaining_routes: []
     you_use: null
     last_used: null
-    annual_amount: number (180.0)
-annual_saving: number (324.0)
+    annual_amount: number (204.0)
+annual_saving: number (348.0)
 unknown_costs:
   [string ("verizon_unlimited_plus")]
 ```

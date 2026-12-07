@@ -333,13 +333,13 @@ two days before the Hawaii trip.
 1. Summary: "Save $648/yr · Use $2,240 by Dec 31" (best setup saving · at stake; never summed).  2. Duplicate: Apple TV + Apple Music via Sapphire Reserve AND Verizon Apple One (path shown).
 3. Use it or lose it: StubHub $150 half-year credit + FSA balance + wellness stipend before Dec 31.
 4. Paste employer benefits guide → Ember (Intake) adds perks → new duplicate appears (gym discount vs paid gym).
-5. Keep or cancel Verizon Apple One: score with reasons (−$180 fee, +$45 iCloud+, Apple TV/Music "also via Sapphire
-   Reserve"); switch goal save_most → keep_favorites: "consider cancelling" (−135) → "close call" (0).
+5. Keep or cancel Verizon Apple One: score with reasons (−$204 fee, +$51 iCloud+, Apple TV/Music "also via Sapphire
+   Reserve"); switch goal save_most → keep_favorites: "consider cancelling" (−153) → "close call" (0).
 6. "Hawaii trip in March" → checklist: use the $160 travel credit before it resets Mar 10 (a fresh $300 covers the
    trip), Priority Pass, The Edit, rental car covered by Sapphire Reserve (primary, $75k: decline the rental
    company's collision insurance, pay with the card), trip delay/lost luggage; pay with Sapphire Reserve.
 7. Best setup (save_most): drop Peacock direct, Apple One (replace iCloud+ at $11.88/yr), Disney add-on, Spotify;
-   keep Walmart+ (last route to Peacock): $624/yr. (If built) Example Stack → "Try on my graph" → What-if.  8. With/without graph comparison.
+   keep Walmart+ (last route to Peacock): $648/yr. (If built) Example Stack → "Try on my graph" → What-if.  8. With/without graph comparison.
 9. Close: "Everything you're entitled to. One private file."
 
 ## Judge experience
