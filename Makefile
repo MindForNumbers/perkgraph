@@ -1,4 +1,5 @@
-PY ?= python3
+# the project venv when there is one (it has the relate client), else python3 on PATH; override with PY=...
+PY ?= $(if $(wildcard .venv/bin/python3),.venv/bin/python3,python3)
 
 .PHONY: smoke check graph reset demo serve test export
 

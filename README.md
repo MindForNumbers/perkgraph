@@ -25,7 +25,7 @@ Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/). Work in 
 ## Try it (so far)
 
 ```bash
-pip install -r requirements.txt    # Python 3.11+
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # Python 3.11+; make uses .venv automatically
 make check                         # validates data/providers/*.yaml
 make smoke                         # Relate feature smoke tests
 make graph                         # check, then build graph.rl from data/ (fresh build each time)
@@ -33,8 +33,8 @@ make reset                         # delete private/user_perks.yaml and rebuild 
 make test                          # one pytest per core question, against graph.rl
 make serve                         # the page at http://127.0.0.1:8765/ and JSON at /api
 make export                        # static copy: API responses to web/data/, web/ copied to dist/ (stop the server first)
-python3 -m server.core             # questions 1–9 for the demo persona
-PERKGRAPH_TODAY=2026-12-20 python3 -m server.core   # "today" defaults to demo_today in data/persona.yaml
+.venv/bin/python3 -m server.core   # questions 1–9 for the demo persona
+PERKGRAPH_TODAY=2026-12-20 .venv/bin/python3 -m server.core   # "today" defaults to demo_today in data/persona.yaml
 ```
 
 Each core question is one Cypher file in `queries/` and runs from the Relate CLI (quote date params as JSON):
