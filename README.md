@@ -4,25 +4,38 @@ Everything you're entitled to (from your cards, your job, your phone plan, your 
 library) in one private graph. PerkGraph finds what you pay for twice, what you're leaving unused, what expires soon,
 and what you'd lose if you cancel something. Every finding shows the graph path that proves it.
 
-Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/). Work in progress: build session 1.
+Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/).
 
 > Findings are informational, not financial advice. Demo data is a synthetic persona.
+
+## Quick start (from a clean clone)
+
+Needs Python 3.11+ and `git`. No account, API key or paid service.
+
+```bash
+git clone https://github.com/MindForNumbers/perkgraph.git && cd perkgraph
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # make uses .venv automatically
+make test     # 28 tests: one or more per core question, against the committed graph.rl
+make serve    # open http://127.0.0.1:8765/ (Ctrl-C to stop; it holds graph.rl while it runs)
+```
+
+`graph.rl` is committed, so there is nothing to build first; `make graph` rebuilds it from `data/` if you want to.
+The `relate` CLI is optional (only for the direct Cypher queries below and `make smoke`):
+`curl -sSfL https://relatedb.ai/install.sh | bash`, then use Relate **1.5.0** (see [Relate version](#relate-version)).
 
 ## Status
 
 | Step | State |
 | --- | --- |
-| Repo layout, docs, Makefile stubs | done |
 | Relate smoke tests (`make smoke`) | done: all pass on Relate 1.5.0, see `docs/smoke-test-results.md` |
-| Curated providers | 4 of ~7: Chase Sapphire Reserve, Verizon perks, Apple One, Disney bundles |
-| Importer (`make graph` → `graph.rl`) | done: 189 nodes, 313 relationships |
+| Curated providers (`data/providers/`, 11 files) | Chase Sapphire Reserve, Amex Platinum, other cards, Verizon perks, Apple One, Disney bundles, direct streaming, memberships, Kaiser, San José library, synthetic employer |
+| Importer (`make graph` → `graph.rl`) | done: 215 nodes, 355 relationships |
 | Queries 1–9 + tests (`make test`) | done: duplicates, use it or lose it, cancel ripple, best setup, am I covered, product value, keep or cancel, what-if, life event |
 | Server: one worker thread + queue, HTTP JSON, MCP stdio tools, Intake (`make serve`, `make demo`) | done |
-| Web page (`web/`, served by `make serve` at `/`; `make export` → static `dist/`) | done: Nav, Summary, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple, Hawaii trip, Add a benefits guide, Ember panel |
-| Query 10 (Stacks) | not started |
-| Ember agent (Intake, Watcher, Advisor, What-if), keep/cancel scores, life events, example Stacks | planned (spec) |
+| Web page (`web/`, served by `make serve` at `/`; `make export` → static `dist/`; `make pages` → `gh-pages`) | done: Summary, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple, Hawaii trip, Add a benefits guide, Ember side panel |
+| Query 10 and example community Stacks | not started |
 
-## Try it (so far)
+## All commands
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # Python 3.11+; make uses .venv automatically
@@ -98,8 +111,14 @@ behind a finding through `GET /api/query_text?file=<query>`: read-only adapters 
 ## How PerkGraph uses Relate, and why
 
 Overlaps sit *between* providers: a duplicate is two different paths from you to the same service. That's a graph
-question. Relate keeps the whole graph in one local file (`graph.rl`, single-file storage mode), so your benefits stay
-private and portable, with no server to run, and an agent can query it over MCP.
+question. Every core question is one Cypher query (`queries/*.cypher`) run by the embedded Relate engine through the
+Python client; the page and the agent's MCP tools call the same functions.
+
+**Storage mode: single file (`graph.rl`).** Not in-memory, because the graph has to outlive a process: the Intake
+writes perks you confirm, `log_usage` records use, and the page and agent must see the same data. Not a directory,
+because one file is the product's promise ("everything you're entitled to, in one private file"): easy to keep
+local, back up or delete, and easy to commit, so judges open exactly the store the tests run against. Relate is
+embedded, so there is no database server to run; one process opens the file, and everything goes through it.
 
 ## What the graph models
 
@@ -117,7 +136,12 @@ credits and `Protection`s that apply. Every screen shows the path (node ids from
 
 - `data/providers/*.yaml`: one file per provider, hand-curated from public benefit pages.
 - `data/persona.yaml`: the synthetic demo persona Alex (products held, choices, usage, a Hawaii trip). Not a real person.
+- `data/demo/northwind-benefits.txt`: the sample benefits guide for the Intake demo (synthetic employer).
+- `queries/*.cypher`: one Cypher file per core question.
 - `graph.rl`: the built store, committed. `make graph` rebuilds it from scratch into a temp `.rl` file and swaps it in.
+  The committed one is built from `data/` only (curated providers + the synthetic persona), never from `private/`.
+- `private/user_perks.yaml`: your own confirmed perks, local only (gitignored). `make pages` refuses while it exists.
+- `web/data/` and `dist/`: generated by `make export` (gitignored); `make pages` publishes `dist/` to `gh-pages`.
 
 ## Data freshness
 
@@ -169,11 +193,29 @@ Pinned: **relate-db 1.5.0** (Python client) with the **Relate 1.5.0** CLI. All s
 (`make smoke`, results in `docs/smoke-test-results.md`). Relate store formats migrate forward only, so use this exact
 version to open the committed `graph.rl`.
 
+## No paid services
+
+Nothing in the core path needs a key or a paid service: no LLM or embeddings API. The page makes no model calls
+(Ember's answers on the page are written from the API results). To talk to Ember as an agent, connect the MCP server
+to your own Claude Code or Claude Desktop (see above); that is optional. The page loads two free Google Fonts
+(Bricolage Grotesque, DM Sans), with system-font fallbacks.
+
 ## AI tools used
 
-Claude (Anthropic) helped write the spec, scaffold this repo, write the smoke tests, the importer, queries, server and
-tests, and curate provider data from public pages. Every curated value links to its source.
+- **Claude Code** (Anthropic): wrote most of the code with me: smoke tests, importer, Cypher queries, server (HTTP +
+  MCP), web page, tests and docs, and helped curate provider data from public pages. Every curated value links to its
+  source (`source_url`, `as_of`); I re-checked changed prices by hand (e.g. Apple One's $17/mo).
+- **Claude** (claude.ai): the visual design: the mockups in `docs/design/`, which `web/` implements.
+- Ember, the agent persona, runs on whatever Claude client you connect over MCP; it answers only from tool results.
+
+## Earlier work and libraries reused
+
+- No code from earlier projects. All code in this repo was written during the hackathon (history starts Dec 5, 2026).
+  The keep/cancel scoring mechanics and the Ember companion idea come from the spec of my earlier project
+  Tapin (ideas only; see `docs/perkgraph-spec.md`).
+- Libraries: `relate-db` 1.5.0 and the Relate 1.5.0 CLI (Apache-2.0), PyYAML (MIT), `mcp` 2.3.0, the MCP Python SDK
+  (MIT), pytest (MIT). Fonts: Bricolage Grotesque and DM Sans (SIL Open Font License) via Google Fonts.
 
 ## License
 
-MIT
+MIT: see [LICENSE](LICENSE).

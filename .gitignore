@@ -10,3 +10,5 @@ private/
 # make export: generated API responses and the static site
 web/data/
 dist/
+# make pages: temporary worktree of the gh-pages branch
+.gh-pages/
