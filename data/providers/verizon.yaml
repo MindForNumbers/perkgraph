@@ -46,12 +46,13 @@ add_ons:                        # (Product)-[:ADD_ON]->(Bundle) for each eligibl
   - target: {bundle: apple_one_individual}
     eligible_products: *myplan
     monthly_price: 15
-    value_monthly_stated: 19.95 # Verizon's stated value
-    upgrade: {bundle: apple_one_family, extra_monthly: 5}
+    value_monthly_stated: 19.95 # Verizon's stated value, from its Spanish FAQ (espanol.verizon.com/support/apple-one-perk-faqs/); not shown in the app
+    upgrade: {bundle: apple_one_family, extra_monthly: 5}   # "$20 a month for the family plan" (source_url)
     conditions: One per line. If you already pay Apple for Apple One Individual on the same Apple ID, it is suspended while the perk is active.
-    source_url: https://espanol.verizon.com/support/apple-one-perk-faqs/
+    # English source for the price: "...for just $15 a month or $20 a month for the family plan." (published Mar 3, 2026)
+    source_url: https://www.verizon.com/about/news/the-new-iphone-17e-and-ipad-air-at-verizon
     terms_url: https://www.verizon.com/support/apple-one-perk-legal/
-    as_of: 2026-12-05
+    as_of: 2026-12-06
   - target: {bundle: disney_hulu_espn_select_ads}
     eligible_products: *myplan
     monthly_price: 12
