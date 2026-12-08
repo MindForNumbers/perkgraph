@@ -333,15 +333,51 @@ body.ember-open .ember-fab { display: none; }
 body.static .static-note { display: block; }
 @media (max-width: 760px) { .static-note { padding: 10px 16px; } }
 
-/* First-run welcome (once per browser session): a modal dialog in the page's own colors. */
-.welcome { width: min(440px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--border); border-radius: 20px;
-  background: var(--surface); color: var(--ink); display: flex; flex-direction: column; gap: 12px;
-  box-shadow: 0 16px 40px rgba(28,25,23,0.18); }
-.welcome:not([open]) { display: none; }
-.welcome::backdrop { background: rgba(28,25,23,0.45); }
-.welcome-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.welcome .h2 { font-size: 24px; }
-.welcome .actions { margin-top: 8px; }
+/* Onboarding tour (docs/perkgraph-spec.md UI): a modal card in the page's colors; Ember's gradient only on its bubble. */
+.tour { width: min(560px, calc(100vw - 32px)); padding: 28px; border: 1px solid var(--border); border-radius: 24px;
+  background: var(--surface); color: var(--ink); box-shadow: 0 20px 48px rgba(28,25,23,0.22); }
+.tour[open] { display: flex; flex-direction: column; gap: 16px; }
+.tour::backdrop { background: rgba(28,25,23,0.5); }
+.tour [hidden] { display: none !important; }
+.tour-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tour-title { font-size: 26px; outline: none; }
+.tour-body { display: flex; flex-direction: column; gap: 14px; font-size: 15px; line-height: 1.5; color: var(--text2); min-height: 150px; }
+.tour-example { min-height: 48px; }
+.tour-ember { display: flex; gap: 10px; align-items: flex-start; }
+.tour-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-btn { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.chip-btn:hover { border-color: #CFC5B8; }
+.chip-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tour-dots { display: flex; gap: 6px; }
+.tour-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+.tour-dots span.on { width: 22px; border-radius: 999px; background: var(--ink); }
+.tour-skip, .how-btn { border: 0; background: none; padding: 0 4px; color: var(--text2); text-decoration: underline;
+  text-underline-offset: 3px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.tour-skip:hover, .how-btn:hover { color: var(--ink); }
+.how-btn { align-self: flex-start; }
+
+/* Home (#/) */
+.home { width: 100%; max-width: 1100px; display: flex; flex-direction: column; gap: 24px; }
+.home-h1 { font-size: 52px; line-height: 1.05; letter-spacing: -1.4px; }
+@media (max-width: 600px) { .home-h1 { font-size: 36px; letter-spacing: -0.8px; } }
+.idea .body { margin-top: 4px; font-size: 16px; }
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.door { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 20px 20px 22px; border-radius: 20px;
+  background: var(--surface); border: 1px solid var(--border); text-decoration: none; color: inherit; }
+.door:hover { color: inherit; border-color: #CFC5B8; }
+.door .label { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.door-big { font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: -0.6px; }
+.door-go { position: absolute; right: 18px; top: 18px; font-size: 18px; color: var(--muted); }
+.wi-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.wi-tile { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 16px; background: var(--surface);
+  border: 1px solid var(--border); }
+.wi-big { font-family: var(--display); font-weight: 800; font-size: 28px; letter-spacing: -0.5px; }
+.wi-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.4; color: var(--text2); }
+.wi-list strong { color: var(--ink); }
+.wi-selects { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .how-btn { display: none; } }
 
 /* Add to calendar */
 .cal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }

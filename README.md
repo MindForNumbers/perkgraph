@@ -32,7 +32,7 @@ The `relate` CLI is optional (only for the direct Cypher queries below and `make
 | Importer (`make graph` → `graph.rl`) | done: 225 nodes, 426 relationships (3 synthetic demo people) |
 | Queries 1–9 + tests (`make test`) | done: duplicates, use it or lose it, cancel ripple, best setup, am I covered, product value, keep or cancel, what-if, life event |
 | Server: one worker thread + queue, HTTP JSON, MCP stdio tools, Intake (`make serve`, `make demo`) | done |
-| Web page (`web/`, served by `make serve` at `/`; `make export` → static `dist/`; `make pages` → `gh-pages`) | done: Summary, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple, Hawaii trip, Add a benefits guide, Ember side panel |
+| Web page (`web/`, served by `make serve` at `/`; `make export` → static `dist/`; `make pages` → `gh-pages`) | done: Home (with What if…), Full plan, onboarding tour, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple, Hawaii trip, Add a benefits guide, Ember side panel |
 | Query 10 and example community Stacks | not started |
 
 ## All commands
@@ -81,7 +81,8 @@ the designs in `docs/design/` are layout references only. Response shapes: `docs
 
 | Screen | Hash | API |
 | --- | --- | --- |
-| Summary | `#/summary` | summary, duplicates, expiring, best_setup, weekly_brief, plan_event, my_perks |
+| Home | `#/` | summary, duplicates, expiring?days=30, plan_event, weekly_brief, whatif_examples; live only: holdings, what_if_summary |
+| Full plan | `#/plan` (old `#/summary` links redirect) | summary, duplicates, expiring, best_setup, weekly_brief, plan_event, my_perks |
 | Use it or lose it | `#/use-it` (`?days=120`) | expiring?days=30 / ?days=120: used/left per credit or stipend, grouped by deadline, activate first; Add to calendar |
 | Keep or cancel | `#/keep-or-cancel` (`?goal=`, `&item=`) | keep_or_cancel per goal: score, verdict, cost (negative reason points) vs worth (positive ones), each reason with its path |
 | Cancel ripple | `#/cancel-ripple?product=` | cancel_ripple: routes that stay vs are cut, lost / still covered / stops paying (and prices not in the data), plus best_setup's replacement and must-keep routes |
@@ -89,8 +90,23 @@ the designs in `docs/design/` are layout references only. Response shapes: `docs
 | Add a benefits guide | `#/add-guide` | sample_guide, then POST propose_perks (Ember's question), propose_perks again on yes, POST confirm_perks only after "Save to my graph". The browser has no model: for the sample text (`data/demo/northwind-benefits.txt`) the extraction is fixed; Ember in Claude Code reads any guide |
 | Paid twice | `#/duplicates` | duplicates (both routes, waste/yr), cancel_ripple (what the paid route also gives you), best_setup (which free route must stay) |
 
-The first screen of a browser session opens with a welcome ("This is Alex, a synthetic demo person"), once per
-session; close it with its button, ✕ or Esc.
+Home (`#/`) is short: the headline ("Save $648/yr. Use $2,230 by Dec 31.", the same numbers as the full plan), one
+idea (the person's top paid-twice item as a keep-vs-paid route; with none, as for Taylor, their largest credit about to
+reset), three doors (Paid twice, Use it or lose it, Plan a trip; the trip door is hidden when the person has no trip),
+What if… and "See your full plan" (`#/plan`, the former Summary).
+
+What if… on Home: three fixed cases, each computed by `what_if()` (`GET /api/whatif_examples`, exported to
+`web/data/whatif_examples.json`, never hand-typed): Alex drops Verizon Unlimited Plus, Alex adds the Amex Platinum,
+Jordan drops the Disney+/Hulu bundle. Each shows cost per year (net of credits toward what you already pay; unpriced
+items named), what you'd lose (with how often you use it) and new overlaps. Live (`make serve`) adds "Try your own":
+add a product, remove one you hold, for the person on screen (`holdings`, `what_if_summary`). Nothing is written.
+The static copy shows "Run locally to try your own."
+
+Onboarding tour: three steps (every number has a path, Ask Ember why, try another person or a what-if), shown once
+per browser (`localStorage` `pg_tour_done`); "How it works" in the sidebar reopens it. Esc skips; focus stays in the
+card and returns to the page when it closes. Ember's tip bubble waits until the tour is closed.
+
+Screenshots: TODO (Home, tour, Paid twice, Use it or lose it at 1280 and 390) before submission.
 
 "Add to calendar" (Use it or lose it, Hawaii trip) downloads one `.ics` with every deadline the API returns: lapses
 in the next 30 days, resets up to 120 days, renewals within a year (`renewals`) and the trip. Each event names its

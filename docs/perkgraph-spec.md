@@ -243,12 +243,16 @@ AI does language, the graph does facts; every claim carries its path. Never canc
 - Advisor: "Am I covered if I rent a car in Hawaii?", "Should I keep Walmart+?" — answers with paths.
 - What-if: question 8, including "try this Stack on my graph".
 UI: Ember orb on every screen (44px, "Ask Ember": opens Ember with a short intro). One nudge bubble per browser
-session, on the first Summary only; it collapses to the orb after 8 s, on the first scroll or on close, and never
+session, on the first screen shown (after the tour, if it opens); it collapses to the orb after 8 s, on the first scroll or on close, and never
 returns that session. Motion only when prefers-reduced-motion allows it.
 Demo person switcher (sidebar; a row under the links on narrow screens): Alex (default), Jordan, Taylor from
 `data/personas/`; kept for the session, linkable with `?person=`. Every read API call takes an optional `person`.
-First-run welcome: once per browser session, a dialog over the first screen naming the demo person and that
-they are synthetic (name from the graph); ink button, ✕ or Esc closes it, and the nudge's 8 s start after it closes.
+Onboarding tour (Dec 7, replaces the first-run welcome): a modal card (max 560px, radius 24, dimmed backdrop), "Step n of
+3", Skip tour, progress dots, Back / Next, last "Start exploring". 1 "Every number has a path" (the person's top
+paid-twice routes), 2 "Ask Ember why" (a sample Ember bubble from the same duplicate; Ember's gradient only there),
+3 "Try another person, or a what-if" (person chips + "What if…", which jumps to Home's What if…). Once per browser
+(localStorage `pg_tour_done`, in try/catch); sidebar "How it works" reopens it. Esc = skip, Tab stays in the card,
+focus returns to the page heading (or "How it works"). The nudge bubble and its 8 s wait until the tour closes.
 Add to calendar (Use it or lose it, trip): one .ics (RFC 5545, all-day events) of the API's lapses, resets,
 renewals and the trip, each naming its path and source; made in the browser, so it works on the static copy.
 Layers: (1) MCP tools for Claude Desktop/Code — core demo, no key needed; (2) optional in-app chat with a model key from
@@ -329,8 +333,19 @@ Hearth palette: paper #FAF7F2, ink #1C1917, savings green #17704A, deadline ambe
 Ember's coral→amber gradient appears only on Ember (orb, bubbles, "Ask Ember" dots); buttons are solid ink.
 Type: Bricolage Grotesque (display) + DM Sans (body), tabular digits. Mockups: `docs/design/`; `web/` implements them.
 Plain-language findings first; path/Cypher behind "See the graph behind this".
+Home (`#/`, Dec 7; max 1100px): eyebrow "<person> · synthetic demo person · <today>", 52px headline "Save $X/yr. Use $Y
+by Dec 31." (summary's numbers, green/amber), a lede; one idea card ("The same thing, two ways": the top paid-twice item
+as keep vs paid route, "That second route costs $N/yr", Ask Ember why; no duplicates → "Use it before it resets" with
+the largest lapsing credit); three doors (Paid twice $/yr + count, Use it or lose it at stake + count lapsing, Plan a
+trip name + perks count, hidden with no trip); What if…; ink "See your full plan" → `#/plan`; one source line.
+What if… (Q8): three example cases computed by `core.what_if` through `api.whatif_examples` (WHATIF_EXAMPLES in
+`server/api.py`: alex − verizon_unlimited_plus, alex + amex_platinum, jordan − disney_hulu_ads), exported as
+`web/data/whatif_examples.json`; tiles Cost per year (net_cost change; fees less credits netted; unpriced items named) /
+You'd lose (services_lost with USES.freq) / New overlaps (duplicates_added). Live only: "Try your own" (`holdings`:
+what the person HAS or PAYS_FOR, plus products they don't hold; `what_if_summary`); static: "Run locally to try your own".
+Rules unchanged; never writes.
 Screens (priority):
-- MUST (built): Summary ("Save $648/yr · Use $2,230 by Dec 31": best setup saving · at stake, two numbers never summed), Duplicates (each with both paths + annual cost),
+- MUST (built): Full plan (`#/plan`, formerly Summary: "Save $648/yr · Use $2,230 by Dec 31": best setup saving · at stake, two numbers never summed), Duplicates (each with both paths + annual cost),
   Use it or lose it (deadline timeline), Cancel ripple (pick a product → lost vs still-covered),
   Keep or cancel (score with reasons + goal switcher), Paste benefits guide (Intake), Hawaii trip (life event
   checklist), Ember side panel (orb → answer with its path and sources).
