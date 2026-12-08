@@ -560,7 +560,8 @@ screens.useit = async () => {
     head('Use it or lose it',
       h('h1', { class: 'h1' }, h('span', { class: 'due' }, money(g0 ? g0.total : 0)), ` lapses ${g0 ? day(g0.date) : ''}`),
       h('p', { class: 'lede' }, `${g0 ? plural(g0.items[0].days_left, 'day') + ' left. ' : ''}Activate first, then spend what's left. Each item shows where it comes from.`),
-      h('p', { class: 'fine' }, shortSources(srcIds).replace(/^Source: /, 'Amounts from: ') + ". Balances are the demo persona's.")),
+      h('p', { class: 'fine' }, shortSources(srcIds).replace(/^Source: /, 'Amounts from: ') + ". Balances are the demo persona's."),
+      await calendarButton()),
     askBtn('Ask Ember why', () => {
       const xs = g0 ? g0.items : [];
       const act = xs.filter((i) => i.status === 'not_activated');
@@ -829,7 +830,8 @@ screens.trip = async () => {
     head(`Plan a ${E.kind || 'trip'} · ${plural(away, 'day')} away`,
       h('h1', { class: 'h1' }, `${where}, ${dateRange(ev.start, E.end)}`),
       h('p', { class: 'lede' }, `PerkGraph followed your trip's categories (${listText(ev.categories.map(catName))}) through everything you hold. Here's what applies, what to do first, and which card to pay with.`),
-      sourceLine(ids, { extra: 'confirm limits in the card\'s Guide to Benefits before you travel' })),
+      sourceLine(ids, { extra: 'confirm limits in the card\'s Guide to Benefits before you travel' }),
+      await calendarButton()),
     paySections,
     todo.length ? h('section', { 'aria-labelledby': 'first', class: 'stack' }, h('h2', { id: 'first', class: 'h2' }, 'Do these first'),
       h('ol', { class: 'xlist' }, todo.map((t) => h('li', { class: 'xrow' },
@@ -939,6 +941,30 @@ function behind(q) {
   if (!q || !q.found) return null;
   return h('details', { class: 'behind' }, h('summary', null, 'See the graph behind this'),
     h('p', { class: 'fine' }, q.file), h('pre', null, q.cypher.trim()));
+}
+/* "Add to calendar" (web/ics.js): every deadline the API returns (lapses in the next 30 days, resets up to 120 days,
+   renewals within a year, the trip) as one .ics, made in the browser, so it works on the static copy too. */
+async function calendarData() {
+  const [soon, later, ren, trip] = await Promise.all([api('expiring', { days: 30 }), api('expiring', { days: 120 }),
+    api('renewals', { days: 365 }), api('plan_event', { event: EVENT })]);
+  const who = me();
+  return deadlineEvents({ person: { id: who.id, name: who.name }, nodes: N, addOns: ADD, soon, later, renewals: ren.items, trip });
+}
+async function calendarButton() {
+  const events = await calendarData();
+  const who = me();
+  const kinds = ['lapse', 'reset', 'renewal', 'event'].filter((k) => events.some((e) => e.uid.startsWith(k + '-')));
+  const words = { lapse: 'lapses', reset: 'resets', renewal: 'renewals', event: 'the trip' };
+  const btn = h('button', { type: 'button', class: 'btn ghost', onclick: () => {
+    const text = toICS(events, { calName: `PerkGraph: ${shortName(who.name)}'s deadlines` });
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
+    const a = h('a', { href: url, download: `perkgraph-${who.id}-deadlines.ics` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $('#status').textContent = `Downloaded ${plural(events.length, 'deadline')} as a calendar file`;
+  } }, 'Add to calendar');
+  return h('div', { class: 'cal' }, btn,
+    h('span', { class: 'fine' }, `${plural(events.length, 'deadline')} (${listText(kinds.map((k) => words[k] || k))}) as an .ics file. Each names its path and source.`));
 }
 /* Ember's launcher on the Summary: a 44px orb ("Ask Ember") that opens the Ember panel with an intro. On the first
    Summary of a browser session (wide screens only) the orb also carries a nudge bubble. A fixed bubble covers whatever

@@ -82,15 +82,20 @@ the designs in `docs/design/` are layout references only. Response shapes: `docs
 | Screen | Hash | API |
 | --- | --- | --- |
 | Summary | `#/summary` | summary, duplicates, expiring, best_setup, weekly_brief, plan_event, my_perks |
-| Use it or lose it | `#/use-it` (`?days=120`) | expiring?days=30 / ?days=120: used/left per credit or stipend, grouped by deadline, activate first |
+| Use it or lose it | `#/use-it` (`?days=120`) | expiring?days=30 / ?days=120: used/left per credit or stipend, grouped by deadline, activate first; Add to calendar |
 | Keep or cancel | `#/keep-or-cancel` (`?goal=`, `&item=`) | keep_or_cancel per goal: score, verdict, cost (negative reason points) vs worth (positive ones), each reason with its path |
 | Cancel ripple | `#/cancel-ripple?product=` | cancel_ripple: routes that stay vs are cut, lost / still covered / stops paying (and prices not in the data), plus best_setup's replacement and must-keep routes |
-| Hawaii trip | `#/trip` | plan_event?event=hawaii_trip_2027 (pay-with card, use before it resets, credits, conditions, uncovered categories) + am_i_covered for its protection kinds |
+| Hawaii trip | `#/trip` | plan_event?event=hawaii_trip_2027 (pay-with card, use before it resets, credits, conditions, uncovered categories) + am_i_covered for its protection kinds; Add to calendar |
 | Add a benefits guide | `#/add-guide` | sample_guide, then POST propose_perks (Ember's question), propose_perks again on yes, POST confirm_perks only after "Save to my graph". The browser has no model: for the sample text (`data/demo/northwind-benefits.txt`) the extraction is fixed; Ember in Claude Code reads any guide |
 | Paid twice | `#/duplicates` | duplicates (both routes, waste/yr), cancel_ripple (what the paid route also gives you), best_setup (which free route must stay) |
 
 The first screen of a browser session opens with a welcome ("This is Alex, a synthetic demo person"), once per
 session; close it with its button, ✕ or Esc.
+
+"Add to calendar" (Use it or lose it, Hawaii trip) downloads one `.ics` with every deadline the API returns: lapses
+in the next 30 days, resets up to 120 days, renewals within a year (`renewals`) and the trip. Each event names its
+path ("Alex → Chase Sapphire Reserve → StubHub / viagogo credit") and its source URL with `as_of`. `web/ics.js` builds
+it in the browser, so the static copy has it too; `tests/test_calendar.py` checks it in Node (skipped without Node).
 
 "Ask Ember why" opens Ember's side panel: the question, an answer written from the same API result the screen shows,
 the path behind it, and the tool it came from ("Called duplicates() on graph.rl"). The page makes no model calls:

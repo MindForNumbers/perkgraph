@@ -342,3 +342,7 @@ body.static .static-note { display: block; }
 .welcome-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .welcome .h2 { font-size: 24px; }
 .welcome .actions { margin-top: 8px; }
+
+/* Add to calendar */
+.cal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.cal .btn { align-self: flex-start; }

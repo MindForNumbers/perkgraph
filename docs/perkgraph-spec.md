@@ -239,6 +239,8 @@ session, on the first Summary only; it collapses to the orb after 8 s, on the fi
 returns that session. Motion only when prefers-reduced-motion allows it.
 First-run welcome: once per browser session, a dialog over the first screen naming the demo person and that
 they are synthetic (name from the graph); ink button, ✕ or Esc closes it, and the nudge's 8 s start after it closes.
+Add to calendar (Use it or lose it, trip): one .ics (RFC 5545, all-day events) of the API's lapses, resets,
+renewals and the trip, each naming its path and source; made in the browser, so it works on the static copy.
 Layers: (1) MCP tools for Claude Desktop/Code — core demo, no key needed; (2) optional in-app chat with a model key from
 env (README names provider, model, where to enter key; video shows it working).
 

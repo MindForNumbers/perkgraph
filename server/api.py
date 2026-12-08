@@ -546,6 +546,8 @@ REGISTRY = {
     "log_usage": (lambda conn, item, amount=None, date=None: log_usage(conn, item, amount, date),
                   "Log a use: service -> USES strength +1 (max 10), last_used; credit/stipend -> Usage this period."),
     "weekly_brief": (lambda conn: core.weekly_brief(conn), "Watcher: activate, use by, renewals, money found."),
+    "renewals": (lambda conn, days=365: {"items": core.renewals(conn, days=int(days))},
+                 "Products I hold that renew within `days` (default a year), each with its path."),
     "run_cypher": (run_cypher, "Read-only Cypher: labeled nodes only, LIMIT 100, always rolled back."),
     "propose_perks": (propose_perks, "Intake step 1: validate extracted perks, preview, proposal id. Writes nothing."),
     "confirm_perks": (confirm_perks, "Intake step 2: write a confirmed proposal (source='user')."),

@@ -12,10 +12,10 @@ writes (source='user').
 | Nav badges | `duplicates` (annual_waste_total), `expiring?days=30` (at_stake_total), `plan_event?event=hawaii_trip_2027` (start) |
 | Summary | `summary`, `duplicates`, `expiring?days=30`, `expiring?days=120`, `best_setup`, `weekly_brief`, `plan_event`, `my_perks` (count of sources), `nodes` |
 | Paid twice | `duplicates`, `nodes` (names, `source_url`, `as_of`), `query_text?file=q1_duplicates` |
-| Use it or lose it | `expiring?days=30`, `expiring?days=120`, `nodes` |
+| Use it or lose it | `expiring?days=30`, `expiring?days=120`, `nodes`; Add to calendar also `renewals?days=365`, `plan_event` |
 | Keep or cancel | `keep_or_cancel?goal=<save_most, keep_favorites, travel, fewest_products>`, `nodes` |
 | Cancel ripple | `cancel_ripple?product=<apple_one_individual, verizon_unlimited_plus, peacock_premium, walmart_plus>`, `nodes` |
-| Hawaii trip | `plan_event?event=hawaii_trip_2027`, `am_i_covered?kind=rental_car`, `am_i_covered?kind=travel`, `nodes` (place, end) |
+| Hawaii trip | `plan_event?event=hawaii_trip_2027`, `am_i_covered?kind=rental_car`, `am_i_covered?kind=travel`, `nodes` (place, end); Add to calendar as above |
 | Add a benefits guide | `sample_guide`, POST `propose_perks`, POST `confirm_perks` |
 
 ## Gaps the page fills with read-only adapters in `server/api.py` (core.py and queries/ unchanged)
@@ -31,6 +31,8 @@ writes (source='user').
 - `plan_event` returns `start` but not `end`, `place` or `kind`: read from the LifeEvent in `nodes`.
 - `GET /api/query_text?file=q1_duplicates` returns the Cypher file behind "See the graph behind this".
 - `GET /api/sample_guide` returns the demo benefits text (`data/demo/northwind-benefits.txt`) for Intake.
+- `GET /api/renewals?days=365` returns `{items: [{id, name, renews_on, days_left, billing, annual_fee, route}]}`:
+  `core.renewals` (queries/renewals.cypher, the same rows `weekly_brief` uses) for a whole year, for Add to calendar.
 
 ### `GET /api/summary`
 

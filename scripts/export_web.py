@@ -31,7 +31,7 @@ PROTECTION_KINDS = ["rental_car", "phone", "travel", "purchase", "extended_warra
 GETS: list[tuple[str, dict]] = [
     ("nodes", {}), ("summary", {}), ("duplicates", {}), ("weekly_brief", {}), ("my_perks", {}), ("best_setup", {}),
     ("expiring", {"days": 30}), ("expiring", {"days": 120}), ("plan_event", {"event": EVENT}),
-    ("query_text", {"file": "q1_duplicates"}), ("sample_guide", {}),
+    ("query_text", {"file": "q1_duplicates"}), ("sample_guide", {}), ("renewals", {"days": 365}),
     *[("best_setup", {"goal": g}) for g in GOALS],
     *[("keep_or_cancel", {"goal": g}) for g in GOALS],
     *[("cancel_ripple", {"product": p}) for p in RIPPLE_ITEMS],
