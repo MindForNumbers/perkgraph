@@ -387,6 +387,7 @@ label nodes, bound var-length paths, LIMIT agent reads; no secrets in repo.
 Cut order if behind: Stacks feed → Wrapped → Weekly brief screen (keep the MCP tool) → Life event → What-if UI (keep tool).
 
 ## Out of scope (README roadmap)
+"Build your setup" (catalog checklist → read-only results for those holdings; deferred Dec 7 for the freeze),
 Bank/card account linking, automatic usage detection, auto-cancel, multi-user households, live price tracking,
 credit-union "member perks value" white-label version, real community posting (accounts, moderation, referral-link
 policy), freshness-checker agent that re-reads each source_url and flags changed perks.

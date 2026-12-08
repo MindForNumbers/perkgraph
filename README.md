@@ -232,6 +232,16 @@ to your own Claude Code or Claude Desktop (see above); that is optional. The pag
 - Libraries: `relate-db` 1.5.0 and the Relate 1.5.0 CLI (Apache-2.0), PyYAML (MIT), `mcp` 2.3.0, the MCP Python SDK
   (MIT), pytest (MIT). Fonts: Bricolage Grotesque and DM Sans (SIL Open Font License) via Google Fonts.
 
+## Roadmap (after the hackathon)
+
+- **Build your setup** (live app only): tick what you hold from the catalog, grouped by kind (cards, phone plan
+  perks, memberships, subscriptions), and see Paid twice, Keep or cancel and what you'd lose for exactly those
+  holdings, computed read-only over the same queries (`what_if`), without writing `graph.rl`; selections stay in the
+  browser. Planned, not built: the feature freeze came first.
+- Ember in Claude Code (MCP) for any demo person: the HTTP API takes `person`, the MCP tools still answer for Alex.
+- From the spec's out-of-scope list: bank/card account linking, automatic usage detection, auto-cancel, multi-user
+  households, live price tracking, a freshness checker that re-reads each `source_url` and flags changed perks.
+
 ## License
 
 MIT: see [LICENSE](LICENSE).
