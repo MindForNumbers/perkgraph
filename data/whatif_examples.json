@@ -1,0 +1,348 @@
+{
+ "examples": [
+  {
+   "id": "alex_drop_verizon",
+   "person": "alex",
+   "add": [],
+   "remove": [
+    "verizon_unlimited_plus"
+   ],
+   "label": "Alex drops Verizon Unlimited Plus (myPlan)",
+   "unknown_ids": [],
+   "cost_per_year": {
+    "change": -348.0,
+    "gross_change": -348.0,
+    "credits": [],
+    "unpriced": [
+     "verizon_unlimited_plus"
+    ]
+   },
+   "lose": [
+    {
+     "name": "Apple Arcade",
+     "freq": null,
+     "last_used": null,
+     "used": false
+    },
+    {
+     "name": "Disney+ (With Ads)",
+     "freq": "rarely",
+     "last_used": "2026-08-15",
+     "used": true
+    },
+    {
+     "name": "ESPN Select (With Ads)",
+     "freq": null,
+     "last_used": null,
+     "used": false
+    },
+    {
+     "name": "Hulu (With Ads)",
+     "freq": "rarely",
+     "last_used": "2026-07-30",
+     "used": true
+    },
+    {
+     "name": "iCloud+ 50GB",
+     "freq": "daily",
+     "last_used": "2026-12-05",
+     "used": true
+    }
+   ],
+   "new_overlaps": [],
+   "what_if": {
+    "add": [],
+    "remove": [
+     "verizon_unlimited_plus"
+    ],
+    "unknown_ids": [],
+    "annual_cost": {
+     "before": 2536.64,
+     "after": 2188.64,
+     "change": -348.0,
+     "unpriced": [
+      "kaiser_health_plan",
+      "verizon_unlimited_plus"
+     ]
+    },
+    "credits_toward_what_you_pay": [],
+    "net_cost": {
+     "before": 2536.64,
+     "after": 2188.64,
+     "change": -348.0
+    },
+    "waste": {
+     "before": 359.88,
+     "after": 155.88
+    },
+    "duplicates_added": {},
+    "duplicates_resolved": {
+     "apple_music": {
+      "name": "Apple Music",
+      "keep": "chase_sapphire_reserve",
+      "redundant": [
+       "apple_one_individual"
+      ],
+      "annual_waste": 204.0
+     },
+     "apple_tv": {
+      "name": "Apple TV",
+      "keep": "chase_sapphire_reserve",
+      "redundant": [
+       "apple_one_individual"
+      ],
+      "annual_waste": 204.0
+     }
+    },
+    "services_gained": [],
+    "services_lost": [
+     "Apple Arcade",
+     "Disney+ (With Ads)",
+     "ESPN Select (With Ads)",
+     "Hulu (With Ads)",
+     "iCloud+ 50GB"
+    ],
+    "used_services_lost": [
+     "Disney+ (With Ads)",
+     "Hulu (With Ads)",
+     "iCloud+ 50GB"
+    ],
+    "coverage_gained": [],
+    "coverage_lost": [],
+    "coverage_after": {
+     "extended_warranty": [
+      "chase_sapphire_reserve"
+     ],
+     "purchase": [
+      "chase_sapphire_reserve"
+     ],
+     "rental_car": [
+      "chase_sapphire_reserve"
+     ],
+     "travel": [
+      "chase_sapphire_reserve"
+     ]
+    }
+   }
+  },
+  {
+   "id": "alex_add_amex",
+   "person": "alex",
+   "add": [
+    "amex_platinum"
+   ],
+   "remove": [],
+   "label": "Alex adds American Express Platinum Card",
+   "unknown_ids": [],
+   "cost_per_year": {
+    "change": 739.12,
+    "gross_change": 895.0,
+    "credits": [
+     {
+      "name": "Digital entertainment credit",
+      "netted": 155.88,
+      "route": [
+       "alex",
+       "amex_platinum",
+       "amex_plat_digital_entertainment",
+       "peacock_premium"
+      ]
+     }
+    ],
+    "unpriced": []
+   },
+   "lose": [],
+   "new_overlaps": [
+    {
+     "id": "priority_pass_select",
+     "name": "Priority Pass Select",
+     "keep": "amex_platinum",
+     "redundant": [
+      "chase_sapphire_reserve"
+     ],
+     "annual_waste": 0.0
+    }
+   ],
+   "what_if": {
+    "add": [
+     "amex_platinum"
+    ],
+    "remove": [],
+    "unknown_ids": [],
+    "annual_cost": {
+     "before": 2536.64,
+     "after": 3431.64,
+     "change": 895.0,
+     "unpriced": [
+      "kaiser_health_plan",
+      "verizon_unlimited_plus"
+     ]
+    },
+    "credits_toward_what_you_pay": [
+     {
+      "credit": "amex_plat_digital_entertainment",
+      "name": "Digital entertainment credit",
+      "from": "American Express Platinum Card",
+      "from_id": "amex_platinum",
+      "conditions": null,
+      "needs_activation": true,
+      "per_year": 300,
+      "pays_for": [
+       "Peacock Premium (With Ads)"
+      ],
+      "route": [
+       "alex",
+       "amex_platinum",
+       "amex_plat_digital_entertainment",
+       "peacock_premium"
+      ],
+      "netted": 155.88,
+      "status": "counted (needs enrollment/activation)"
+     },
+     {
+      "credit": "amex_plat_walmart_plus",
+      "name": "Walmart+ membership credit",
+      "from": "American Express Platinum Card",
+      "from_id": "amex_platinum",
+      "conditions": "Monthly (not annual) Walmart+ membership only",
+      "needs_activation": true,
+      "per_year": 155,
+      "pays_for": [
+       "Walmart+"
+      ],
+      "route": [
+       "alex",
+       "amex_platinum",
+       "amex_plat_walmart_plus",
+       "walmart_plus"
+      ],
+      "status": "not counted: requires monthly billing, yours is annual",
+      "netted": 0.0
+     }
+    ],
+    "net_cost": {
+     "before": 2536.64,
+     "after": 3275.76,
+     "change": 739.12
+    },
+    "waste": {
+     "before": 359.88,
+     "after": 359.88
+    },
+    "duplicates_added": {
+     "priority_pass_select": {
+      "name": "Priority Pass Select",
+      "keep": "amex_platinum",
+      "redundant": [
+       "chase_sapphire_reserve"
+      ],
+      "annual_waste": 0.0
+     }
+    },
+    "duplicates_resolved": {},
+    "services_gained": [
+     "Centurion Lounges"
+    ],
+    "services_lost": [],
+    "used_services_lost": [],
+    "coverage_gained": [
+     "phone"
+    ],
+    "coverage_lost": [],
+    "coverage_after": {
+     "extended_warranty": [
+      "amex_platinum",
+      "chase_sapphire_reserve"
+     ],
+     "phone": [
+      "amex_platinum"
+     ],
+     "purchase": [
+      "amex_platinum",
+      "chase_sapphire_reserve"
+     ],
+     "rental_car": [
+      "amex_platinum",
+      "chase_sapphire_reserve"
+     ],
+     "travel": [
+      "chase_sapphire_reserve"
+     ]
+    }
+   }
+  },
+  {
+   "id": "jordan_drop_disney",
+   "person": "jordan",
+   "add": [],
+   "remove": [
+    "disney_hulu_ads"
+   ],
+   "label": "Jordan drops Disney+ and Hulu Bundle (With Ads)",
+   "unknown_ids": [],
+   "cost_per_year": {
+    "change": -155.88,
+    "gross_change": -155.88,
+    "credits": [],
+    "unpriced": []
+   },
+   "lose": [
+    {
+     "name": "Disney+ (With Ads)",
+     "freq": "rarely",
+     "last_used": "2026-09-20",
+     "used": true
+    }
+   ],
+   "new_overlaps": [],
+   "what_if": {
+    "add": [],
+    "remove": [
+     "disney_hulu_ads"
+    ],
+    "unknown_ids": [],
+    "annual_cost": {
+     "before": 239.76,
+     "after": 83.88,
+     "change": -155.88,
+     "unpriced": []
+    },
+    "credits_toward_what_you_pay": [],
+    "net_cost": {
+     "before": 239.76,
+     "after": 83.88,
+     "change": -155.88
+    },
+    "waste": {
+     "before": 155.88,
+     "after": 0
+    },
+    "duplicates_added": {},
+    "duplicates_resolved": {
+     "hulu_ads": {
+      "name": "Hulu (With Ads)",
+      "keep": "spotify_premium_student",
+      "redundant": [
+       "disney_hulu_ads"
+      ],
+      "annual_waste": 155.88
+     }
+    },
+    "services_gained": [],
+    "services_lost": [
+     "Disney+ (With Ads)"
+    ],
+    "used_services_lost": [
+     "Disney+ (With Ads)"
+    ],
+    "coverage_gained": [],
+    "coverage_lost": [],
+    "coverage_after": {
+     "phone": [
+      "first_tech_choice_rewards"
+     ]
+    }
+   }
+  }
+ ]
+}

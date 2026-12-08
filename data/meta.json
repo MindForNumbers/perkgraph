@@ -1,5 +1,5 @@
 {
- "exported_at": "2026-12-08T02:54:52+00:00",
+ "exported_at": "2026-12-08T03:45:45+00:00",
  "today": "2026-12-05",
  "files": [
   "am_i_covered__kind-rental_car",
@@ -75,6 +75,7 @@
   "summary__person-taylor",
   "weekly_brief",
   "weekly_brief__person-jordan",
-  "weekly_brief__person-taylor"
+  "weekly_brief__person-taylor",
+  "whatif_examples"
  ]
 }

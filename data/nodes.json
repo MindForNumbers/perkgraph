@@ -35,7 +35,7 @@
    "id": "disney_hulu_ads",
    "intro_price": 11.99,
    "monthly_price": 12.99,
-   "name": "Disney+, Hulu Bundle (With Ads)",
+   "name": "Disney+ and Hulu Bundle (With Ads)",
    "source": "data/providers/disney-bundle.yaml",
    "source_url": "https://www.disneyplus.com/welcome/disney-hulu-espn-bundle",
    "label": "Bundle"

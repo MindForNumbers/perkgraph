@@ -51,7 +51,7 @@ function host(url) {
    API call except the page adapters below carries ?person=<id> when it isn't the default, so the default person's
    calls (and exported files) are exactly what they were before personas. */
 const PERSON_KEY = 'perkgraph.person';
-const NO_PERSON = new Set(['people', 'query_text', 'sample_guide']);
+const NO_PERSON = new Set(['people', 'query_text', 'sample_guide', 'whatif_examples']);
 let PEOPLE = [], DEFAULT_PERSON = 'alex', PERSON = 'alex', personHere = null;
 function savedPerson() {
   try { return personHere || sessionStorage.getItem(PERSON_KEY); } catch { return personHere; }
@@ -270,7 +270,8 @@ const ROUTE_WORD = { keep: 'keep', paid: 'paid', cut: 'would be cut', due: 'dead
 // ---------------------------------------------------------------------------------------------------------------------
 // Nav
 const SCREENS = [
-  { hash: '#/summary', key: 'summary', label: 'Summary', title: 'Summary' },
+  { hash: '#/', key: 'home', label: 'Home', title: 'Home' },
+  { hash: '#/plan', key: 'summary', label: 'Full plan', title: 'Full plan' },
   { hash: '#/duplicates', key: 'duplicates', label: 'Paid twice', title: 'Paid twice' },
   { hash: '#/use-it', key: 'useit', label: 'Use it or lose it', title: 'Use it or lose it' },
   { hash: '#/keep-or-cancel', key: 'keep', label: 'Keep or cancel', title: 'Keep or cancel' },
@@ -405,6 +406,138 @@ function dupRoutes(g, { cutLabel, keepLabel } = {}) {
 // Screens
 const screens = {};
 
+/* Home (#/): the headline, one idea, three doors, What if…, and a way into the full plan (#/plan). */
+screens.home = async () => {
+  const [sum, dup, e30, ev, wb, ex] = await Promise.all([api('summary'), api('duplicates'), api('expiring', { days: 30 }),
+    api('plan_event'), api('weekly_brief'), api('whatif_examples')]);
+  const name = shortName(me().name);
+  const lapsing = e30.items.filter((i) => i.status !== 'no_usage_logged' && i.deadline);
+  const ids = [];
+  // The idea: the top paid-twice item (keep vs paid route); with none, the largest credit about to reset.
+  let idea = null;
+  const g = dupGroups(dup).sort((a, b) => b.waste - a.waste)[0];
+  if (g) {
+    const r = g.redundant;
+    const { routes, target } = dupRoutes(g, {
+      keepLabel: (k) => k.annual_cost ? `KEEP · ${money(k.annual_cost)}/YR` : `KEEP · INCLUDED WITH ${nm(k.item).toUpperCase()}`,
+      cutLabel: () => `PAID · ${money(r.annual_cost / 12)}/MO` });
+    routes[routes.length - 1].kind = 'paid';
+    const keeps = [...new Map(g.keep.map((k) => [k.item, k])).values()];
+    const svc = listText(g.services.map((d) => shortName(d.name)));
+    const cardIds = [g.item, ...keeps.map((k) => k.item), ...(r.via_product ? [r.via_product] : [])];
+    ids.push(...cardIds);
+    idea = ideaCard('The same thing, two ways', `That second route costs ${money(r.annual_cost, { round: true })}/yr`,
+      renderRoute(routes, target), sourceLine(cardIds),
+      askBtn('Ask Ember why', () => ({ q: `Why do I get ${svc} two ways?`, tool: 'duplicates()', target, routes,
+        a: [`You get ${svc} ${numberWord(keeps.length + 1)} ways: ${listText(keeps.map((k) => k.annual_cost ? `via ${nm(k.item)} (${money(k.annual_cost)}/yr)` : `included with ${nm(k.item)}`))}, and again through ${nm(g.item)} at ${money(r.annual_cost)}/yr${r.via_product ? `, billed through ${nm(r.via_product)}` : ''}. That's ${money(g.waste)}/yr paid twice.`,
+          'Paid twice shows every overlap; Cancel ripple shows what dropping it would lose.'] })));
+  } else if (lapsing.length) {
+    const i = [...lapsing].sort((a, b) => b.remaining - a.remaining)[0];
+    ids.push(i.id, i.from_id);
+    idea = ideaCard('Use it before it resets', `${money(i.remaining)} of your ${shortName(i.name)} resets ${day(i.deadline)}`,
+      renderRoute([{ kind: 'due', label: `${i.status === 'not_activated' ? 'NOT ACTIVATED · ' : ''}RESETS ${day(i.deadline).toUpperCase()} · ${money(i.remaining)}`, via: [nm(i.from_id)], ids: i.route }], shortName(i.name)),
+      sourceLine([i.id, i.from_id]), askBtn('Ask Ember why', expiringMove(i).ask));
+  }
+  ids.push(...lapsing.flatMap((i) => [i.id, i.from_id]), ...dup.paid.flatMap((d) => [d.keep.item, ...d.redundant.map((x) => x.item)]));
+  const door = (href, label, big, text) => h('a', { class: 'door', href },
+    h('span', { class: 'label' }, label), h('span', { class: 'door-big' }, big), h('span', { class: 'body' }, text),
+    h('span', { class: 'door-go', 'aria-hidden': 'true' }, '→'));
+  return h('div', { class: 'home' },
+    h('header', { class: 'screen-head' },
+      h('div', { class: 'eyebrow' }, `${name} · Synthetic demo person · ${day(wb.today, { year: true })}`),
+      h('h1', { class: 'h1 home-h1' }, 'Save ', h('span', { class: 'save' }, money(sum.save_per_year, { round: true }) + '/yr'), '.',
+        sum.use_amount ? [' Use ', h('span', { class: 'due' }, money(sum.use_amount, { round: true })), ` by ${day(sum.use_by)}.`] : null),
+      h('p', { class: 'lede' }, `Everything ${name} is entitled to, in one private graph. Every number has a path that proves it.`)),
+    idea,
+    h('nav', { class: 'doors', 'aria-label': 'Findings' },
+      door('#/duplicates', 'Paid twice', `${money(dup.annual_waste_total, { round: true })}/yr`,
+        dup.paid.length ? `${plural(dup.paid.length, 'service')} you pay for twice.` : 'Nothing you pay for twice.'),
+      door('#/use-it', 'Use it or lose it', money(e30.at_stake_total, { round: true }),
+        lapsing.length ? `${plural(lapsing.length, 'credit or stipend', 'credits and stipends')} lapse by ${day(sum.use_by)}.` : 'Nothing lapses in the next 30 days.'),
+      ev.start ? door('#/trip', 'Plan a trip', eventLabel(N[ev.event]), `${ev.checklist.length ? `${plural(ev.checklist.length, 'perk')} from your graph apply` : 'No perk in your graph covers it yet'}. Leaves ${day(ev.start)}.`) : null),
+    whatIfSection(ex),
+    h('div', { class: 'actions' }, h('a', { class: 'btn', href: '#/plan' }, 'See your full plan')),
+    h('p', { class: 'fine' }, shortSources([...new Set(ids)])),
+    emberFab());
+};
+function ideaCard(title, sub, route, src, ask) {
+  return h('section', { class: 'card lg idea', 'aria-labelledby': 'idea-title' },
+    h('div', null, h('h2', { id: 'idea-title', class: 'h2 card-title' }, title), h('p', { class: 'body' }, sub)),
+    route, src, ask);
+}
+
+/* What if…: Home's three examples (whatif_examples: each computed by what_if(), exported for the static copy) and, live
+   only, "Try your own" for the person on screen (what_if_summary over their holdings). Never writes. */
+function whatIfAction(e) {
+  return [...e.add.map((x) => 'adds ' + nm(x)), ...e.remove.map((x) => 'drops ' + nm(x))].join(' and ');
+}
+function whatIfLabel(e) {
+  return `${nm(e.person)} ${whatIfAction(e)}`;
+}
+function whatIfTiles(e) {
+  const c = e.cost_per_year;
+  const credit = c.credits.reduce((t, x) => t + x.netted, 0);
+  const cost = [
+    c.change === 0 ? '$0/yr' : `${c.change > 0 ? '+' : '−'}${money(Math.abs(c.change), { round: true })}/yr`,
+    [credit ? `${money(c.gross_change, { round: true })} in fees, less ${money(credit, { round: true })} of ${listText(c.credits.map((x) => shortName(x.name)))} toward what you pay.` : null,
+     c.unpriced.length ? `Not counting ${listText(c.unpriced.map(nm))}: its price isn't in the data.` : null].filter(Boolean).join(' ')];
+  const tile = (label, big, items, empty) => h('div', { class: 'wi-tile' }, h('span', { class: 'label' }, label),
+    big ? h('span', { class: 'wi-big' }, big) : null,
+    items.length ? h('ul', { class: 'wi-list' }, items.map((x) => h('li', null, x))) : h('span', { class: 'body' }, empty));
+  return [
+    tile('Cost per year', cost[0], cost[1] ? [cost[1]] : [], ''),
+    tile("You'd lose", null, e.lose.map((l) => [h('strong', null, shortName(l.name)), l.freq && l.freq !== 'never' ? ` · you use it ${l.freq}` : ' · not used']), 'Nothing you have now.'),
+    tile('New overlaps', null, e.new_overlaps.map((o) => [h('strong', null, shortName(o.name)), ` · via ${listText([o.keep, ...o.redundant].map(nm))}${o.annual_waste ? `, ${money(o.annual_waste)}/yr paid twice` : ', both included'}`]), 'None.'),
+  ];
+}
+function whatIfSection(ex) {
+  // The examples for the person on screen, labelled by the change alone ("Drops Verizon Unlimited Plus"); with none
+  // for them (Taylor), all three, each naming its person.
+  const mine = ex.examples.filter((e) => e.person === PERSON);
+  const list = mine.length ? mine : ex.examples;
+  const label = (e) => (mine.length ? whatIfAction(e).replace(/^./, (c) => c.toUpperCase()) : whatIfLabel(e));
+  const tiles = h('div', { class: 'wi-tiles', 'aria-live': 'polite' });
+  const buttons = list.map((e, k) => h('button', { type: 'button', class: 'toggle', 'aria-pressed': String(k === 0),
+    onclick: () => { buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === k))); tiles.replaceChildren(...whatIfTiles(e)); } },
+    label(e)));
+  if (list.length) tiles.replaceChildren(...whatIfTiles(list[0]));
+  const section = h('section', { id: 'whatif', class: 'stack whatif', 'aria-labelledby': 'whatif-h' },
+    h('h2', { id: 'whatif-h', class: 'h2' }, 'What if…'),
+    h('div', { class: 'toggles', role: 'group', 'aria-label': 'What-if examples' }, buttons),
+    tiles, h('p', { class: 'fine' }, 'Computed by what_if() on graph.rl.'),
+    STATIC ? h('p', { class: 'notice' }, 'Run locally to try your own (', h('code', null, 'make serve'), ').') : tryOwn());
+  if (scrollToWhatIf) { scrollToWhatIf = false; setTimeout(() => section.scrollIntoView({ block: 'start' }), 0); }
+  return section;
+}
+function tryOwn() {
+  const name = shortName(me().name);
+  const addSel = h('select', { id: 'wi-add', class: 'person-select' }, h('option', { value: '' }, '—'));
+  const remSel = h('select', { id: 'wi-remove', class: 'person-select' }, h('option', { value: '' }, '—'));
+  const tiles = h('div', { class: 'wi-tiles', 'aria-live': 'polite' });
+  const note = h('p', { class: 'fine', 'aria-live': 'polite' }, 'Pick one or both.');
+  api('holdings').then((hd) => {
+    addSel.append(...hd.addable.map((x) => h('option', { value: x.id }, shortName(x.name))));
+    remSel.append(...hd.held.map((x) => h('option', { value: x.id }, shortName(x.name))));
+  }).catch((e) => { note.textContent = `The API refused: ${e.message}`; });
+  async function run() {
+    const add = addSel.value || null, remove = remSel.value || null;
+    if (!add && !remove) { tiles.replaceChildren(); note.textContent = 'Pick one or both.'; return; }
+    note.textContent = 'Asking what_if()…';
+    try {
+      const e = await api('what_if_summary', { add, remove });
+      tiles.replaceChildren(...whatIfTiles(e));
+      note.textContent = `${whatIfLabel(e)}: computed by what_if() on graph.rl. Nothing is saved.`;
+    } catch (err) { note.textContent = `The API refused: ${err.message}`; }
+  }
+  addSel.addEventListener('change', run); remSel.addEventListener('change', run);
+  return h('section', { class: 'card lg stack-sm', 'aria-labelledby': 'own-h' },
+    h('h3', { id: 'own-h', class: 'strong-lg' }, `Try your own, on ${name}'s graph`),
+    h('div', { class: 'wi-selects' },
+      h('div', { class: 'stack-xs' }, h('label', { for: 'wi-add', class: 'strong-sm' }, 'Add a product'), addSel),
+      h('div', { class: 'stack-xs' }, h('label', { for: 'wi-remove', class: 'strong-sm' }, 'Remove one you hold'), remSel)),
+    tiles, note);
+}
+
 screens.summary = async () => {
   const [sum, dup, e30, e120, wb, ev, perks] = await Promise.all([api('summary'), api('duplicates'),
     api('expiring', { days: 30 }), api('expiring', { days: 120 }), api('weekly_brief'), api('plan_event'), api('my_perks')]);
@@ -463,7 +596,7 @@ screens.summary = async () => {
 
   const q1 = await api('query_text', { file: 'q1_duplicates' });
   return [
-    head(`Summary · ${day(wb.today, { year: true })}`,
+    head(`Full plan · ${day(wb.today, { year: true })}`,
       h('h1', { class: 'h1 big' }, 'Save ', h('span', { class: 'save' }, money(sum.save_per_year, { round: true }) + '/yr'),
         sum.use_amount ? [' · Use ', h('span', { class: 'due' }, money(sum.use_amount, { round: true })), ` by ${day(sum.use_by)}`] : null),
       h('p', { class: 'lede' }, `From ${plural(perks.by_source.length, 'source')} of perks in your graph. Every number below has a path in your graph that proves it.`),
@@ -1080,9 +1213,11 @@ function emberFab() {
     }
     if (hadFocus && orb.isConnected) orb.focus();
   }
-  // The 8 s and the scroll baseline start once the page is in view: after the welcome closes, if it is open.
-  afterWelcome(() => {
+  // The bubble, its 8 s and the scroll baseline wait for the tour (open, or about to open on first load) to close.
+  bubble.style.display = 'none';
+  afterTour(() => {
     if (!up) return;
+    bubble.style.display = '';
     y0 = window.scrollY;                                    // the page (window) is what scrolls under the bubble
     timer = setTimeout(() => collapse('timed out'), NUDGE_MS);
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -1090,55 +1225,100 @@ function emberFab() {
   return h('div', { class: 'ember-fab' }, bubble, orb);
 }
 
-/* First-run welcome: once per browser session, before anything else on the first screen. Says who the demo person is
-   (name from the graph) and that they are synthetic. Dismiss with the button, the ✕ or Esc; focus returns to the page.
-   sessionStorage can throw: then it's remembered for this page load only. */
-const WELCOME_KEY = 'perkgraph.welcome';
-let welcomeSeenHere = false, welcomeDialog = null;
-const welcomeWaiters = [];
-function welcomeSeen() {
-  try { return welcomeSeenHere || sessionStorage.getItem(WELCOME_KEY) != null; } catch { return welcomeSeenHere; }
+/* Onboarding tour: three steps, once per browser (localStorage pg_tour_done, in try/catch: blocked storage means once
+   per page load). "How it works" in the sidebar reopens it. A modal <dialog>: the page behind is inert, Tab cycles
+   inside the card, Esc skips, and focus returns to where it was (the page heading, or "How it works"). The Ember
+   nudge waits for it to close (afterTour). */
+const TOUR_KEY = 'pg_tour_done';
+let tourDoneHere = false, tourDialog = null, scrollToWhatIf = false;
+let tourDue = null;                                         // first load, before showTour decides: null = not yet
+const tourWaiters = [];
+function tourDone() {
+  try { return tourDoneHere || localStorage.getItem(TOUR_KEY) != null; } catch { return tourDoneHere; }
 }
-function markWelcome(value) {
-  welcomeSeenHere = true;
-  try { sessionStorage.setItem(WELCOME_KEY, value); } catch { /* remembered in memory only */ }
+function markTour() {
+  tourDoneHere = true;
+  try { localStorage.setItem(TOUR_KEY, '1'); } catch { /* remembered for this page load only */ }
 }
-function afterWelcome(fn) {
-  if (welcomeDialog && welcomeDialog.open) welcomeWaiters.push(fn); else fn();
+function afterTour(fn) {
+  if (tourDialog || (tourDue ?? !tourDone())) tourWaiters.push(fn); else fn();
 }
-function showWelcome() {
-  if (welcomeSeen()) return;
-  markWelcome('shown');
+function showTour({ force = false, returnTo = null } = {}) {
+  if (tourDialog) return;
+  tourDue = false;
+  if (!force && tourDone()) { tourWaiters.splice(0).forEach((fn) => fn()); return; }
   const name = shortName(me().name);
-  let done = false;
-  const finish = () => {                                   // once, however it was closed
+  let step = 0, done = false;
+  const example = h('div', { class: 'tour-example' });
+  const emberLine = h('p', null, "Ask me why any number is what it is. I answer only from your graph, with the path behind it.");
+  const finish = (then) => {                                // once, however it closes
     if (done) return;
-    done = true; welcomeDialog = null;
+    done = true; markTour();
     if (dlg.open) dlg.close();
-    dlg.remove();
-    welcomeWaiters.splice(0).forEach((fn) => fn());
+    dlg.remove(); tourDialog = null;
+    tourWaiters.splice(0).forEach((fn) => fn());
     const h1 = $('#main h1');
-    if (focusSwitcher) $('#person-select').focus();
+    if (returnTo && document.contains(returnTo)) returnTo.focus();
     else if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus(); }
+    if (then) then();
   };
-  let focusSwitcher = false;
-  const close = (why) => { markWelcome(why); finish(); };
-  const go = h('button', { type: 'button', class: 'btn', onclick: () => close('explore') }, `Explore ${name}'s graph`);
-  const others = PEOPLE.length > 1 ? h('button', { type: 'button', class: 'btn ghost',
-    onclick: () => { focusSwitcher = true; close('switcher'); } }, 'Try another person') : null;
-  const dlg = h('dialog', { class: 'welcome', 'aria-labelledby': 'welcome-title', 'aria-describedby': 'welcome-text' },
-    h('div', { class: 'welcome-head' },
-      h('h2', { id: 'welcome-title', class: 'h2' }, `Meet ${name}`),
-      h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close', onclick: () => close('dismissed') }, '✕')),
-    h('p', { id: 'welcome-text', class: 'body' }, `This is ${name}, a synthetic demo person. Explore their graph${others ? ', or try another person' : ''}.`),
-    h('p', { class: 'fine' }, `${name}'s cards, plans and usage are made up; prices come from each provider's public page. Informational, not financial advice.`),
-    h('div', { class: 'actions' }, go, others));
-  dlg.addEventListener('cancel', () => markWelcome('dismissed'));   // Esc
-  dlg.addEventListener('close', finish);
+  const whatIf = () => finish(() => {
+    if (hashPath() === '#/') { const w = $('#whatif'); if (w) w.scrollIntoView({ block: 'start' }); }
+    else { scrollToWhatIf = true; location.hash = '#/'; }
+  });
+  const STEPS = [
+    { title: 'Every number has a path', body: [h('p', null, `Each finding traces back through ${name}'s graph: who holds what, what it includes, and where it costs money. Green is the route you keep; red is the one you pay for twice.`), example] },
+    { title: 'Ask Ember why', body: [h('p', null, 'Ember is the agent behind PerkGraph. "Ask Ember why" on any finding opens the answer with the path and the tool that produced it.'),
+      h('div', { class: 'tour-ember' }, h('span', { class: 'orb-xs', 'aria-hidden': 'true' }), h('div', { class: 'bubble-ember' }, emberLine))] },
+    { title: 'Try another person, or a what-if', body: [h('p', null, 'Three synthetic demo people, built from real, cited prices. Or see what changes if you add or drop something.'),
+      h('div', { class: 'tour-chips' }, PEOPLE.map((p) => h('button', { type: 'button', class: 'chip-btn', 'aria-pressed': String(p.id === PERSON),
+        onclick: () => finish(() => setPerson(p.id)) }, shortName(p.name))),
+        h('button', { type: 'button', class: 'chip-btn chip-whatif', onclick: whatIf }, 'What if…'))] },
+  ];
+  const count = h('span', { class: 'eyebrow' });
+  const title = h('h2', { id: 'tour-title', class: 'h2 tour-title' });
+  const body = h('div', { id: 'tour-body', class: 'tour-body' });
+  const dots = h('div', { class: 'tour-dots', 'aria-hidden': 'true' }, STEPS.map(() => h('span')));
+  const back = h('button', { type: 'button', class: 'btn ghost', onclick: () => go(step - 1) }, 'Back');
+  const next = h('button', { type: 'button', class: 'btn', onclick: () => (step === STEPS.length - 1 ? finish() : go(step + 1)) });
+  function go(k) {
+    step = Math.max(0, Math.min(STEPS.length - 1, k));
+    count.textContent = `Step ${step + 1} of ${STEPS.length}`;
+    title.textContent = STEPS[step].title;
+    body.replaceChildren(...STEPS[step].body);
+    [...dots.children].forEach((d, i) => d.classList.toggle('on', i === step));
+    back.hidden = step === 0;
+    next.textContent = step === STEPS.length - 1 ? 'Start exploring' : 'Next';
+    title.setAttribute('tabindex', '-1'); title.focus();
+  }
+  const dlg = h('dialog', { class: 'tour', 'aria-labelledby': 'tour-title', 'aria-describedby': 'tour-body' },
+    h('div', { class: 'tour-head' }, count, h('button', { type: 'button', class: 'link-btn tour-skip', onclick: () => finish() }, 'Skip tour')),
+    title, body,
+    h('div', { class: 'tour-foot' }, dots, h('div', { class: 'actions' }, back, next)));
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); finish(); });   // Esc = skip
+  dlg.addEventListener('keydown', (e) => {                    // keep Tab inside the card
+    if (e.key !== 'Tab') return;
+    const f = [...dlg.querySelectorAll('button, a[href], select, [tabindex="0"]')].filter((x) => !x.hidden && x.offsetParent !== null);
+    if (!f.length) return;
+    const [first, last] = [f[0], f[f.length - 1]];
+    if (e.shiftKey && (document.activeElement === first || !dlg.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  dlg.addEventListener('close', () => finish());
+  tourDialog = dlg;
   document.body.append(dlg);
-  welcomeDialog = dlg;
   dlg.showModal();
-  go.focus();
+  go(0);
+  // Step 1's example and Step 2's sample answer: the person's own top paid-twice item, from the API.
+  api('duplicates').then((dup) => {
+    const g = dupGroups(dup).sort((a, b) => b.waste - a.waste)[0];
+    if (!g) return;
+    const { routes, target } = dupRoutes(g, { cutLabel: () => null });
+    routes[routes.length - 1].kind = 'paid';
+    example.replaceChildren(renderRoute(routes, target, { compact: true }));
+    const keeps = [...new Set(g.keep.map((k) => nm(k.item)))];
+    emberLine.textContent = `You get ${listText(g.services.map((d) => shortName(d.name)))} two ways: with ${listText(keeps)}, and again through ${nm(g.item)} at ${money(g.redundant.annual_cost, { round: true })}/yr.`;
+  }).catch(() => {});
 }
 function moveCard({ title, amount, amountClass, body, routes, target, src, ask }) {
   return h('div', { class: 'card' },
@@ -1192,12 +1372,13 @@ function expiringMove(i) {
 // ---------------------------------------------------------------------------------------------------------------------
 // Router
 const ROUTES = Object.fromEntries(SCREENS.map((s) => [s.hash, s]));
-const hashPath = () => location.hash.split('?')[0];
+const hashPath = () => location.hash.split('?')[0] || '#/';
 const hashParams = () => new URLSearchParams(location.hash.split('?')[1] || '');
 let renderSeq = 0, firstRender = true;
 async function render() {
-  const screen = ROUTES[hashPath()] || ROUTES['#/summary'];
-  if (!ROUTES[hashPath()]) history.replaceState(null, '', '#/summary');
+  if (hashPath() === '#/summary') history.replaceState(null, '', '#/plan');   // old link
+  const screen = ROUTES[hashPath()] || ROUTES['#/'];
+  if (!ROUTES[hashPath()]) history.replaceState(null, '', '#/');
   const seq = ++renderSeq;
   cache.clear();
   closeEmber();
@@ -1210,7 +1391,7 @@ async function render() {
     await loadNav().catch(() => {});
     renderNav(screen.key);
     const fn = screens[screen.key];
-    if (firstRender) showWelcome();
+    if (firstRender) showTour();
     const content = fn ? await fn() : [head(screen.label, h('h1', { class: 'h1' }, screen.label), h('p', { class: 'lede' }, 'Coming soon.'))];
     if (seq !== renderSeq) return;
     main.replaceChildren(...[].concat(content).flat(Infinity).filter(Boolean));
@@ -1227,4 +1408,5 @@ async function render() {
   firstRender = false;
 }
 window.addEventListener('hashchange', render);
+$('#how-it-works').addEventListener('click', (e) => showTour({ force: true, returnTo: e.currentTarget }));
 render();
