@@ -44,7 +44,7 @@ superset_of:
 
 bundles:
   - id: disney_hulu_ads
-    name: Disney+, Hulu Bundle (With Ads)
+    name: Disney+ and Hulu Bundle
     monthly_price: 12.99
     intro_price: 11.99          # first 6 months
     contains: [disney_plus_ads, hulu_ads]
