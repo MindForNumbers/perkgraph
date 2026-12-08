@@ -315,6 +315,63 @@ async function loadNav() {
 // result the screen shows, with the path behind it and the tool that produced it. ask = {q, a: [text], tool,
 // target, routes: [{kind, label, via, target?}], follow: [{label, ask}]}.
 let emberTrigger = null;
+let EMBER = null;                             // {llm, model} from /api/ember_status; {llm: false} on the static copy
+async function loadEmberStatus() {
+  if (EMBER) return;
+  if (STATIC) { EMBER = { llm: false }; return; }
+  try {
+    const r = await fetch('api/ember_status', { headers: { Accept: 'application/json' } });
+    EMBER = r.ok && !isMissingApi(r) ? await r.json() : { llm: false };
+  } catch { EMBER = { llm: false }; }
+}
+/* The conversation a typed follow-up continues: the instant answer on screen (question, answer, path), as text. */
+function emberHistory(ask, who) {
+  const out = [];
+  if (ask.q) out.push({ role: 'user', content: ask.q });
+  const paths = (ask.routes || []).map((r) => `Path${r.label ? ' (' + r.label + ')' : ''}: ${[who, ...r.via, r.target || ask.target].map(fullText).join(' -> ')}`);
+  const a = [...ask.a.filter(Boolean), ...paths, ask.tool ? `(from ${ask.tool} on graph.rl)` : ''].filter(Boolean).join('\n');
+  if (a) out.push({ role: 'assistant', content: a });
+  return out;
+}
+const paras = (text) => String(text).split(/\n{2,}/).map((t) => t.trim()).filter(Boolean).map((t) => h('p', null, t));
+function emberChat(ask, who, input) {
+  const history = emberHistory(ask, who);
+  const thread = h('div', { class: 'stack-md ember-thread', 'aria-live': 'polite' });
+  const send = h('button', { type: 'button', class: 'btn' }, 'Send');
+  let busy = false;
+  const scrollDown = () => { const sc = thread.closest('.ember-scroll'); if (sc) sc.scrollTop = sc.scrollHeight; };
+  async function go() {
+    if (busy) return;
+    const text = (input.value.trim() || input.placeholder).slice(0, 2000);
+    busy = true; send.disabled = true; input.value = '';
+    const turn = { role: 'user', content: text };
+    history.push(turn);
+    const wait = h('div', { class: 'ember-say' }, h('span', { class: 'orb-xs', 'aria-hidden': 'true' }),
+      h('div', { class: 'bubble-ember loading-bubble' }, h('p', null, 'Ember is checking your graph…')));
+    thread.append(h('div', { class: 'you-say' }, text), wait);
+    scrollDown();
+    try {
+      const out = await post('ember_chat', { person: PERSON, messages: history.slice(-10) });
+      history.push({ role: 'assistant', content: out.answer });
+      const names = [...new Set(out.tools_called.map((t) => t.name))];
+      wait.replaceWith(h('div', { class: 'stack-xs' },
+        h('div', { class: 'ember-say' }, h('span', { class: 'orb-xs', 'aria-hidden': 'true' }),
+          h('div', { class: 'bubble-ember stack-sm' }, paras(out.answer))),
+        h('div', { class: 'indent stack-xs' },
+          h('p', { class: 'mono fine' }, names.length ? `Called ${names.map((n) => n + '()').join(', ')} on graph.rl` : 'No tool called: nothing new read from graph.rl'),
+          out.ids && out.ids.length ? sourceLine(out.ids) : null)));
+    } catch (e) {
+      history.splice(history.indexOf(turn), 1);
+      wait.replaceWith(h('div', { class: 'ember-say' }, h('span', { class: 'orb-xs', 'aria-hidden': 'true' }),
+        h('div', { class: 'bubble-ember' }, h('p', null, e.message || "Ember couldn't reach the model."))));
+    }
+    busy = false; send.disabled = false; input.focus();
+    scrollDown();
+  }
+  send.onclick = go;
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); } });
+  return { thread, send };
+}
 function askBtn(label, makeAsk) {
   return h('button', { type: 'button', class: 'ask', onclick: (ev) => openEmber(makeAsk(), ev.currentTarget) },
     h('span', { class: 'dot', 'aria-hidden': 'true' }), label);
@@ -325,6 +382,7 @@ function openEmber(ask, trigger) {
   const who = shortName(me().name);
   const input = h('input', { id: 'ember-ask', type: 'text', class: 'ember-input', placeholder: PERSON === 'alex' ? 'What if I cancel Walmart+ too?' : 'What should I cancel first?' });
   const copied = h('p', { class: 'fine', 'aria-live': 'polite' });
+  const live = EMBER && EMBER.llm ? emberChat(ask, who, input) : null;
   slot.replaceChildren(h('aside', { class: 'ember', 'aria-labelledby': 'ember-title' },
     h('div', { class: 'ember-head' }, h('span', { class: 'orb-sm', 'aria-hidden': 'true' }),
       h('div', { class: 'ember-titles' }, h('h2', { id: 'ember-title', class: 'ember-name', tabindex: '-1' }, 'Ember'), h('span', { class: 'fine' }, 'Answers only from your graph')),
@@ -343,15 +401,22 @@ function openEmber(ask, trigger) {
       sourceLine(ask.ids || ask.routes.flatMap((r) => r.ids || [])),
       h('p', { class: 'mono fine' }, `Called ${ask.tool} on graph.rl`)) : null,
     ask.follow && ask.follow.length ? h('div', { class: 'stack-sm' }, h('span', { class: 'label sm' }, 'Ask next'),
-      ask.follow.map((f) => h('button', { type: 'button', class: 'follow', onclick: () => openEmber(f.ask()) }, f.label))) : null),
+      ask.follow.map((f) => h('button', { type: 'button', class: 'follow', onclick: () => openEmber(f.ask()) }, f.label))) : null,
+    live ? live.thread : null),
     h('div', { class: 'ember-foot' },
       h('label', { for: 'ember-ask', class: 'strong-sm' }, 'Ask a follow-up'),
-      h('p', { class: 'fine' }, "This page doesn't call a model. Ask Ember in Claude Code (the PerkGraph MCP server): it answers from the same tools on graph.rl."),
-      h('div', { class: 'ember-row' }, input, h('button', { type: 'button', class: 'btn', onclick: async () => {
-        const text = input.value.trim() || input.placeholder;
-        try { await navigator.clipboard.writeText(text); copied.textContent = 'Copied. Paste it to Ember in Claude Code.'; }
-        catch { copied.textContent = `Copy this into Claude Code: ${text}`; }
-      } }, 'Copy for Claude Code')), copied,
+      live ? [
+        h('p', { class: 'fine' }, `Ember answers with ${EMBER.model} (Anthropic), using only read-only tools on graph.rl. Your question and the tool results are sent to Anthropic.`),
+        h('div', { class: 'ember-row' }, input, live.send),
+      ] : [
+        h('p', { class: 'fine' }, "This page doesn't call a model. Ask Ember in Claude Code (the PerkGraph MCP server): it answers from the same tools on graph.rl."),
+        h('div', { class: 'ember-row' }, input, h('button', { type: 'button', class: 'btn', onclick: async () => {
+          const text = input.value.trim() || input.placeholder;
+          try { await navigator.clipboard.writeText(text); copied.textContent = 'Copied. Paste it to Ember in Claude Code.'; }
+          catch { copied.textContent = `Copy this into Claude Code: ${text}`; }
+        } }, 'Copy for Claude Code')), copied,
+        h('p', { class: 'fine' }, 'Run make serve with ANTHROPIC_API_KEY set to chat with Ember here.'),
+      ],
       h('p', { class: 'fine' }, 'Ember reads your graph and never changes it without asking. Informational, not financial advice.'))));
   slot.hidden = false;
   document.body.classList.add('ember-open');
@@ -1400,6 +1465,7 @@ async function render() {
   try {
     await loadPeople();
     await loadNodes();
+    await loadEmberStatus();
     await loadNav().catch(() => {});
     renderNav(screen.key);
     const fn = screens[screen.key];

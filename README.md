@@ -10,12 +10,13 @@ Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/).
 
 ## Quick start (from a clean clone)
 
-Needs Python 3.11+ and `git`. No account, API key or paid service.
+Needs Python 3.11+ and `git`. No account, API key or paid service (an optional model chat in the page needs an
+Anthropic key: see [Ember with a model](#ember-with-a-model-optional)).
 
 ```bash
 git clone https://github.com/MindForNumbers/perkgraph.git && cd perkgraph
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # make uses .venv automatically
-make test     # 28 tests: one or more per core question, against the committed graph.rl
+make test     # 60 tests: one or more per core question, against the committed graph.rl (no key needed)
 make serve    # open http://127.0.0.1:8765/ (Ctrl-C to stop; it holds graph.rl while it runs)
 ```
 
@@ -220,16 +221,51 @@ loads it when present, so a rebuild keeps them. A `graph.rl` built with that fil
 it. Logged usage and life events created by `plan_event` live only in `graph.rl`. `make reset` deletes that file and
 rebuilds, so the demo starts clean (stop the MCP server or `make serve` first; it refuses while graph.rl is open).
 
+## Ember with a model (optional)
+
+By default the page's Ember answers are written from the API results and the "Ask a follow-up" box copies your
+question for Claude Code. Set a key and the same box becomes a real chat: a Claude model answers by calling
+PerkGraph's read-only tools on `graph.rl`, and each answer shows which tools it called and the sources behind them.
+
+- **Provider:** Anthropic (the Claude API, paid per use; tokens billed to your API key's account).
+- **Model:** `claude-sonnet-5-5` by default; override with `PERKGRAPH_MODEL` (e.g. `export PERKGRAPH_MODEL=claude-opus-5-5`).
+- **Key:** only from the environment variable `ANTHROPIC_API_KEY` (create one in the Claude Console under API keys).
+  Enter it in the terminal you run the server from, so it isn't echoed or saved in your shell history:
+
+  ```bash
+  read -s ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY    # paste the key, press Enter (nothing is shown)
+  make serve                                               # then open http://127.0.0.1:8765/ and Ask Ember why
+  ```
+
+  Never put the key in the repo or in a file. The server never logs it, never sends it to the browser and never writes
+  it to disk; `GET /api/ember_status` only says whether chat is on (`{"llm": true, "model": ...}`).
+- **What is sent to Anthropic:** your question, the Ember answers already on screen that it follows up on, and the tool
+  results from `graph.rl` that the model asks for: the demo persona's holdings, perks, usage, prices and paths. No
+  account numbers or balances (the graph has none). If you have added your own perks with Intake, their names and
+  amounts can be in those tool results.
+- **What the model can do:** only read: summary, my_perks, duplicates, expiring, cancel_ripple, best_setup,
+  am_i_covered, product_value, keep_or_cancel, what_if, what_if_summary, plan_event (an existing event only),
+  weekly_brief and run_cypher (always rolled back). Intake, log_usage and creating events stay in Claude Code over MCP.
+  At most 6 tool rounds and 1,024 output tokens per answer, the last 10 messages, 60 s per question; the server binds
+  to 127.0.0.1 only.
+- **Without a key** nothing changes: the core app, `make test`, the MCP tools and the static site (`make export`, which
+  never calls the model) need no key. The panel then says "Run make serve with ANTHROPIC_API_KEY set to chat with Ember
+  here."
+
+Code: `server/ember_llm.py` (tool loop, official `anthropic` Python SDK), `/api/ember_status` and `/api/ember_chat`
+in `server/main.py`; tests with a faked client in `tests/test_ember_llm.py`.
+
 ## Relate version
 
 Pinned: **relate-db 1.5.0** (Python client) with the **Relate 1.5.0** CLI. All smoke tests passed on Dec 5, 2026
 (`make smoke`, results in `docs/smoke-test-results.md`). Relate store formats migrate forward only, so use this exact
 version to open the committed `graph.rl`.
 
-## No paid services
+## No paid services (one optional)
 
-Nothing in the core path needs a key or a paid service: no LLM or embeddings API. The page makes no model calls
-(Ember's answers on the page are written from the API results). To talk to Ember as an agent, connect the MCP server
+Nothing in the core path needs a key or a paid service: no LLM or embeddings API. Without a key the page makes no
+model calls (Ember's answers on the page are written from the API results). The one optional paid service is the
+Claude API for [Ember with a model](#ember-with-a-model-optional), used only when you set `ANTHROPIC_API_KEY`. To talk to Ember as an agent, connect the MCP server
 to your own Claude Code or Claude Desktop (see above); that is optional. The page loads two free Google Fonts
 (Bricolage Grotesque, DM Sans), with system-font fallbacks.
 
@@ -240,6 +276,8 @@ to your own Claude Code or Claude Desktop (see above); that is optional. The pag
   source (`source_url`, `as_of`); I re-checked changed prices by hand (e.g. Apple One's $17/mo).
 - **Claude** (claude.ai): the visual design: the mockups in `docs/design/`, which `web/` implements.
 - Ember, the agent persona, runs on whatever Claude client you connect over MCP; it answers only from tool results.
+- **Claude API** (Anthropic, paid per use, optional): with `ANTHROPIC_API_KEY` set, the page's Ember chat runs on
+  `claude-sonnet-5-5` (or `PERKGRAPH_MODEL`) through the official `anthropic` SDK, calling read-only tools only.
 
 ## Earlier work and libraries reused
 
@@ -247,7 +285,7 @@ to your own Claude Code or Claude Desktop (see above); that is optional. The pag
   The keep/cancel scoring mechanics and the Ember companion idea come from the spec of my earlier project
   Tapin (ideas only; see `docs/perkgraph-spec.md`).
 - Libraries: `relate-db` 1.5.0 and the Relate 1.5.0 CLI (Apache-2.0), PyYAML (MIT), `mcp` 2.3.0, the MCP Python SDK
-  (MIT), pytest (MIT). Fonts: Bricolage Grotesque and DM Sans (SIL Open Font License) via Google Fonts.
+  (MIT), pytest (MIT), `anthropic` 2.18.0, the Anthropic Python SDK (Apache-2.0; optional chat only). Fonts: Bricolage Grotesque and DM Sans (SIL Open Font License) via Google Fonts.
 
 ## Roadmap (after the hackathon)
 

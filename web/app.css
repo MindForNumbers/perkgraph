@@ -325,6 +325,14 @@ body.ember-open .ember-fab { display: none; }
   background: var(--paper); border-top: 1px solid var(--border); }
 .strong-sm { font-size: 13px; font-weight: 700; }
 .ember-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ember-thread { display: flex; flex-direction: column; gap: 18px; }
+.ember-thread .indent { padding-left: 32px; }
+.ember-row .btn:disabled { opacity: 0.6; cursor: progress; }
+.loading-bubble { color: var(--text2); }
+@media (prefers-reduced-motion: no-preference) {
+  .loading-bubble p { animation: ember-wait 1.4s ease-in-out infinite; }
+  @keyframes ember-wait { 50% { opacity: 0.7; } }
+}
 .ember-input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #D6CEC3;
   background: #FFFDFA; font: inherit; font-size: 14px; color: var(--ink); }
 @media (max-width: 760px) {

@@ -256,7 +256,23 @@ focus returns to the page heading (or "How it works"). The nudge bubble and its 
 Add to calendar (Use it or lose it, trip): one .ics (RFC 5545, all-day events) of the API's lapses, resets,
 renewals and the trip, each naming its path and source; made in the browser, so it works on the static copy.
 Layers: (1) MCP tools for Claude Desktop/Code — core demo, no key needed; (2) optional in-app chat with a model key from
-env (README names provider, model, where to enter key; video shows it working).
+env (README names provider, model, where to enter key; video shows it working). Layer 2 (Dec 7):
+- `server/ember_llm.py`, official `anthropic` Python SDK (pinned). Key only from env `ANTHROPIC_API_KEY` (never logged,
+  sent to the browser or written to disk); model from env `PERKGRAPH_MODEL`, default `claude-sonnet-5-5`.
+- `GET /api/ember_status` → `{llm, model}` (llm true only when the key is set). `POST /api/ember_chat {person,
+  messages: [{role, content}]}` → `{answer, tools_called: [{name, input}], paths, ids}` (ids feed the page's source line).
+- Tool-use loop over read-only registry entries only: summary, my_perks, duplicates, expiring, cancel_ripple,
+  best_setup, am_i_covered, product_value, keep_or_cancel, what_if, what_if_summary, plan_event (event id only, never
+  creates), weekly_brief, run_cypher (`$person` bound). confirm_perks, log_usage, propose_perks and plan_event creation are
+  never offered; a call to any other name is refused. Every call gets the request's person.
+- System prompt = the MCP INSTRUCTIONS + "the person is a synthetic demo persona". Limits: 6 tool rounds, max_tokens
+  1024, last 10 messages of ≤ 2,000 chars each, 60 s overall; tool calls go through the worker queue. Errors return a
+  plain message ("Ember couldn't reach the model"), no stack traces. 127.0.0.1 only.
+- Page: on load it calls ember_status. llm true → the panel's "Ask a follow-up" box is a real chat (Send, Enter,
+  "Ember is checking your graph…", answers in the soft bubble with "Called <tools> on graph.rl" under each); the
+  instant "Ask Ember why" answers stay as they are and a follow-up continues from them. llm false or static →
+  unchanged ("Copy for Claude Code") plus "Run make serve with ANTHROPIC_API_KEY set to chat with Ember here."
+  `make export` never calls the model.
 
 ## Community Stacks
 A Stack = a shared product combo + tips, anchored to the same Product/Service/Credit nodes as your graph, so it can be
