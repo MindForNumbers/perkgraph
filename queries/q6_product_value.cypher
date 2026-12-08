@@ -38,9 +38,8 @@ CALL () {
        CASE WHEN h.renews_on IS NULL THEN null
             ELSE date({year: date($today).year, month: h.renews_on.month, day: h.renews_on.day}) END AS ann
   WITH me, pr, i, c, t, CASE WHEN ann > t THEN ann ELSE ann + duration({years: 1}) END AS next_ann
-  OPTIONAL MATCH (u:Usage)-[:OF]->(c)
-  WHERE u.id STARTS WITH 'usage:' + $person + ':'
-    AND CASE WHEN c.period = 'anniversary_year'
+  OPTIONAL MATCH (me)-[:LOGGED]->(u:Usage)-[:OF]->(c)
+  WHERE CASE WHEN c.period = 'anniversary_year'
              THEN u.period = toString(next_ann - duration({years: 1})) + '..' + toString(next_ann)
              ELSE u.period STARTS WITH toString(t.year) END
   WITH me, pr, i, c, sum(coalesce(u.used_amount, 0)) AS used

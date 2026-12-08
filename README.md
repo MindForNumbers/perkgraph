@@ -29,7 +29,7 @@ The `relate` CLI is optional (only for the direct Cypher queries below and `make
 | --- | --- |
 | Relate smoke tests (`make smoke`) | done: all pass on Relate 1.5.0, see `docs/smoke-test-results.md` |
 | Curated providers (`data/providers/`, 11 files) | Chase Sapphire Reserve, Amex Platinum, other cards, Verizon perks, Apple One, Disney bundles, direct streaming, memberships, Kaiser, San José library, synthetic employer |
-| Importer (`make graph` → `graph.rl`) | done: 215 nodes, 355 relationships |
+| Importer (`make graph` → `graph.rl`) | done: 215 nodes, 384 relationships |
 | Queries 1–9 + tests (`make test`) | done: duplicates, use it or lose it, cancel ripple, best setup, am I covered, product value, keep or cancel, what-if, life event |
 | Server: one worker thread + queue, HTTP JSON, MCP stdio tools, Intake (`make serve`, `make demo`) | done |
 | Web page (`web/`, served by `make serve` at `/`; `make export` → static `dist/`; `make pages` → `gh-pages`) | done: Summary, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple, Hawaii trip, Add a benefits guide, Ember side panel |
@@ -47,7 +47,7 @@ make test                          # one pytest per core question, against graph
 make serve                         # the page at http://127.0.0.1:8765/ and JSON at /api
 make export                        # static copy: API responses to web/data/, web/ copied to dist/ (stop the server first)
 .venv/bin/python3 -m server.core   # questions 1–9 for the demo persona
-PERKGRAPH_TODAY=2026-12-20 .venv/bin/python3 -m server.core   # "today" defaults to demo_today in data/persona.yaml
+PERKGRAPH_TODAY=2026-12-20 .venv/bin/python3 -m server.core   # "today" defaults to demo_today in data/personas/alex.yaml
 ```
 
 Each core question is one Cypher file in `queries/` and runs from the Relate CLI (quote date params as JSON):
@@ -143,7 +143,7 @@ credits and `Protection`s that apply. Every screen shows the path (node ids from
 ## Where the data lives
 
 - `data/providers/*.yaml`: one file per provider, hand-curated from public benefit pages.
-- `data/persona.yaml`: the synthetic demo persona Alex (products held, choices, usage, a Hawaii trip). Not a real person.
+- `data/personas/alex.yaml`: the synthetic demo persona Alex (products held, choices, usage, a Hawaii trip). Not a real person.
 - `data/demo/northwind-benefits.txt`: the sample benefits guide for the Intake demo (synthetic employer).
 - `queries/*.cypher`: one Cypher file per core question.
 - `graph.rl`: the built store, committed. `make graph` rebuilds it from scratch into a temp `.rl` file and swaps it in.

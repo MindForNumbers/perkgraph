@@ -51,8 +51,8 @@ CALL () {
   WITH me, e, cat, pr, i, c, anchor, t, label,
        CASE WHEN c.expires_on IS NOT NULL AND (pend IS NULL OR c.expires_on < pend) THEN c.expires_on ELSE pend END
          AS deadline
-  OPTIONAL MATCH (u:Usage)-[:OF]->(c)
-  WHERE u.period = label AND u.id STARTS WITH 'usage:' + $person + ':'
+  OPTIONAL MATCH (me)-[:LOGGED]->(u:Usage)-[:OF]->(c)
+  WHERE u.period = label
   WITH me, e, cat, pr, i, c, anchor, t, label, deadline, sum(coalesce(u.used_amount, 0)) AS used
   WITH me, e, cat, pr, i, c,
        collect({anchor: anchor, period: label, deadline: deadline, used: used,

@@ -21,7 +21,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = ROOT / "graph.rl"
 QUERIES = ROOT / "queries"
-PERSONA = ROOT / "data" / "persona.yaml"
+PERSONA = ROOT / "data" / "personas" / "alex.yaml"     # the default person (me()) and the demo's today
 
 # Goal presets ($w). fee/perk/credit scale those reasons; favorite multiplies perks I use a lot
 # (effective strength >= FAVORITE_STRENGTH); travel multiplies travel perks and credits; product is a flat
@@ -51,6 +51,14 @@ def today() -> date:
 
 def me() -> str:
     return _persona()["person"]["id"]
+
+
+def person_settings(conn, person: str | None = None) -> dict:
+    """goal, nudge_style and first_event (earliest planned LifeEvent) of a Person node in the graph."""
+    rows = run(conn, "person", person=person or me())
+    if not rows:
+        raise ValueError(f"unknown person {person!r}")
+    return rows[0]
 
 
 def connect(path: Path = GRAPH):
@@ -244,7 +252,7 @@ def score_items(rows: list[dict], goal: str, removed=frozenset(), who: str | Non
 
 def keep_or_cancel(conn, goal: str | None = None, item: str | None = None,
                    person: str | None = None, on: date | None = None, removed=frozenset()) -> list[dict]:
-    goal = goal or _persona()["person"]["goal"]
+    goal = goal or person_settings(conn, person)["goal"]
     out = score_items(q7_rows(conn, person, on), goal, removed, person)
     return [x for x in out if x["item"] == item] if item else out
 
@@ -255,7 +263,7 @@ def best_setup(conn, goal: str | None = None, person: str | None = None, on: dat
     service that had 2+ routes today ("not both" pairs), nor one that loses a favorite (effective strength >= 4)
     unless that service has its own retail price: then it is dropped with "replace with <service> at $X/yr" and
     saving = fee - replacement. Pure Python over query results; never writes."""
-    goal = goal or _persona()["person"]["goal"]
+    goal = goal or person_settings(conn, person)["goal"]
     who = person or me()
     rows = q7_rows(conn, who, on)
     used = run(conn, "q4_best_setup", person=who, today=on or today())
@@ -437,7 +445,7 @@ def what_if(conn, add: list[str] = (), remove: list[str] = (), person: str | Non
 # Q9 ------------------------------------------------------------------------------------------------------------------
 def plan_event(conn, event: str | None = None, person: str | None = None, on: date | None = None) -> dict:
     who = person or me()
-    event = event or _persona()["life_events"][0]["id"]
+    event = event or person_settings(conn, who)["first_event"]
     rows = run(conn, "q9_life_event", person=who, event=event, today=on or today())
     cats = [r["id"] for r in rows if r["kind"] == "Category"]
     perks = [r for r in rows if r["kind"] != "Category"]
@@ -502,7 +510,7 @@ BRIEF_WINDOW = {"early": 45, "monthly_checkin": 30, "just_tell_me": 14}   # days
 
 def weekly_brief(conn, person: str | None = None, on: date | None = None) -> dict:
     """Watcher: what to activate, what to use by when, what renews, money found. Window set by nudge_style."""
-    persona = _persona()["person"]
+    persona = person_settings(conn, person)
     days = BRIEF_WINDOW.get(persona.get("nudge_style"), 30)
     e = expiring(conn, days=days, person=person, on=on)
     verdicts = {x["item"]: x for x in keep_or_cancel(conn, person=person, on=on)}

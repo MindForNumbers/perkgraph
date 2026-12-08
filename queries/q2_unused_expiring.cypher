@@ -45,8 +45,8 @@ CALL () {
        coalesce(c.use_by, period_end) AS d0
   WITH me, c, kind, from_id, from_name, needs_activation, activated, t, period_label,
        CASE WHEN c.expires_on IS NOT NULL AND (d0 IS NULL OR c.expires_on < d0) THEN c.expires_on ELSE d0 END AS deadline
-  OPTIONAL MATCH (u:Usage)-[:OF]->(c)
-  WHERE u.period = period_label AND u.id STARTS WITH 'usage:' + $person + ':'
+  OPTIONAL MATCH (me)-[:LOGGED]->(u:Usage)-[:OF]->(c)
+  WHERE u.period = period_label
   WITH c, kind, from_id, from_name, needs_activation, activated, t, period_label, deadline,
        sum(coalesce(u.used_amount, 0)) AS used, count(u) AS records
   WITH c, kind, from_id, from_name, needs_activation, activated, period_label, deadline, used,

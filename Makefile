@@ -15,7 +15,7 @@ smoke:  ## Relate feature smoke tests (in-memory)
 check:  ## validate data/providers/*.yaml (source_url, as_of, references)
 	$(PY) scripts/check_data.py
 
-graph: check  ## build graph.rl from data/providers/*.yaml + data/persona.yaml
+graph: check  ## build graph.rl from data/providers/*.yaml + data/personas/*.yaml
 	$(PY) importers/import_all.py --out graph.rl
 
 reset:  ## demo starts clean: delete private/user_perks.yaml (your confirmed Intake perks) and rebuild graph.rl

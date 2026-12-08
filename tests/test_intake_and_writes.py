@@ -75,7 +75,7 @@ def test_user_perks_file_survives_rebuild(conn, tmp_path):
     with relate.connect(str(out)) as c2:
         row = c2.execute("MATCH (:Provider {id: 'northwind_labs'})-[r:PROVIDES]->(s:Service {id: 'local_gym_membership'}) "
                          "RETURN r.source AS rs, s.source AS ns").single()
-        assert (row["rs"], row["ns"]) == ("user", "data/persona.yaml")     # linked, the curated node is untouched
+        assert (row["rs"], row["ns"]) == ("user", "data/personas/alex.yaml")     # linked, the curated node is untouched
         assert c2.execute("MATCH (s:Stipend {id: 'user_stipend_home_office_stipend'}) RETURN s.source AS s"
                           ).single()["s"] == "user"
         assert core.duplicates(c2)["annual_waste_total"] == round(359.88 + 540, 2)
@@ -112,8 +112,8 @@ def test_log_usage(conn):
     # a new Usage row (monthly, a month with none logged), source='user'
     r = api.log_usage(conn, "csr_lyft_credit", amount=10, on="2026-08-14")
     assert r["period"] == "2026-08"
-    u = conn.execute("MATCH (u:Usage {id: 'usage:alex:csr_lyft_credit:2026-08'})-[:OF]->(c:Credit) "
-                     "RETURN u.source AS s, u.used_amount AS a, c.id AS c").single()
+    u = conn.execute("MATCH (:Person {id: 'alex'})-[:LOGGED]->(u:Usage {id: 'usage:alex:csr_lyft_credit:2026-08'})"
+                     "-[:OF]->(c:Credit) RETURN u.source AS s, u.used_amount AS a, c.id AS c").single()
     assert (u["s"], u["a"], u["c"]) == ("user", 10, "csr_lyft_credit")
     # stipend
     assert api.log_usage(conn, "nw_wellness_stipend", amount=30)["remaining"] == 20
@@ -145,9 +145,9 @@ def test_persona_synthetic_service_keeps_its_category(conn):
     import import_all
     g = import_all.Graph()
     files = sorted((core.ROOT / "data" / "providers").glob("*.yaml"))
-    import_all.load_persona(g, core.ROOT / "data" / "persona.yaml", files,
+    import_all.load_persona(g, core.PERSONA, files,
                             import_all.load_providers(g, files))
-    assert {"a": "local_gym_membership", "b": "fitness", "props": {"source": "data/persona.yaml"}} \
+    assert {"a": "local_gym_membership", "b": "fitness", "props": {"source": "data/personas/alex.yaml"}} \
         in g.rels[("IN_CATEGORY", "Service", "Category")]
     # and in graph.rl (a copy of the committed store)
     cats = [r["c"] for r in conn.execute("MATCH (:Service {id: 'local_gym_membership'})-[:IN_CATEGORY]->(c:Category) "

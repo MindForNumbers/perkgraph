@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build graph.rl from data/providers/*.yaml, data/persona.yaml and (when present) private/user_perks.yaml.
+"""Build graph.rl from data/providers/*.yaml, data/personas/*.yaml and (when present) private/user_perks.yaml.
 
     python importers/import_all.py --out graph.rl [--user-perks private/user_perks.yaml]
 
@@ -29,7 +29,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 BATCH = 2000
-PERSONA_SRC = "data/persona.yaml"
+PERSONAS = ROOT / "data" / "personas"         # one synthetic demo person per file
 USER_PERKS = Path(os.environ.get("PERKGRAPH_USER_PERKS") or ROOT / "private" / "user_perks.yaml")
 USER_LABELS = {"Service", "Stipend", "Credit", "Discount", "Protection", "Category"}
 USER_RELS = {"PROVIDES", "INCLUDES", "IN_CATEGORY", "APPLIES_TO", "REQUIRES"}
@@ -151,7 +151,7 @@ def load_providers(g: Graph, files: list[Path]) -> dict[str, str]:
 
 
 def load_persona(g: Graph, path: Path, files: list[Path], perk_label: dict[str, str]) -> None:
-    src = PERSONA_SRC
+    src = path.relative_to(ROOT).as_posix()
     d = yaml.safe_load(path.read_text())
     person = d["person"]
     me = person["id"]
@@ -192,7 +192,8 @@ def load_persona(g: Graph, path: Path, files: list[Path], perk_label: dict[str, 
     for p in d.get("pays_for", []):
         g.rel("PAYS_FOR", "Person", me, "Service", p["service"], clean(p, ("service",)), src)
 
-    g.rel("WORKS_AT", "Person", me, "Provider", d["works_at"], {}, src)
+    if d.get("works_at"):
+        g.rel("WORKS_AT", "Person", me, "Provider", d["works_at"], {}, src)
     for m in d.get("member_of", []):
         g.rel("MEMBER_OF", "Person", me, "Provider", m, {}, src)
 
@@ -211,6 +212,7 @@ def load_persona(g: Graph, path: Path, files: list[Path], perk_label: dict[str, 
         uid = f"usage:{me}:{u['of']}:{period}"
         g.node("Usage", uid, {"period": period, "used_amount": u["used_amount"], "synthetic": True}, src)
         g.rel("OF", "Usage", uid, perk_label[u["of"]], u["of"], {}, src)
+        g.rel("LOGGED", "Person", me, "Usage", uid, {}, src)
 
     for e in d.get("life_events", []):
         g.node("LifeEvent", e["id"], {**clean(e, ("id", "categories")), "synthetic": True}, src)
@@ -288,14 +290,16 @@ def main() -> int:
     files = sorted((ROOT / "data" / "providers").glob("*.yaml"))
     g = Graph()
     perk_label = load_providers(g, files)
-    load_persona(g, ROOT / "data" / "persona.yaml", files, perk_label)
+    people = sorted(PERSONAS.glob("*.yaml"))
+    for path in people:
+        load_persona(g, path, files, perk_label)
     user = Path(args.user_perks)
     if user.exists():
         n = load_user_perks(g, user)
         print(f"loaded {n} user nodes/links from {user} (source='user'). This graph.rl now holds your own perks:"
               " don't commit it.", file=sys.stderr)
 
-    print(f"building {tmp.name} from {len(files)} provider files + persona")
+    print(f"building {tmp.name} from {len(files)} provider files + {len(people)} persona(s)")
     with relate.connect(str(tmp)) as conn:
         write(conn, g)
     os.replace(tmp, out)

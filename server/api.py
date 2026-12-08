@@ -420,7 +420,9 @@ def log_usage(conn, item: str, amount=None, on=None, person: str | None = None) 
                 "ON CREATE SET u.source = 'user', u.synthetic = false, u.used_amount = 0 "
                 "SET u.period = $label, u.used_amount = coalesce(u.used_amount, 0) + $amt, u.last_logged = $d "
                 "MERGE (u)-[o:OF]->(c) ON CREATE SET o.source = 'user' "
-                "RETURN u.used_amount AS used", {"id": item, "uid": uid, "label": label, "amt": amt, "d": d}).single()
+                "WITH u MATCH (me:Person {id: $me}) MERGE (me)-[l:LOGGED]->(u) ON CREATE SET l.source = 'user' "
+                "RETURN u.used_amount AS used",
+                {"id": item, "uid": uid, "label": label, "amt": amt, "d": d, "me": who}).single()
             out = {"ok": True, "kind": n["label"], "id": item, "name": n["name"], "period": label,
                    "logged": amt, "used_this_period": r["used"],
                    "remaining": None if n["amount"] is None else round(n["amount"] - r["used"], 2),

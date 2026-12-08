@@ -118,7 +118,8 @@ Examples re-checked on live pages Dec 5, 2026 (curated in `data/providers/`; cor
 ## Graph model
 Nodes (every node: stable `id`, `source`):
 - `Person` {id, name, is_me, synthetic, goal: save_most|keep_favorites|travel|fewest_products,
-  nudge_style: early|monthly_checkin|just_tell_me}
+  nudge_style: early|monthly_checkin|just_tell_me}  — goal, nudge_style and the earliest PLANS event are read from
+  this node (`queries/person.cypher`) as the defaults for Q4/Q7, the weekly brief and Q9
 - `Provider` {id, name, kind: card_issuer|carrier|membership|streaming|employer|insurer|library|bank}
 - `Product` {id, name, annual_fee, monthly_price, kind}            — e.g. Sapphire Reserve, Verizon Unlimited Plus, Costco
 - `Bundle` {id, name, monthly_price}                                — e.g. Apple One, Disney Bundle
@@ -159,7 +160,8 @@ Relationships:
 - `(Service|Protection)-[:IN_CATEGORY]->(Category)`, `(Service)-[:SAME_AS|SUPERSET_OF]->(Service)` (tiers: ad-free ⊃ ads)
 - `(Person)-[:USES {freq, strength, last_used}]->(Service)`, `(Person)-[:ACTIVATED {on}]->(Credit)`,
   `(Person)-[:ACTIVATED {on, via_product}]->(Service)` (an included service that needs activation, e.g. Apple TV via Chase),
-  `(Usage)-[:OF]->(Credit|Stipend)`
+  `(Person)-[:LOGGED]->(Usage)-[:OF]->(Credit|Stipend)` (Dec 7: Q2, Q6, Q7 and Q9 read a person's usage through
+  LOGGED, so one graph holds several people; before, they filtered on the Usage id prefix)
 - `(Person)-[:PLANS]->(LifeEvent)`, `(LifeEvent)-[:IN_CATEGORY]->(Category)`
 - `(Person)-[:SHARED]->(Stack)`, `(Stack)-[:HOLDS]->(Product)`, `(Stack)-[:PAYS_FOR]->(Service|Bundle)`,
   `(Tip)-[:ABOUT]->(Credit|Service|Protection|Product)`, `(Stack)-[:HAS_TIP]->(Tip)`
@@ -190,7 +192,7 @@ current period label: `2026-12`, `2026-H2`, `2026-Q4`, `2026`, `2026-03-10..2027
 listed but not counted.
 
 ## Today
-`data/persona.yaml` sets `demo_today: 2026-12-05`. Every date-based query takes `$today`, defaulting to
+`data/personas/alex.yaml` (the default person) sets `demo_today: 2026-12-05`; every persona file carries the same date. Every date-based query takes `$today`, defaulting to
 `demo_today`, overridable with the `PERKGRAPH_TODAY` env var (YYYY-MM-DD).
 
 ## Scoring and mechanics (carried over from Tapin)
@@ -298,7 +300,7 @@ the person says yes; never claim to cancel, buy or send anything; findings are i
   date (never moved backwards; MERGE creates the edge with source='user'). A Credit (of a product I hold) or Stipend
   (from my employer) → `amount` (required) added to the Usage row for date's period (Q2 labels: `2026-12`, `2026-H2`,
   `2026-Q4`, `2026`, anniversary `<start>..<end>` from HAS.renews_on; other periods use the year), MERGE on
-  `usage:<person>:<id>:<period>`, new rows source='user'. Date defaults to `$today`; future dates are refused.
+  `usage:<person>:<id>:<period>` with `(me)-[:LOGGED]->(u)`, new rows source='user'. Date defaults to `$today`; future dates are refused.
 - `plan_event` (Dec 6): an `event` id reads that LifeEvent as before; with no id, kind (trip|move|new_job|baby|
   big_purchase), start, end (default start), place and categories (existing Category ids) MERGE a LifeEvent
   `user_<kind>_<place>_<yyyymmdd>` (source='user') with PLANS and IN_CATEGORY, then return its checklist.
@@ -311,7 +313,7 @@ the person says yes; never claim to cancel, buy or send anything; findings are i
 - Not built yet (spec'd earlier): `add_product`, `stacks`, `try_stack`. log_usage and created LifeEvents live only in
   `graph.rl` (not in `private/user_perks.yaml`), so `make graph` drops them.
 Curated provider data lives in `data/providers/*.yaml` (one file per provider, each perk with source_url + as_of);
-importer MERGEs into graph.rl. Synthetic persona in `data/persona.yaml`; example Stacks in `data/stacks.yaml`.
+importer MERGEs into graph.rl. Synthetic personas in `data/personas/*.yaml` (one person each; Alex is the default); example Stacks in `data/stacks.yaml`.
 What-if never writes to graph.rl: it computes over query results in Python with the hypothetical holdings.
 
 ## UI (one page)
@@ -331,7 +333,7 @@ Screens (priority):
 ## Demo persona & story (2-min video)
 "Alex, marketing manager, holds Sapphire Reserve + Verizon Unlimited Plus with Apple One and Disney perks + Prime +
 Costco + Walmart+ (picked Peacock) + Kaiser + a San José library card, and pays Netflix, Peacock, Spotify and a gym
-directly; the (synthetic) employer gives a $50/mo wellness stipend, learning budget and FSA." (`data/persona.yaml`)
+directly; the (synthetic) employer gives a $50/mo wellness stipend, learning budget and FSA." (`data/personas/alex.yaml`)
 Expected findings: Peacock paid twice (Walmart+ pick + $12.99/mo direct); Apple TV/Music via Chase AND Verizon Apple
 One (cancelling Apple One would lose iCloud+ 50GB, which Alex uses daily: cancel ripple shows it; best setup replaces it
 at $0.99/mo); StubHub and dining credits ($150 each) + wellness stipend + $750 learning budget + $1,100 FSA lapse Dec 31;

@@ -7,7 +7,8 @@ Checks:
 - every id referenced anywhere is defined in some provider file;
 - a service defined in several files never gets two different retail prices;
 - a credit's or stipend's use_by / expires_on is a date when present (deadline rule in the spec);
-- persona.yaml has a date demo_today and its person is synthetic.
+- each data/personas/*.yaml has the shared date demo_today, a synthetic person with a unique id, and refers only
+  to curated ids (or its own synthetic services); exactly one person is_me (the default, Alex).
 
     python scripts/check_data.py
 """
@@ -109,22 +110,33 @@ def main() -> int:
                 refs.append((f.name, kind, rid))
 
     credit_ids = {c["id"] for _, d in docs for c in d.get("credits", []) + d.get("stipends", [])}
-    persona_path = ROOT / "data" / "persona.yaml"
-    if persona_path.exists():
+    people, mes, todays, own_ids = {}, [], set(), {}
+    for persona_path in sorted((ROOT / "data" / "personas").glob("*.yaml")):
         pd = yaml.safe_load(persona_path.read_text())
-        pn = "persona.yaml"
+        pn = f"personas/{persona_path.name}"
+        pid = pd["person"]["id"]
+        if pid in people:
+            errors.append(f"{pn}: person id '{pid}' also in {people[pid]}")
+        people[pid] = pn
+        if pd["person"].get("is_me"):
+            mes.append(pid)
         if not isinstance(pd.get("demo_today"), date):
             errors.append(f"{pn}: demo_today must be a date (YYYY-MM-DD)")
+        todays.add(pd.get("demo_today"))
         if pd["person"].get("synthetic") is not True:
             errors.append(f"{pn}: person must be marked synthetic: true")
         for s in pd.get("synthetic_services", []):
             defined["service"].add(s["id"])
+        for oid in [s["id"] for s in pd.get("synthetic_services", [])] + [e["id"] for e in pd.get("life_events", [])]:
+            if own_ids.setdefault(oid, pn) != pn:
+                errors.append(f"{pn}: id '{oid}' also defined in {own_ids[oid]}")
         refs += [(pn, "product", h["product"]) for h in pd.get("holds", [])]
         refs += [(pn, "bundle", a["bundle"]) for a in pd.get("chosen_add_ons", [])]
         refs += [(pn, "service", c["picked"]) for c in pd.get("choices", [])]
         refs += [(pn, "service", p["service"]) for p in pd.get("pays_for", [])]
         refs += [(pn, "service", u["service"]) for u in pd.get("uses", [])]
-        refs.append((pn, "provider", pd["works_at"]))
+        if pd.get("works_at"):
+            refs.append((pn, "provider", pd["works_at"]))
         refs += [(pn, "provider", m) for m in pd.get("member_of", [])]
         for u in pd.get("usage", []):
             if u["of"] not in credit_ids:
@@ -132,6 +144,10 @@ def main() -> int:
         for a in pd.get("activated", []):
             if a["perk"] not in credit_ids and a["perk"] not in defined["service"]:
                 errors.append(f"{pn}: activated refers to undefined perk '{a['perk']}'")
+    if people and mes != ["alex"]:
+        errors.append(f"personas: exactly one person is_me (alex), found {mes}")
+    if len(todays) > 1:
+        errors.append(f"personas: demo_today differs between files: {sorted(map(str, todays))}")
 
     for fname, kind, rid in refs:
         if rid not in defined[kind]:

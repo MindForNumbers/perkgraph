@@ -137,7 +137,7 @@ function sources(ids) {
     } else if (n.source_url) {
       if (!seen.has(n.source_url)) seen.set(n.source_url, { url: n.source_url, as_of: n.as_of, name: fullName(id) });
     } else if (n.synthetic && n.label === 'Provider') notes.add(`${nm(id)} plan (synthetic)`);
-    else if (n.source === 'data/persona.yaml' && n.label !== 'Person' && n.label !== 'LifeEvent') notes.add('your own entry (demo persona)');
+    else if (String(n.source || '').startsWith('data/personas/') && n.label !== 'Person' && n.label !== 'LifeEvent') notes.add('your own entry (demo persona)');
   }
   return { links: [...seen.values()], notes: [...notes] };
 }

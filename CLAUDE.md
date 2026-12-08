@@ -18,7 +18,7 @@ Hackathon theme: "Context, connected." Deadline: Thu Dec 11, 2026, 6:00 PM PST. 
 - Embeddings (only if needed for search): local `sentence-transformers/all-MiniLM-L6-v2` (384 dims). No paid APIs in the core path.
 - Repo layout:
   - `data/providers/*.yaml` — one file per provider; every perk has `source_url` and `as_of`
-  - `data/persona.yaml` — synthetic demo persona (products held, usage, goal, nudge style), labeled synthetic
+  - `data/personas/*.yaml` — synthetic demo personas, one per file, Alex the default (products held, usage, goal, nudge style), labeled synthetic
   - `data/stacks.yaml` — example community Stacks + tips, each marked `example: true`
   - `importers/` — load YAML into Relate
   - `queries/` — one .cypher file per core question
