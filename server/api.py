@@ -512,6 +512,69 @@ def nodes(conn, person: str | None = None) -> dict:
     return {"nodes": out, "paid_add_ons": add_ons}
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# What-if, for the page: core.what_if (rules unchanged) plus the usage level of each service you'd lose.
+WHATIF_EXAMPLES = [                                            # Home's "What if…" (make export: whatif_examples.json)
+    {"id": "alex_drop_verizon", "person": "alex", "add": [], "remove": ["verizon_unlimited_plus"]},
+    {"id": "alex_add_amex", "person": "alex", "add": ["amex_platinum"], "remove": []},
+    {"id": "jordan_drop_disney", "person": "jordan", "add": [], "remove": ["disney_hulu_ads"]},
+]
+
+
+def _short(name: str | None) -> str:
+    return re.sub(r"\s*\((?:demo persona|synthetic[^)]*)\)\s*$", "", name or "")
+
+
+def what_if_summary(conn, add=(), remove=(), person: str | None = None) -> dict:
+    """core.what_if for add/remove (Product, Bundle or Service ids), condensed for the page's three tiles:
+    cost_per_year {change (net of credits you'd use), gross_change, credits, unpriced (of the items changed)},
+    lose [{name, freq, last_used, used}] (every service you'd lose, with how often you use it), new_overlaps
+    [{id, name, keep, redundant, annual_waste}]. what_if is the full core output. Never writes."""
+    who = person or core.me()
+    add, remove = [x for x in add if x], [x for x in remove if x]
+    w = core.what_if(conn, add, remove, person=who)
+    uses = {r["name"]: dict(r) for r in conn.execute(
+        "MATCH (:Person {id: $p})-[u:USES]->(s:Service) RETURN s.name AS name, u.freq AS freq, u.last_used AS last_used "
+        "LIMIT 200", {"p": who})}
+    names = {r["id"]: r["name"] for r in conn.execute(
+        "MATCH (n:Person|Product|Bundle|Service) WHERE n.id IN $ids RETURN n.id AS id, n.name AS name LIMIT 50",
+        {"ids": [who, *add, *remove]})}
+    verb = " and ".join(([f"adds {_short(names.get(x, x))}" for x in add]) + [f"drops {_short(names.get(x, x))}" for x in remove])
+    return {
+        "person": who, "add": add, "remove": remove, "label": f"{_short(names.get(who, who))} {verb}".strip(),
+        "unknown_ids": w["unknown_ids"],
+        "cost_per_year": {"change": w["net_cost"]["change"], "gross_change": w["annual_cost"]["change"],
+                          "credits": [{"name": c["name"], "netted": c["netted"], "route": c["route"]}
+                                      for c in w["credits_toward_what_you_pay"] if c["netted"]],
+                          "unpriced": [x for x in add + remove if x in w["annual_cost"]["unpriced"]
+                                       or x in w["unknown_ids"]]},
+        "lose": [{"name": n, "freq": (uses.get(n) or {}).get("freq"), "last_used": (uses.get(n) or {}).get("last_used"),
+                  "used": n in w["used_services_lost"]} for n in w["services_lost"]],
+        "new_overlaps": [{"id": k, "name": v["name"], "keep": v["keep"], "redundant": v["redundant"],
+                          "annual_waste": v["annual_waste"]} for k, v in w["duplicates_added"].items()],
+        "what_if": w,
+    }
+
+
+def whatif_examples(conn) -> dict:
+    """The three fixed what-if cases on Home, each computed by what_if_summary (so by core.what_if)."""
+    return {"examples": [{"id": e["id"], **what_if_summary(conn, e["add"], e["remove"], e["person"])}
+                         for e in WHATIF_EXAMPLES]}
+
+
+def holdings(conn, person: str | None = None) -> dict:
+    """For "Try your own": what the person holds or pays for (removable) and the products they don't hold (addable)."""
+    who = person or core.me()
+    held = [dict(r) for r in conn.execute(
+        "MATCH (:Person {id: $p})-[:HAS|PAYS_FOR]->(x:Product|Bundle|Service) "
+        "RETURN DISTINCT x.id AS id, x.name AS name, labels(x)[0] AS label ORDER BY name LIMIT 100", {"p": who})]
+    ids = {x["id"] for x in held}
+    addable = [dict(r) for r in conn.execute(
+        "MATCH (x:Product) WHERE x.synthetic IS NULL OR x.synthetic = false "
+        "RETURN x.id AS id, x.name AS name ORDER BY name LIMIT 100") if r["id"] not in ids]
+    return {"held": held, "addable": addable}
+
+
 class UnknownPerson(ValueError):
     pass
 
@@ -574,6 +637,10 @@ REGISTRY = {
     "run_cypher": (run_cypher, "Read-only Cypher: labeled nodes only, LIMIT 100, always rolled back."),
     "propose_perks": (propose_perks, "Intake step 1: validate extracted perks, preview, proposal id. Writes nothing."),
     "confirm_perks": (confirm_perks, "Intake step 2: write a confirmed proposal (source='user')."),
+    "what_if_summary": (lambda conn, add=(), remove=(), person=None: what_if_summary(conn, add, remove, person),
+                        "Page adapter: what_if condensed (cost per year, what you'd lose with usage, new overlaps)."),
+    "whatif_examples": (whatif_examples, "Page adapter: Home's three what-if examples, computed by what_if."),
+    "holdings": (holdings, "Page adapter: what the person holds or pays for, and the products they could add."),
     "people": (people, "Page adapter: the people in the graph (all synthetic demo personas), the default first."),
     "nodes": (nodes, "Page adapter: name, label, source_url, as_of of every node id that routes refer to, and the "
                      "ADD_ON edge (price, source_url, as_of) of each add-on the person pays for through a product."),

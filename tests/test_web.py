@@ -56,7 +56,8 @@ def test_export_covers_every_api_call_in_the_page():
     js = (web / "app.js").read_text()
     called = set(re.findall(r"\bapi\('([a-z_]+)'", js))
     exported = {name for name, _ in export_web.GETS} | {"am_i_covered", "cancel_ripple"}
-    assert called and called <= exported, called - exported
+    assert called and called - export_web.LIVE_ONLY <= exported, called - exported
+    assert "STATIC ? h('p', { class: 'notice' }, 'Run locally to try your own" in js     # live-only calls are hidden there
     assert export_web.key("expiring", {"days": 30}) == "expiring__days-30"          # same as apiKey() in app.js
     assert "name + (p.length ? '__' + p.map(([k, v]) => `${k}-${v}`).join('_') : '')" in js
     js_list = lambda xs: json.dumps(list(xs)).replace('"', "'")                       # noqa: E731

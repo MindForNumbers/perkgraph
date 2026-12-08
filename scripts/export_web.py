@@ -29,13 +29,17 @@ RIPPLE_ITEMS = {                                              # web/app.js RIPPL
     "taylor": ["amex_platinum", "capital_one_venture_x", "uber_one", "clear_plus"],
 }
 PROTECTION_KINDS = ["rental_car", "phone", "travel", "purchase", "extended_warranty", "roadside"]
-NO_PERSON = {"people", "query_text", "sample_guide"}           # web/app.js NO_PERSON
+NO_PERSON = {"people", "query_text", "sample_guide", "whatif_examples"}           # web/app.js NO_PERSON
+
+# Live only (Home's "Try your own"): never exported; the static copy shows "Run locally to try your own."
+LIVE_ONLY = {"holdings", "what_if_summary"}
 
 # Every GET the screens make for one person: (name, params)
 GETS: list[tuple[str, dict]] = [
     ("nodes", {}), ("summary", {}), ("duplicates", {}), ("weekly_brief", {}), ("my_perks", {}), ("best_setup", {}),
     ("expiring", {"days": 30}), ("expiring", {"days": 120}), ("plan_event", {}),
     ("query_text", {"file": "q1_duplicates"}), ("sample_guide", {}), ("renewals", {"days": 365}), ("people", {}),
+    ("whatif_examples", {}),     # Home's three what-if cases, computed by what_if (web/data/whatif_examples.json)
     *[("best_setup", {"goal": g}) for g in GOALS],
     *[("keep_or_cancel", {"goal": g}) for g in GOALS],
 ]

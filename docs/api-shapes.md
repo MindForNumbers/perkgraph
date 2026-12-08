@@ -10,7 +10,8 @@ writes (source='user').
 | Screen | Calls |
 | --- | --- |
 | Nav badges | `duplicates` (annual_waste_total), `expiring?days=30` (at_stake_total), `plan_event?event=hawaii_trip_2027` (start) |
-| Summary | `summary`, `duplicates`, `expiring?days=30`, `expiring?days=120`, `best_setup`, `weekly_brief`, `plan_event`, `my_perks` (count of sources), `nodes` |
+| Home | `summary`, `duplicates`, `expiring?days=30`, `plan_event`, `weekly_brief`, `whatif_examples`; live only `holdings`, `what_if_summary?add=&remove=` |
+| Full plan (`#/plan`) | `summary`, `duplicates`, `expiring?days=30`, `expiring?days=120`, `best_setup`, `weekly_brief`, `plan_event`, `my_perks` (count of sources), `nodes` |
 | Paid twice | `duplicates`, `nodes` (names, `source_url`, `as_of`), `query_text?file=q1_duplicates` |
 | Use it or lose it | `expiring?days=30`, `expiring?days=120`, `nodes`; Add to calendar also `renewals?days=365`, `plan_event` |
 | Keep or cancel | `keep_or_cancel?goal=<save_most, keep_favorites, travel, fewest_products>`, `nodes` |
@@ -34,6 +35,14 @@ writes (source='user').
 - Every read endpoint takes an optional `person=<id>` (default: the `is_me` Person, Alex); an unknown id is a 400.
   `GET /api/people` returns `{people: [{id, name, role, synthetic, is_me}]}`, the default first. The page adds
   `person` only for someone other than the default, so the default's requests and exported files are unchanged.
+- `GET /api/whatif_examples` returns `{examples: [{id, person, add, remove, label, ...what_if_summary}]}`: Home's three
+  cases (`WHATIF_EXAMPLES`), each `what_if_summary` of it, exported as `web/data/whatif_examples.json`.
+- `GET /api/what_if_summary?add=<id>&remove=<id>` (each repeatable, `person` optional) returns `{person, add, remove,
+  label, unknown_ids, cost_per_year: {change (net_cost.change), gross_change (annual_cost.change), credits: [{name,
+  netted, route}], unpriced: [changed ids with no price]}, lose: [{name, freq, last_used, used}], new_overlaps: [{id,
+  name, keep, redundant, annual_waste}], what_if: <core.what_if output, unchanged>}`. Read-only.
+- `GET /api/holdings` returns `{held: [{id, name, label}] (HAS or PAYS_FOR), addable: [{id, name}] (products not
+  held)}` for "Try your own". Live only, like `what_if_summary`.
 - `GET /api/renewals?days=365` returns `{items: [{id, name, renews_on, days_left, billing, annual_fee, route}]}`:
   `core.renewals` (queries/renewals.cypher, the same rows `weekly_brief` uses) for a whole year, for Add to calendar.
 
