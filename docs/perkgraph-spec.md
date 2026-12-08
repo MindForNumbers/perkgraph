@@ -330,7 +330,9 @@ What-if never writes to graph.rl: it computes over query results in Python with 
 
 ## UI (one page)
 Hearth palette: paper #FAF7F2, ink #1C1917, savings green #17704A, deadline amber #9A5600, problem brick #A12D1E.
-Ember's coral→amber gradient appears only on Ember (orb, bubbles, "Ask Ember" dots); buttons are solid ink.
+Ember's coral→amber gradient appears only on the orb, the short nudge bubble and the "Ask Ember" dots; Ember's answers
+(side panel, Intake, tour step 2) are ink on #FDF1EA (15.9:1) with a 4px gradient bar on the left. Buttons are solid ink.
+Ember panel: a full-height column (100dvh): header, the answer and its path scroll, "Ask a follow-up" pinned at the bottom.
 Type: Bricolage Grotesque (display) + DM Sans (body), tabular digits. Mockups: `docs/design/`; `web/` implements them.
 Plain-language findings first; path/Cypher behind "See the graph behind this".
 Home (`#/`, Dec 7; max 1100px): eyebrow "<person> · synthetic demo person · <today>", 52px headline "Save $X/yr. Use $Y

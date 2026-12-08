@@ -329,6 +329,7 @@ function openEmber(ask, trigger) {
     h('div', { class: 'ember-head' }, h('span', { class: 'orb-sm', 'aria-hidden': 'true' }),
       h('div', { class: 'ember-titles' }, h('h2', { id: 'ember-title', class: 'ember-name', tabindex: '-1' }, 'Ember'), h('span', { class: 'fine' }, 'Answers only from your graph')),
       h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close Ember', onclick: closeEmber }, '✕')),
+    h('div', { class: 'ember-scroll' },
     ask.q ? h('div', { class: 'you-say' }, ask.q) : null,
     h('div', { class: 'ember-say' }, h('span', { class: 'orb-xs', 'aria-hidden': 'true' }),
       h('div', { class: 'bubble-ember stack-sm' }, ask.a.filter(Boolean).map((p) => h('p', null, p)))),
@@ -342,7 +343,7 @@ function openEmber(ask, trigger) {
       sourceLine(ask.ids || ask.routes.flatMap((r) => r.ids || [])),
       h('p', { class: 'mono fine' }, `Called ${ask.tool} on graph.rl`)) : null,
     ask.follow && ask.follow.length ? h('div', { class: 'stack-sm' }, h('span', { class: 'label sm' }, 'Ask next'),
-      ask.follow.map((f) => h('button', { type: 'button', class: 'follow', onclick: () => openEmber(f.ask()) }, f.label))) : null,
+      ask.follow.map((f) => h('button', { type: 'button', class: 'follow', onclick: () => openEmber(f.ask()) }, f.label))) : null),
     h('div', { class: 'ember-foot' },
       h('label', { for: 'ember-ask', class: 'strong-sm' }, 'Ask a follow-up'),
       h('p', { class: 'fine' }, "This page doesn't call a model. Ask Ember in Claude Code (the PerkGraph MCP server): it answers from the same tools on graph.rl."),
@@ -372,6 +373,17 @@ function head(eyebrow, title, ...rest) {
   return h('header', { class: 'screen-head' }, h('div', { class: 'eyebrow' }, eyebrow), title, ...rest);
 }
 const big = (v, unit) => h('span', { class: 'big-num' }, v, unit ? h('span', { class: 'unit' }, unit) : null);
+
+/* The paid route in a duplicate answer: an add-on billed through a product, or a direct subscription (PAYS_FOR with
+   no via_product), named only when it isn't the service itself ("as a direct subscription at $155.88/yr"). */
+function paidRouteText(g, { round = false } = {}) {
+  const r = g.redundant, cost = `${money(r.annual_cost, { round })}/yr`;
+  if (r.via_product) return `through ${nm(g.item)} at ${cost}, billed through ${nm(r.via_product)}${ADD[g.item] ? ` as a ${money(ADD[g.item].monthly_price)}/mo add-on` : ''}`;
+  const isService = (N[g.item] || {}).label === 'Service' || g.services.some((d) => d.id === g.item);
+  return `as a direct subscription${isService ? '' : ` to ${nm(g.item)}`} at ${cost}`;
+}
+/* best_setup's "why" for a route it keeps, as a clause: "it's the last remaining route to …" or "you use … and …". */
+const keepWhy = (why) => (/^last remaining route/.test(why) ? `it's the ${plain(why)}` : plain(why));
 
 /* Group duplicates by the paid route you'd drop: one entry per redundant item. */
 function dupGroups(dup) {
@@ -429,7 +441,7 @@ screens.home = async () => {
     idea = ideaCard('The same thing, two ways', `That second route costs ${money(r.annual_cost, { round: true })}/yr`,
       renderRoute(routes, target), sourceLine(cardIds),
       askBtn('Ask Ember why', () => ({ q: `Why do I get ${svc} two ways?`, tool: 'duplicates()', target, routes,
-        a: [`You get ${svc} ${numberWord(keeps.length + 1)} ways: ${listText(keeps.map((k) => k.annual_cost ? `via ${nm(k.item)} (${money(k.annual_cost)}/yr)` : `included with ${nm(k.item)}`))}, and again through ${nm(g.item)} at ${money(r.annual_cost)}/yr${r.via_product ? `, billed through ${nm(r.via_product)}` : ''}. That's ${money(g.waste)}/yr paid twice.`,
+        a: [`You get ${svc} ${numberWord(keeps.length + 1)} ways: ${listText(keeps.map((k) => k.annual_cost ? `via ${nm(k.item)} (${money(k.annual_cost)}/yr)` : `included with ${nm(k.item)}`))}, and again ${paidRouteText(g)}. That's ${money(g.waste)}/yr paid twice.`,
           'Paid twice shows every overlap; Cancel ripple shows what dropping it would lose.'] })));
   } else if (lapsing.length) {
     const i = [...lapsing].sort((a, b) => b.remaining - a.remaining)[0];
@@ -573,7 +585,7 @@ screens.summary = async () => {
     h('a', { class: 'finding', href: '#/keep-or-cancel' },
       h('span', { class: 'label' }, 'Best setup'), big(money(best.annual_saving, { round: true }), '/yr'),
       h('span', { class: 'body' }, `Drop ${plural(best.drop.length, 'thing')}.`
-        + (kept ? ` Keep ${nm(kept.item)}: ${plain(kept.why)}.` : '')),
+        + (kept ? ` Keep ${nm(kept.item)}: ${keepWhy(kept.why)}.` : '')),
       h('span', { class: 'fine' }, `Goal: ${GOALS[best.goal] || best.goal}. The sum of the drops.`)));
 
   // Top moves: the two biggest drops of the best setup, the biggest activation and the biggest balance left.
@@ -646,9 +658,9 @@ screens.duplicates = async () => {
         h('a', { class: 'btn', href: `#/cancel-ripple?product=${encodeURIComponent(g.item)}` }, 'Check what cancelling loses'),
         used.length ? h('span', { class: 'fine' }, `${nm(g.item)} also includes ${listText(used.map((x) => `${shortName(x.name)}, which you use ${x.you_use}`))}.`) : null),
       askBtn('Ask Ember why', () => ({ q: `Why drop ${nm(g.item)}?`, tool: 'duplicates()', target, routes,
-        a: [`You get ${listText(svcNames)} ${numberWord(keeps.length + 1)} ways: ${listText(keeps.map((k) => k.annual_cost ? `via ${nm(k.item)} (${money(k.annual_cost)}/yr)` : `included with ${nm(k.item)}`))}, and again through ${nm(g.item)} at ${money(r.annual_cost)}/yr${r.via_product ? `, billed through ${nm(r.via_product)}${ADD[g.item] ? ` as a ${money(ADD[g.item].monthly_price)}/mo add-on` : ''}` : ''}. That's ${money(g.waste)}/yr paid twice.`,
+        a: [`You get ${listText(svcNames)} ${numberWord(keeps.length + 1)} ways: ${listText(keeps.map((k) => k.annual_cost ? `via ${nm(k.item)} (${money(k.annual_cost)}/yr)` : `included with ${nm(k.item)}`))}, and again ${paidRouteText(g)}. That's ${money(g.waste)}/yr paid twice.`,
           used.length ? `It also gives you ${listText(used.map((x) => `${shortName(x.name)} (you use it ${x.you_use})`))}, which nothing else covers: Cancel ripple shows what you'd lose.` : 'Nothing you use goes away if you drop it.',
-          guard ? `Keep ${nm(guard.item)}: it is ${plain(guard.why)}${renews ? `, and it renews ${day(renews.renews_on)}` : ''}.` : null] })),
+          guard ? `Keep ${nm(guard.item)}: ${keepWhy(guard.why)}${renews ? `, and it renews ${day(renews.renews_on)}` : ''}.` : null] })),
       guard ? h('p', { class: 'notice warn' }, h('strong', null, 'Cancel one of these, not both.'),
         ` ${nm(guard.item)} is your only other route to ${listText(svcNames)}${renews ? `, and it renews ${day(renews.renews_on)}` : ''}.`) : null);
   });
@@ -891,10 +903,10 @@ screens.ripple = async () => {
       .map((id) => best.kept_to_avoid_losing.find((k) => k.item === id)).filter(Boolean);
     const usedLost = rip.lost.filter((x) => x.you_use);
     const tips = [
-      kept && `Best setup keeps ${nm(item)}: ${plain(kept.why)}.`,
+      kept && `Best setup keeps ${nm(item)}: ${keepWhy(kept.why)}.`,
       usedLost.length && `You use ${listText(usedLost.map((x) => `${shortName(x.name)} ${x.you_use}`))}, and ${usedLost.length > 1 ? 'they go' : 'it goes'} with ${nm(item)}.`,
       drop && drop.replace.length && `${cap(drop.replace.map((r) => plain(r.text)).join('; '))}, so ${nm(item)} saves ${money(drop.saving)}/yr.`,
-      ...[...new Map(guards.map((g) => [g.item, g])).values()].map((g) => `Keep ${nm(g.item)}: it's ${plain(g.why)}.`),
+      ...[...new Map(guards.map((g) => [g.item, g])).values()].map((g) => `Keep ${nm(g.item)}: ${keepWhy(g.why)}.`),
       !drop && !kept && best.drop.length && `Best setup (${GOALS[best.goal]}) drops ${listText(best.drop.map((d) => shortName(d.name)))} instead.`,
     ].filter(Boolean);
     const lostCard = (x) => h('div', { class: 'tile tile-lost' }, h('span', { class: 'tile-name' }, shortName(x.name)),
@@ -1317,7 +1329,7 @@ function showTour({ force = false, returnTo = null } = {}) {
     routes[routes.length - 1].kind = 'paid';
     example.replaceChildren(renderRoute(routes, target, { compact: true }));
     const keeps = [...new Set(g.keep.map((k) => nm(k.item)))];
-    emberLine.textContent = `You get ${listText(g.services.map((d) => shortName(d.name)))} two ways: with ${listText(keeps)}, and again through ${nm(g.item)} at ${money(g.redundant.annual_cost, { round: true })}/yr.`;
+    emberLine.textContent = `You get ${listText(g.services.map((d) => shortName(d.name)))} two ways: with ${listText(keeps)}, and again ${paidRouteText(g, { round: true })}.`;
   }).catch(() => {});
 }
 function moveCard({ title, amount, amountClass, body, routes, target, src, ask }) {

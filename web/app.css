@@ -285,7 +285,9 @@ main:has(.ember-fab) { padding-bottom: 120px; }
 .intake-flow { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .ember-say { display: flex; gap: 10px; align-items: flex-start; }
 .orb-sm { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; background: var(--ember); box-shadow: 0 0 14px #EA5A2E; }
-.bubble-ember { padding: 14px 16px; border-radius: 4px 16px 16px 16px; background: var(--ember); color: var(--ember-ink); font-size: 14px; line-height: 1.5; }
+.bubble-ember { position: relative; overflow: hidden; padding: 14px 16px 14px 20px; border-radius: 4px 16px 16px 16px;
+  background: #FDF1EA; color: var(--ink); font-size: 14px; line-height: 1.5; }        /* ink on #FDF1EA: 15.9:1 */
+.bubble-ember::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--ember); }
 .indent { padding-left: 40px; }
 .with-dot { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .strong-lg { font-weight: 700; font-size: 16px; }
@@ -295,11 +297,14 @@ main:has(.ember-fab) { padding-bottom: 120px; }
 .saved { background: #FBEDE8; border-color: #F1CFC6; }
 
 /* Ember panel (docs/design/EmberPanel.dc.html) */
-.ember-slot { flex: 1 0 360px; max-width: 420px; display: flex; position: sticky; top: 0; align-self: flex-start; max-height: 100vh; overflow-y: auto; }
+.ember-slot { flex: 1 0 360px; max-width: 420px; display: flex; position: sticky; top: 0; align-self: flex-start;
+  height: 100vh; height: 100dvh; }
 body.ember-open .ember-fab { display: none; }
-.ember { width: 100%; min-height: 100vh; padding: 24px 20px 28px; display: flex; flex-direction: column; gap: 18px;
-  background: var(--surface); border-left: 1px solid var(--border); }
-.ember-head { display: flex; align-items: center; gap: 10px; }
+/* A full-height column: the header stays, the answer and its path scroll, "Ask a follow-up" is pinned at the bottom. */
+.ember { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--border); }
+.ember-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 20px 20px 12px; }
+.ember-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
+  gap: 18px; padding: 8px 20px 20px; }
 .ember-titles { flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; }
 .ember-name { font-family: var(--display); font-size: 20px; font-weight: 800; outline: none; }
 .icon-btn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border);
@@ -316,14 +321,16 @@ body.ember-open .ember-fab { display: none; }
 .follow { min-height: 44px; padding: 8px 14px; text-align: left; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
   color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .follow:hover { border-color: #CFC5B8; }
-.ember-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.ember-foot { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 14px 20px calc(16px + env(safe-area-inset-bottom));
+  background: var(--paper); border-top: 1px solid var(--border); }
 .strong-sm { font-size: 13px; font-weight: 700; }
 .ember-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .ember-input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #D6CEC3;
   background: #FFFDFA; font: inherit; font-size: 14px; color: var(--ink); }
 @media (max-width: 760px) {
-  .ember-slot { position: fixed; inset: 0; z-index: 20; max-width: none; overflow-y: auto; background: var(--surface); }
-  .ember { border-left: 0; min-height: 100vh; }
+  .ember-slot { position: fixed; inset: 0; z-index: 20; max-width: none; height: auto; align-self: stretch;   /* abspos honors align-self */
+    background: var(--surface); }
+  .ember { border-left: 0; }
   body.ember-open { overflow: hidden; }
 }
 .ember-slot[hidden] { display: none; }
