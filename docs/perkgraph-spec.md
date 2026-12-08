@@ -218,8 +218,11 @@ Relate has no GDS/APOC: these are Cypher patterns + aggregation, or small Python
   | travel | 1 | 1 | 1 | 1 | 2 | 0 |
   | fewest_products | 1 | 0.75 | 0.75 | 2 | 1 | 50 |
 
-  Verdict: "price not listed" if the item's fee is unknown; else "not enough data" if a perk I use has no value; else
-  "close call" if |score| <= max($25, 5% of the item's annual fee); else keep (score > 0) or consider cancelling. When two "consider cancelling" items are each other's only other
+  Verdict: "price not listed" if the item's fee is unknown; else, with band = max($25, 5% of the item's annual fee):
+  "not enough data" if a perk I use has no value AND score <= band (a missing value can only add, so it matters only
+  when the score isn't already above the band; Dec 7); else "close call" if |score| <= band; else keep (score > 0) or
+  consider cancelling. A "keep" with unvalued perks gets a $0 reason: "Keep, plus perks with no price in the data
+  (<names>): they can only add to this". When two "consider cancelling" items are each other's only other
   route to a service I use (Peacock direct vs Walmart+), both get a $0 reason "Cancel one of these, not both".
 - Usage fade: effective strength = strength × 0.5^(days_since_last_used / 90) → "You pay for Max but haven't used it
   in 74 days." Logging a use strengthens USES (+1, capped) and resets last_used (Hebbian).

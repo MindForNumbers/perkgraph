@@ -224,10 +224,17 @@ def score_items(rows: list[dict], goal: str, removed=frozenset(), who: str | Non
                                   "route": [who, it["item"]]})
         it["score"] = round(it["score"], 2)
         close = max(CLOSE_CALL_MIN, CLOSE_CALL_PCT * (it["fee"] or 0))
+        # A perk with no value in the data can only add to the score. So it matters only when the score without it is
+        # not already above the close-call band: then "not enough data"; above the band it is "keep" either way.
+        unvalued = "no_value" in it["flags"]
         it["verdict"] = ("price not listed" if "unpriced" in it["flags"]
-                         else "not enough data" if "no_value" in it["flags"]
+                         else "not enough data" if unvalued and it["score"] <= close
                          else "close call" if abs(it["score"]) <= close
                          else "keep" if it["score"] > 0 else "consider cancelling")
+        if unvalued and it["verdict"] == "keep":
+            names = [r["text"].split(":")[0].removeprefix("$0 ") for r in it["reasons"] if r["text"].endswith("value not listed")]
+            it["reasons"].append({"points": 0.0, "route": [who, it["item"]],
+                                  "text": f"Keep, plus perks with no price in the data ({', '.join(names)}): they can only add to this"})
     # Two "consider cancelling" items that are each other's only other route to a service I use: warn on both.
     cancel = {k for k, v in items.items() if v["verdict"] == "consider cancelling"}
     seen = set()

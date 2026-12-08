@@ -89,3 +89,21 @@ def test_weighted_fee_text_multiplies_out_to_its_points(conn):
                 assert abs(lead - abs(r["points"])) < 0.005, where
                 assert abs(fee * w - lead) < 0.005, where
     assert seen
+
+
+def test_unpriced_perks_only_matter_when_they_could_change_the_verdict(conn):
+    """A perk with no value can only add to a score: above the close-call band the verdict is 'keep' (with a reason
+    saying so); at or below it, 'not enough data'."""
+    amex = core.keep_or_cancel(conn, goal="travel", item="amex_platinum", person="taylor")[0]
+    assert amex["verdict"] == "keep" and amex["score"] > 25
+    note, = [r for r in amex["reasons"] if "plus perks with no price in the data" in r["text"]]
+    assert note["points"] == 0 and "Centurion Lounges" in note["text"] and note["route"] == ["taylor", "amex_platinum"]
+    # below the band: still not enough data (fewest_products: -114.05; Alex's Prime under keep_favorites: +12.92 <= $25)
+    assert core.keep_or_cancel(conn, goal="fewest_products", item="amex_platinum", person="taylor")[0]["verdict"] \
+        == "not enough data"
+    prime = core.keep_or_cancel(conn, goal="keep_favorites", item="amazon_prime")[0]
+    assert 0 < prime["score"] <= 25 and prime["verdict"] == "not enough data"
+    for goal in core.GOALS:
+        for it in core.keep_or_cancel(conn, goal=goal, person="taylor") + core.keep_or_cancel(conn, goal=goal):
+            if it["verdict"] == "not enough data":
+                assert it["score"] <= max(core.CLOSE_CALL_MIN, core.CLOSE_CALL_PCT * (it["fee"] or 0)), (goal, it["item"])
