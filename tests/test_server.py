@@ -79,9 +79,9 @@ def test_mcp_tools_over_stdio(db):
         async with stdio_client(params) as (r, w), ClientSession(r, w) as s:
             await s.initialize()
             assert {t.name for t in (await s.list_tools()).tools} == TOOLS
-            assert _text(await s.call_tool("summary", {}))["headline"] == "Save $648/yr · Use $2,240 by Dec 31"
+            assert _text(await s.call_tool("summary", {}))["headline"] == "Save $648/yr · Use $2,230 by Dec 31"
             assert _text(await s.call_tool("duplicates", {}))["annual_waste_total"] == 359.88
-            assert _text(await s.call_tool("expiring", {"days": 30}))["at_stake_total"] == 2240
+            assert _text(await s.call_tool("expiring", {"days": 30}))["at_stake_total"] == 2230
             rip = _text(await s.call_tool("cancel_ripple", {"product": "apple_one_individual"}))
             assert {x["id"] for x in rip["lost"]} == {"apple_arcade", "icloud_plus_50gb"}
             assert _text(await s.call_tool("best_setup", {"goal": "save_most"}))["annual_saving"] == 647.88

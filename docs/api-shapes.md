@@ -40,10 +40,10 @@ writes (source='user').
 ### `GET /api/summary`
 
 ```yaml
-headline: string ("Save $648/yr · Use $2,240 by Dec 31")
+headline: string ("Save $648/yr · Use $2,230 by Dec 31")
 save_per_year: number (647.88)
 goal: string ("save_most")
-use_amount: number (2240)
+use_amount: number (2230)
 use_by: string ("2026-12-31")
 informational: string ("Not financial advice.")
 ```
@@ -117,7 +117,7 @@ annual_waste_total: number (359.88)
 
 ```yaml
 items:
-  - [11 items, each]
+  - [10 items, each]
     kind: string ("Credit")
     id: string ("csr_dining_credit")
     name: string ("Exclusive Tables dining credit")
@@ -133,7 +133,7 @@ items:
     status: string ("unused")
     route:
       [string ("alex"), string ("chase_sapphire_reserve"), string ("csr_dining_credit")]
-at_stake_total: number (2400)
+at_stake_total: number (2390)
 no_usage_logged:
   - [2 items, each]
     kind: string ("Stipend")
@@ -151,6 +151,10 @@ no_usage_logged:
     status: string ("no_usage_logged")
     route:
       [string ("alex"), string ("northwind_labs"), string ("nw_commuter")]
+available_if_you_subscribe:   # credits whose only targets are products/bundles/services the person doesn't hold;
+  - [1 item, each]             # not in items, not in at_stake_total
+    (the items fields) + needs: [string ("peloton_app_membership")]
+    needs_routes: [[string ("alex"), string ("chase_sapphire_reserve"), string ("csr_peloton_credit"), string ("peloton_app_membership")]]
 ```
 
 ### `GET /api/keep_or_cancel?goal=save_most (also keep_favorites, travel, fewest_products)`
@@ -375,24 +379,24 @@ lines:
 today: string ("2026-12-05")
 window_days: number (30)
 nudge_style: string ("monthly_checkin")
-headline: string ("Save $648/yr · Use $2,240 by Dec 31")
+headline: string ("Save $648/yr · Use $2,230 by Dec 31")
 activate:
-  - [2 items, each]
+  - [1 item, each]
     kind: string ("Credit")
-    id: string ("csr_peloton_credit")
-    name: string ("Peloton membership credit")
+    id: string ("csr_stubhub_credit")
+    name: string ("StubHub / viagogo credit")
     from_id: string ("chase_sapphire_reserve")
     from_name: string ("Chase Sapphire Reserve")
-    period: string ("monthly")
-    period_label: string ("2026-12")
-    amount: number (10)
+    period: string ("half_year")
+    period_label: string ("2026-H2")
+    amount: number (150)
     used: number (0)
-    remaining: number (10)
+    remaining: number (150)
     deadline: string ("2026-12-31")
     days_left: number (26)
     status: string ("not_activated")
     route:
-      [string ("alex"), string ("chase_sapphire_reserve"), string ("csr_peloton_credit")]
+      [string ("alex"), string ("chase_sapphire_reserve"), string ("csr_stubhub_credit")]
 use_by:
   - [6 items, each]
     kind: string ("Credit")
@@ -442,7 +446,7 @@ renewals:
 money_found:
   best_setup_saving: number (647.88)
   duplicates_waste: number (359.88)
-  at_stake: number (2240)
+  at_stake: number (2230)
 ```
 
 ### `POST /api/propose_perks (first call: a question comes back)`

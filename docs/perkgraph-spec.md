@@ -189,7 +189,10 @@ across two different held products (one card with trip insurance + trip delay is
 "covered twice, nothing to cancel".
 Q2 statuses (`q2_unused_expiring.cypher`): not_activated | unused | partly_used | no_usage_logged (no Usage record for the
 current period label: `2026-12`, `2026-H2`, `2026-Q4`, `2026`, `2026-03-10..2027-03-10`). "At stake" sums the first three; no_usage_logged is
-listed but not counted.
+listed but not counted. A credit whose only APPLIES_TO targets are products, bundles or services I don't hold (no HAS,
+PAYS_FOR or CHOSE to it, and no held product/bundle INCLUDES/CONTAINS it) returns `needs` = those targets: core lists it
+under `available_if_you_subscribe` with `needs_routes` (person → product → credit → target), not in `items` and not in
+at stake (Dec 7: Alex's Peloton credit, Taylor's Walmart+ credit). A category target always counts.
 
 ## Today
 `data/personas/alex.yaml` (the default person) sets `demo_today: 2026-12-05`; every persona file carries the same date. Every date-based query takes `$today`, defaulting to
@@ -327,7 +330,7 @@ Ember's coral→amber gradient appears only on Ember (orb, bubbles, "Ask Ember" 
 Type: Bricolage Grotesque (display) + DM Sans (body), tabular digits. Mockups: `docs/design/`; `web/` implements them.
 Plain-language findings first; path/Cypher behind "See the graph behind this".
 Screens (priority):
-- MUST (built): Summary ("Save $648/yr · Use $2,240 by Dec 31": best setup saving · at stake, two numbers never summed), Duplicates (each with both paths + annual cost),
+- MUST (built): Summary ("Save $648/yr · Use $2,230 by Dec 31": best setup saving · at stake, two numbers never summed), Duplicates (each with both paths + annual cost),
   Use it or lose it (deadline timeline), Cancel ripple (pick a product → lost vs still-covered),
   Keep or cancel (score with reasons + goal switcher), Paste benefits guide (Intake), Hawaii trip (life event
   checklist), Ember side panel (orb → answer with its path and sources).
@@ -346,9 +349,10 @@ directly; the (synthetic) employer gives a $50/mo wellness stipend, learning bud
 Expected findings: Peacock paid twice (Walmart+ pick + $12.99/mo direct); Apple TV/Music via Chase AND Verizon Apple
 One (cancelling Apple One would lose iCloud+ 50GB, which Alex uses daily: cancel ripple shows it; best setup replaces it
 at $0.99/mo); StubHub and dining credits ($150 each) + wellness stipend + $750 learning budget + $1,100 FSA lapse Dec 31;
-Peloton credit never activated; Disney bundle and Spotify fading (90+ days unused); $160 travel credit resets Mar 10,
+Peloton credit never activated (needs a Peloton membership Alex doesn't have, so listed as available if you
+subscribe, not at stake); Disney bundle and Spotify fading (90+ days unused); $160 travel credit resets Mar 10,
 two days before the Hawaii trip.
-1. Summary: "Save $648/yr · Use $2,240 by Dec 31" (best setup saving · at stake; never summed).  2. Duplicate: Apple TV + Apple Music via Sapphire Reserve AND Verizon Apple One (path shown).
+1. Summary: "Save $648/yr · Use $2,230 by Dec 31" (best setup saving · at stake; never summed).  2. Duplicate: Apple TV + Apple Music via Sapphire Reserve AND Verizon Apple One (path shown).
 3. Use it or lose it: StubHub $150 half-year credit + FSA balance + wellness stipend before Dec 31.
 4. Paste employer benefits guide → Ember (Intake) adds perks → new duplicate appears (gym discount vs paid gym).
 5. Keep or cancel Verizon Apple One: score with reasons (−$204 fee, +$51 iCloud+, Apple TV/Music "also via Sapphire

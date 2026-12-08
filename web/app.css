@@ -213,7 +213,7 @@ main:has(.ember-fab) { padding-bottom: 120px; }
   background: var(--surface); border: 1px solid var(--border); }
 .chip { padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; min-width: 96px; text-align: center; }
 .chip-not_activated { background: #FBE3DE; color: #9F1D12; } .chip-unused { background: #FBF1DE; color: #6B4600; }
-.chip-partly_used, .chip-no_usage_logged { background: #EFEBE5; color: var(--text2); }
+.chip-partly_used, .chip-no_usage_logged, .chip-plain { background: #EFEBE5; color: var(--text2); }
 .xmain { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .xname { font-weight: 700; font-size: 15px; }
 .xnote { font-size: 13px; color: var(--text2); flex: 0 1 220px; line-height: 1.4; }

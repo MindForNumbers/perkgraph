@@ -35,7 +35,7 @@ def test_taylor_uber_one_credit_lapses_unenrolled(conn):
     uber, = [i for i in e["items"] if i["id"] == "amex_plat_uber_one"]
     assert (uber["status"], uber["remaining"], uber["deadline"]) == ("not_activated", 120, "2026-12-31")
     assert uber["route"] == ["taylor", "amex_platinum", "amex_plat_uber_one"]
-    assert api.call(conn, "summary", person="taylor")["headline"] == "Save $0/yr · Use $508 by Dec 31"
+    assert api.call(conn, "summary", person="taylor")["headline"] == "Save $0/yr · Use $495 by Dec 31"
 
 
 def test_usage_is_per_person(conn):

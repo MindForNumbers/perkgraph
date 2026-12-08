@@ -102,9 +102,13 @@ AT_STAKE = ("not_activated", "unused", "partly_used")
 
 def expiring(conn, days: int = 30, person: str | None = None, on: date | None = None) -> dict:
     rows = run(conn, "q2_unused_expiring", person=person or me(), today=on or today(), days=days)
+    # A credit for products/bundles/services I hold none of isn't money I'm losing: it is usable only if I subscribe.
+    subscribe = [{**r, "needs_routes": [[*r["route"], t] for t in r["needs"]]} for r in rows if r["needs"]]
+    rows = [{k: v for k, v in r.items() if k != "needs"} for r in rows if not r["needs"]]
     total = sum(r["remaining"] or 0 for r in rows if r["status"] in AT_STAKE)
     return {"items": rows, "at_stake_total": round(total, 2),
-            "no_usage_logged": [r for r in rows if r["status"] == "no_usage_logged"]}
+            "no_usage_logged": [r for r in rows if r["status"] == "no_usage_logged"],
+            "available_if_you_subscribe": subscribe}
 
 
 # Q3 ------------------------------------------------------------------------------------------------------------------
