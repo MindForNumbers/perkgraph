@@ -97,7 +97,8 @@ What if… and "See your full plan" (`#/plan`, the former Summary).
 
 What if… on Home: three fixed cases, each computed by `what_if()` (`GET /api/whatif_examples`, exported to
 `web/data/whatif_examples.json`, never hand-typed): Alex drops Verizon Unlimited Plus, Alex adds the Amex Platinum,
-Jordan drops the Disney+/Hulu bundle. Each shows cost per year (net of credits toward what you already pay; unpriced
+Jordan drops the Disney+/Hulu bundle. Home shows the cases for the person on screen (Alex two, Jordan one); for
+someone with none (Taylor) it shows all three, each button naming its person. Each shows cost per year (net of credits toward what you already pay; unpriced
 items named), what you'd lose (with how often you use it) and new overlaps. Live (`make serve`) adds "Try your own":
 add a product, remove one you hold, for the person on screen (`holdings`, `what_if_summary`). Nothing is written.
 The static copy shows "Run locally to try your own."

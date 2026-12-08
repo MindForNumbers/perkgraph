@@ -468,8 +468,11 @@ function ideaCard(title, sub, route, src, ask) {
 
 /* What if…: Home's three examples (whatif_examples: each computed by what_if(), exported for the static copy) and, live
    only, "Try your own" for the person on screen (what_if_summary over their holdings). Never writes. */
+function whatIfAction(e) {
+  return [...e.add.map((x) => 'adds ' + nm(x)), ...e.remove.map((x) => 'drops ' + nm(x))].join(' and ');
+}
 function whatIfLabel(e) {
-  return `${nm(e.person)} ${[...e.add.map((x) => 'adds ' + nm(x)), ...e.remove.map((x) => 'drops ' + nm(x))].join(' and ')}`;
+  return `${nm(e.person)} ${whatIfAction(e)}`;
 }
 function whatIfTiles(e) {
   const c = e.cost_per_year;
@@ -488,11 +491,15 @@ function whatIfTiles(e) {
   ];
 }
 function whatIfSection(ex) {
-  const list = ex.examples;
+  // The examples for the person on screen, labelled by the change alone ("Drops Verizon Unlimited Plus"); with none
+  // for them (Taylor), all three, each naming its person.
+  const mine = ex.examples.filter((e) => e.person === PERSON);
+  const list = mine.length ? mine : ex.examples;
+  const label = (e) => (mine.length ? whatIfAction(e).replace(/^./, (c) => c.toUpperCase()) : whatIfLabel(e));
   const tiles = h('div', { class: 'wi-tiles', 'aria-live': 'polite' });
   const buttons = list.map((e, k) => h('button', { type: 'button', class: 'toggle', 'aria-pressed': String(k === 0),
     onclick: () => { buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === k))); tiles.replaceChildren(...whatIfTiles(e)); } },
-    whatIfLabel(e)));
+    label(e)));
   if (list.length) tiles.replaceChildren(...whatIfTiles(list[0]));
   const section = h('section', { id: 'whatif', class: 'stack whatif', 'aria-labelledby': 'whatif-h' },
     h('h2', { id: 'whatif-h', class: 'h2' }, 'What if…'),

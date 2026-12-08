@@ -340,7 +340,8 @@ the largest lapsing credit); three doors (Paid twice $/yr + count, Use it or los
 trip name + perks count, hidden with no trip); What if…; ink "See your full plan" → `#/plan`; one source line.
 What if… (Q8): three example cases computed by `core.what_if` through `api.whatif_examples` (WHATIF_EXAMPLES in
 `server/api.py`: alex − verizon_unlimited_plus, alex + amex_platinum, jordan − disney_hulu_ads), exported as
-`web/data/whatif_examples.json`; tiles Cost per year (net_cost change; fees less credits netted; unpriced items named) /
+`web/data/whatif_examples.json`; Home shows the person on screen's cases (buttons name the change), or all three
+naming their person when none are theirs; tiles Cost per year (net_cost change; fees less credits netted; unpriced items named) /
 You'd lose (services_lost with USES.freq) / New overlaps (duplicates_added). Live only: "Try your own" (`holdings`:
 what the person HAS or PAYS_FOR, plus products they don't hold; `what_if_summary`); static: "Run locally to try your own".
 Rules unchanged; never writes.
