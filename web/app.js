@@ -964,20 +964,20 @@ const EMBER_INTRO = {
 function emberFab() {
   const show = !nudgeSeen() && !matchMedia('(max-width: 760px)').matches;     // narrow screens: the orb only
   if (show) markNudge('shown');
-  let timer = null;                                         // set while the bubble is up
+  let up = show, timer = null, y0 = 0;                     // up: the bubble is showing
   const orb = h('button', { type: 'button', class: 'orb', 'aria-label': 'Ask Ember',
     onclick: (ev) => { collapse(); openEmber(EMBER_INTRO, ev.currentTarget); } },
     h('span', { class: 'core' }), h('span', { class: 's1' }), h('span', { class: 's2' }), h('span', { class: 's3' }));
   if (!show) return h('div', { class: 'ember-fab' }, orb);
 
-  const y0 = window.scrollY;                                 // the page (window) is what scrolls under the bubble
   const onScroll = () => { if (Math.abs(window.scrollY - y0) > 8) collapse('scrolled'); };   // not a reset to the top
   const bubble = h('div', { class: 'bubble', role: 'note' },
     h('a', { href: '#/add-guide' }, "Got a benefits guide from work? Paste it and I'll check for overlaps."),
     h('button', { type: 'button', class: 'bubble-close', 'aria-label': "Dismiss Ember's tip",
       onclick: () => { collapse('dismissed'); orb.focus(); } }, '✕'));
   function collapse(why) {
-    if (timer == null) return;                              // already collapsed
+    if (!up) return;                                        // already collapsed
+    up = false;
     clearTimeout(timer); timer = null;
     window.removeEventListener('scroll', onScroll);
     if (why) markNudge(why);
@@ -990,9 +990,60 @@ function emberFab() {
     }
     if (hadFocus && orb.isConnected) orb.focus();
   }
-  timer = setTimeout(() => collapse('timed out'), NUDGE_MS);
-  window.addEventListener('scroll', onScroll, { passive: true });
+  // The 8 s and the scroll baseline start once the page is in view: after the welcome closes, if it is open.
+  afterWelcome(() => {
+    if (!up) return;
+    y0 = window.scrollY;                                    // the page (window) is what scrolls under the bubble
+    timer = setTimeout(() => collapse('timed out'), NUDGE_MS);
+    window.addEventListener('scroll', onScroll, { passive: true });
+  });
   return h('div', { class: 'ember-fab' }, bubble, orb);
+}
+
+/* First-run welcome: once per browser session, before anything else on the first screen. Says who the demo person is
+   (name from the graph) and that they are synthetic. Dismiss with the button, the ✕ or Esc; focus returns to the page.
+   sessionStorage can throw: then it's remembered for this page load only. */
+const WELCOME_KEY = 'perkgraph.welcome';
+let welcomeSeenHere = false, welcomeDialog = null;
+const welcomeWaiters = [];
+function welcomeSeen() {
+  try { return welcomeSeenHere || sessionStorage.getItem(WELCOME_KEY) != null; } catch { return welcomeSeenHere; }
+}
+function markWelcome(value) {
+  welcomeSeenHere = true;
+  try { sessionStorage.setItem(WELCOME_KEY, value); } catch { /* remembered in memory only */ }
+}
+function afterWelcome(fn) {
+  if (welcomeDialog && welcomeDialog.open) welcomeWaiters.push(fn); else fn();
+}
+function showWelcome() {
+  if (welcomeSeen()) return;
+  markWelcome('shown');
+  const name = shortName(me().name);
+  let done = false;
+  const finish = () => {                                   // once, however it was closed
+    if (done) return;
+    done = true; welcomeDialog = null;
+    if (dlg.open) dlg.close();
+    dlg.remove();
+    welcomeWaiters.splice(0).forEach((fn) => fn());
+    const h1 = $('#main h1'); if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus(); }
+  };
+  const close = (why) => { markWelcome(why); finish(); };
+  const go = h('button', { type: 'button', class: 'btn', onclick: () => close('explore') }, `Explore ${name}'s graph`);
+  const dlg = h('dialog', { class: 'welcome', 'aria-labelledby': 'welcome-title', 'aria-describedby': 'welcome-text' },
+    h('div', { class: 'welcome-head' },
+      h('h2', { id: 'welcome-title', class: 'h2' }, `Meet ${name}`),
+      h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close', onclick: () => close('dismissed') }, '✕')),
+    h('p', { id: 'welcome-text', class: 'body' }, `This is ${name}, a synthetic demo person. Explore their graph.`),
+    h('p', { class: 'fine' }, `${name}'s cards, plans and usage are made up; prices come from each provider's public page. Informational, not financial advice.`),
+    h('div', { class: 'actions' }, go));
+  dlg.addEventListener('cancel', () => markWelcome('dismissed'));   // Esc
+  dlg.addEventListener('close', finish);
+  document.body.append(dlg);
+  welcomeDialog = dlg;
+  dlg.showModal();
+  go.focus();
 }
 function moveCard({ title, amount, amountClass, body, routes, target, src, ask }) {
   return h('div', { class: 'card' },
@@ -1063,6 +1114,7 @@ async function render() {
     await loadNav().catch(() => {});
     renderNav(screen.key);
     const fn = screens[screen.key];
+    if (firstRender) showWelcome();
     const content = fn ? await fn() : [head(screen.label, h('h1', { class: 'h1' }, screen.label), h('p', { class: 'lede' }, 'Coming soon.'))];
     if (seq !== renderSeq) return;
     main.replaceChildren(...[].concat(content).flat(Infinity).filter(Boolean));

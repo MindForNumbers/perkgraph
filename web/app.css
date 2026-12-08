@@ -332,3 +332,13 @@ body.ember-open .ember-fab { display: none; }
 .static-note { display: none; margin: 0; padding: 10px 40px; background: #FBF1DE; color: #6B4600; font-size: 13px; line-height: 1.45; }
 body.static .static-note { display: block; }
 @media (max-width: 760px) { .static-note { padding: 10px 16px; } }
+
+/* First-run welcome (once per browser session): a modal dialog in the page's own colors. */
+.welcome { width: min(440px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--border); border-radius: 20px;
+  background: var(--surface); color: var(--ink); display: flex; flex-direction: column; gap: 12px;
+  box-shadow: 0 16px 40px rgba(28,25,23,0.18); }
+.welcome:not([open]) { display: none; }
+.welcome::backdrop { background: rgba(28,25,23,0.45); }
+.welcome-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.welcome .h2 { font-size: 24px; }
+.welcome .actions { margin-top: 8px; }

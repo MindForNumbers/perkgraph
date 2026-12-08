@@ -237,6 +237,8 @@ AI does language, the graph does facts; every claim carries its path. Never canc
 UI: Ember orb on every screen (44px, "Ask Ember": opens Ember with a short intro). One nudge bubble per browser
 session, on the first Summary only; it collapses to the orb after 8 s, on the first scroll or on close, and never
 returns that session. Motion only when prefers-reduced-motion allows it.
+First-run welcome: once per browser session, a dialog over the first screen naming the demo person and that
+they are synthetic (name from the graph); ink button, ✕ or Esc closes it, and the nudge's 8 s start after it closes.
 Layers: (1) MCP tools for Claude Desktop/Code — core demo, no key needed; (2) optional in-app chat with a model key from
 env (README names provider, model, where to enter key; video shows it working).
 

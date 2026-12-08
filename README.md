@@ -89,6 +89,9 @@ the designs in `docs/design/` are layout references only. Response shapes: `docs
 | Add a benefits guide | `#/add-guide` | sample_guide, then POST propose_perks (Ember's question), propose_perks again on yes, POST confirm_perks only after "Save to my graph". The browser has no model: for the sample text (`data/demo/northwind-benefits.txt`) the extraction is fixed; Ember in Claude Code reads any guide |
 | Paid twice | `#/duplicates` | duplicates (both routes, waste/yr), cancel_ripple (what the paid route also gives you), best_setup (which free route must stay) |
 
+The first screen of a browser session opens with a welcome ("This is Alex, a synthetic demo person"), once per
+session; close it with its button, ✕ or Esc.
+
 "Ask Ember why" opens Ember's side panel: the question, an answer written from the same API result the screen shows,
 the path behind it, and the tool it came from ("Called duplicates() on graph.rl"). The page makes no model calls:
 follow-up questions go to Ember in Claude Code (the PerkGraph MCP server), which answers from the same tools.
