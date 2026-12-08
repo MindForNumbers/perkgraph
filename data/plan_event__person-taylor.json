@@ -1,0 +1,417 @@
+{
+ "event": "taylor_tokyo_trip_2027",
+ "start": "2027-02-08",
+ "categories": [
+  "dining",
+  "rental_car",
+  "travel"
+ ],
+ "checklist": [
+  {
+   "kind": "Credit",
+   "id": "amex_plat_resy",
+   "name": "Resy dining credit",
+   "category": "dining",
+   "from_id": "amex_platinum",
+   "from_name": "American Express Platinum Card",
+   "from_kind": "credit_card",
+   "amount": 100,
+   "now": {
+    "anchor": "now",
+    "deadline": "2026-12-31",
+    "period": "2026-Q4",
+    "remaining": 60,
+    "used": 40
+   },
+   "at_event": {
+    "anchor": "event",
+    "deadline": "2027-03-31",
+    "period": "2027-Q1",
+    "remaining": 100,
+    "used": 0
+   },
+   "needs_activation": true,
+   "activated": true,
+   "requires": null,
+   "event_start": "2027-02-08",
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "amex_plat_resy",
+    "dining"
+   ]
+  },
+  {
+   "kind": "Protection",
+   "id": "amex_plat_car_rental",
+   "name": "Car rental loss and damage insurance",
+   "category": "rental_car",
+   "from_id": "amex_platinum",
+   "from_name": "American Express Platinum Card",
+   "from_kind": "credit_card",
+   "amount": null,
+   "now": null,
+   "at_event": null,
+   "needs_activation": false,
+   "activated": true,
+   "requires": "Reserve and pay for the entire rental with the card; decline the rental company's CDW",
+   "event_start": "2027-02-08",
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "amex_plat_car_rental",
+    "rental_car"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_airline",
+   "name": "Airline fee credit",
+   "category": "travel",
+   "from_id": "amex_platinum",
+   "from_name": "American Express Platinum Card",
+   "from_kind": "credit_card",
+   "amount": 200,
+   "now": {
+    "anchor": "now",
+    "deadline": "2026-12-31",
+    "period": "2026",
+    "remaining": 0,
+    "used": 200
+   },
+   "at_event": {
+    "anchor": "event",
+    "deadline": "2027-12-31",
+    "period": "2027",
+    "remaining": 200,
+    "used": 0
+   },
+   "needs_activation": true,
+   "activated": true,
+   "requires": null,
+   "event_start": "2027-02-08",
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "amex_plat_airline",
+    "travel"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_clear",
+   "name": "CLEAR+ credit",
+   "category": "travel",
+   "from_id": "amex_platinum",
+   "from_name": "American Express Platinum Card",
+   "from_kind": "credit_card",
+   "amount": 219,
+   "now": {
+    "anchor": "now",
+    "deadline": "2026-12-31",
+    "period": "2026",
+    "remaining": 0,
+    "used": 219
+   },
+   "at_event": {
+    "anchor": "event",
+    "deadline": "2027-12-31",
+    "period": "2027",
+    "remaining": 219,
+    "used": 0
+   },
+   "needs_activation": false,
+   "activated": false,
+   "requires": null,
+   "event_start": "2027-02-08",
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "amex_plat_clear",
+    "travel"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_global_entry",
+   "name": "Global Entry / TSA PreCheck credit",
+   "category": "travel",
+   "from_id": "amex_platinum",
+   "from_name": "American Express Platinum Card",
+   "from_kind": "credit_card",
+   "amount": 120,
+   "now": {
+    "anchor": "now",
+    "deadline": null,
+    "period": null,
+    "remaining": 120,
+    "used": 0
+   },
+   "at_event": {
+    "anchor": "event",
+    "deadline": null,
+    "period": null,
+    "remaining": 120,
+    "used": 0
+   },
+   "needs_activation": false,
+   "activated": false,
+   "requires": null,
+   "event_start": "2027-02-08",
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "amex_plat_global_entry",
+    "travel"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_hotel",
+   "name": "Fine Hotels + Resorts / The Hotel Collection credit",
+   "category": "travel",
+   "from_id": "amex_platinum",
+   "from_name": "American Express Platinum Card",
+   "from_kind": "credit_card",
+   "amount": 300,
+   "now": {
+    "anchor": "now",
+    "deadline": "2026-12-31",
+    "period": "2026-H2",
+    "remaining": 0,
+    "used": 300
+   },
+   "at_event": {
+    "anchor": "event",
+    "deadline": "2027-06-30",
+    "period": "2027-H1",
+    "remaining": 300,
+    "used": 0
+   },
+   "needs_activation": false,
+   "activated": false,
+   "requires": null,
+   "event_start": "2027-02-08",
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "amex_plat_hotel",
+    "travel"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "venture_x_premier_collection",
+   "name": "Premier Collection hotel credit",
+   "category": "travel",
+   "from_id": "capital_one_venture_x",
+   "from_name": "Capital One Venture X",
+   "from_kind": "credit_card",
+   "amount": 100,
+   "now": {
+    "anchor": "now",
+    "deadline": null,
+    "period": null,
+    "remaining": 100,
+    "used": 0
+   },
+   "at_event": {
+    "anchor": "event",
+    "deadline": null,
+    "period": null,
+    "remaining": 100,
+    "used": 0
+   },
+   "needs_activation": false,
+   "activated": false,
+   "requires": null,
+   "event_start": "2027-02-08",
+   "route": [
+    "taylor",
+    "capital_one_venture_x",
+    "venture_x_premier_collection",
+    "travel"
+   ]
+  },
+  {
+   "kind": "Service",
+   "id": "capital_one_lounge",
+   "name": "Capital One Lounges",
+   "category": "travel",
+   "from_id": "capital_one_venture_x",
+   "from_name": "Capital One Venture X",
+   "from_kind": "credit_card",
+   "amount": null,
+   "now": null,
+   "at_event": null,
+   "needs_activation": false,
+   "activated": false,
+   "requires": null,
+   "event_start": "2027-02-08",
+   "route": [
+    "taylor",
+    "capital_one_venture_x",
+    "capital_one_lounge",
+    "travel"
+   ]
+  },
+  {
+   "kind": "Service",
+   "id": "centurion_lounge",
+   "name": "Centurion Lounges",
+   "category": "travel",
+   "from_id": "amex_platinum",
+   "from_name": "American Express Platinum Card",
+   "from_kind": "credit_card",
+   "amount": null,
+   "now": null,
+   "at_event": null,
+   "needs_activation": false,
+   "activated": false,
+   "requires": null,
+   "event_start": "2027-02-08",
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "centurion_lounge",
+    "travel"
+   ]
+  },
+  {
+   "kind": "Service",
+   "id": "clear_plus",
+   "name": "CLEAR+",
+   "category": "travel",
+   "from_id": "clear_plus",
+   "from_name": "CLEAR+",
+   "from_kind": null,
+   "amount": 219,
+   "now": null,
+   "at_event": null,
+   "needs_activation": false,
+   "activated": false,
+   "requires": null,
+   "event_start": "2027-02-08",
+   "route": [
+    "taylor",
+    "clear_plus",
+    "travel"
+   ]
+  },
+  {
+   "kind": "Service",
+   "id": "hertz_gold_plus_status",
+   "name": "Hertz Gold Plus Rewards upgraded status",
+   "category": "travel",
+   "from_id": "capital_one_venture_x",
+   "from_name": "Capital One Venture X",
+   "from_kind": "credit_card",
+   "amount": null,
+   "now": null,
+   "at_event": null,
+   "needs_activation": true,
+   "activated": false,
+   "requires": null,
+   "event_start": "2027-02-08",
+   "route": [
+    "taylor",
+    "capital_one_venture_x",
+    "hertz_gold_plus_status",
+    "travel"
+   ]
+  },
+  {
+   "kind": "Service",
+   "id": "priority_pass_select",
+   "name": "Priority Pass Select",
+   "category": "travel",
+   "from_id": "capital_one_venture_x",
+   "from_name": "Capital One Venture X",
+   "from_kind": "credit_card",
+   "amount": 469,
+   "now": null,
+   "at_event": null,
+   "needs_activation": true,
+   "activated": true,
+   "requires": null,
+   "event_start": "2027-02-08",
+   "route": [
+    "taylor",
+    "capital_one_venture_x",
+    "priority_pass_select",
+    "travel"
+   ]
+  },
+  {
+   "kind": "Service",
+   "id": "priority_pass_select",
+   "name": "Priority Pass Select",
+   "category": "travel",
+   "from_id": "amex_platinum",
+   "from_name": "American Express Platinum Card",
+   "from_kind": "credit_card",
+   "amount": 469,
+   "now": null,
+   "at_event": null,
+   "needs_activation": true,
+   "activated": true,
+   "requires": null,
+   "event_start": "2027-02-08",
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "priority_pass_select",
+    "travel"
+   ]
+  }
+ ],
+ "use_before_it_resets": [
+  {
+   "name": "Resy dining credit",
+   "from": "American Express Platinum Card",
+   "remaining": 60,
+   "by": "2026-12-31",
+   "fresh_at_event": 100,
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "amex_plat_resy",
+    "dining"
+   ]
+  }
+ ],
+ "activate_first": [
+  {
+   "kind": "Service",
+   "id": "hertz_gold_plus_status",
+   "name": "Hertz Gold Plus Rewards upgraded status",
+   "category": "travel",
+   "from_id": "capital_one_venture_x",
+   "from_name": "Capital One Venture X",
+   "from_kind": "credit_card",
+   "amount": null,
+   "now": null,
+   "at_event": null,
+   "needs_activation": true,
+   "activated": false,
+   "requires": null,
+   "event_start": "2027-02-08",
+   "route": [
+    "taylor",
+    "capital_one_venture_x",
+    "hertz_gold_plus_status",
+    "travel"
+   ]
+  }
+ ],
+ "pay_with": {
+  "dining": "American Express Platinum Card",
+  "rental_car": "American Express Platinum Card",
+  "travel": "American Express Platinum Card"
+ },
+ "nothing_covers": [],
+ "no_protection_for": [
+  "dining",
+  "travel"
+ ]
+}

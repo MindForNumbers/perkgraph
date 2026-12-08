@@ -1,0 +1,328 @@
+{
+ "item": "amex_platinum",
+ "lost": [
+  {
+   "kind": "Credit",
+   "id": "amex_plat_airline",
+   "name": "Airline fee credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_airline"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 200
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_clear",
+   "name": "CLEAR+ credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_clear"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 219
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_digital_entertainment",
+   "name": "Digital entertainment credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_digital_entertainment"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 25
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_global_entry",
+   "name": "Global Entry / TSA PreCheck credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_global_entry"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 120
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_hotel",
+   "name": "Fine Hotels + Resorts / The Hotel Collection credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_hotel"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 300
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_lululemon",
+   "name": "lululemon credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_lululemon"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 75
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_oura",
+   "name": "Oura Ring credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_oura"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 200
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_resy",
+   "name": "Resy dining credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_resy"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 100
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_uber_cash",
+   "name": "Uber Cash",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_uber_cash"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 15
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_uber_one",
+   "name": "Uber One membership credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_uber_one"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 120
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_walmart_plus",
+   "name": "Walmart+ membership credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_walmart_plus"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 12.95
+  },
+  {
+   "kind": "Protection",
+   "id": "amex_plat_car_rental",
+   "name": "Car rental loss and damage insurance",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_car_rental"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Protection",
+   "id": "amex_plat_extended_warranty",
+   "name": "Extended warranty",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_extended_warranty"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Protection",
+   "id": "amex_plat_purchase",
+   "name": "Purchase protection",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_purchase"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "centurion_lounge",
+   "name": "Centurion Lounges",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "centurion_lounge"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": "monthly",
+   "last_used": "2026-11-20",
+   "annual_amount": null
+  }
+ ],
+ "still_covered": [
+  {
+   "kind": "Protection",
+   "id": "amex_plat_cell_phone",
+   "name": "Cell phone protection",
+   "status": "still_covered",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_cell_phone"
+    ]
+   ],
+   "remaining_routes": [
+    [
+     "taylor",
+     "capital_one_venture_x",
+     "venture_x_cell_phone"
+    ]
+   ],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "priority_pass_select",
+   "name": "Priority Pass Select",
+   "status": "still_covered",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "priority_pass_select"
+    ]
+   ],
+   "remaining_routes": [
+    [
+     "taylor",
+     "capital_one_venture_x",
+     "priority_pass_select"
+    ]
+   ],
+   "you_use": "monthly",
+   "last_used": "2026-11-20",
+   "annual_amount": null
+  }
+ ],
+ "stops_paying": [
+  {
+   "kind": "Cost",
+   "id": "amex_platinum",
+   "name": "American Express Platinum Card",
+   "status": "stops_paying",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 895
+  }
+ ],
+ "annual_saving": 895,
+ "unknown_costs": []
+}

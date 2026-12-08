@@ -1,0 +1,30 @@
+{
+ "goal": "fewest_products",
+ "drop": [
+  {
+   "item": "disney_hulu_ads",
+   "name": "Disney+, Hulu Bundle (With Ads)",
+   "score": -192.9,
+   "annual_fee": 155.88,
+   "replace": [],
+   "saving": 155.88,
+   "loses": [
+    "Disney+ (With Ads) (rarely)"
+   ]
+  },
+  {
+   "item": "first_tech_choice_rewards",
+   "name": "First Tech Choice Rewards World Mastercard",
+   "score": -50.0,
+   "annual_fee": 0,
+   "replace": [],
+   "saving": 0,
+   "loses": []
+  }
+ ],
+ "kept_to_avoid_losing": [],
+ "annual_cost_today": 239.76,
+ "annual_cost_after": 83.88,
+ "annual_saving": 155.88,
+ "unpriced_items": []
+}

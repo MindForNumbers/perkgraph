@@ -213,7 +213,7 @@ main:has(.ember-fab) { padding-bottom: 120px; }
   background: var(--surface); border: 1px solid var(--border); }
 .chip { padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; min-width: 96px; text-align: center; }
 .chip-not_activated { background: #FBE3DE; color: #9F1D12; } .chip-unused { background: #FBF1DE; color: #6B4600; }
-.chip-partly_used, .chip-no_usage_logged { background: #EFEBE5; color: var(--text2); }
+.chip-partly_used, .chip-no_usage_logged, .chip-plain { background: #EFEBE5; color: var(--text2); }
 .xmain { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .xname { font-weight: 700; font-size: 15px; }
 .xnote { font-size: 13px; color: var(--text2); flex: 0 1 220px; line-height: 1.4; }
@@ -332,3 +332,31 @@ body.ember-open .ember-fab { display: none; }
 .static-note { display: none; margin: 0; padding: 10px 40px; background: #FBF1DE; color: #6B4600; font-size: 13px; line-height: 1.45; }
 body.static .static-note { display: block; }
 @media (max-width: 760px) { .static-note { padding: 10px 16px; } }
+
+/* First-run welcome (once per browser session): a modal dialog in the page's own colors. */
+.welcome { width: min(440px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--border); border-radius: 20px;
+  background: var(--surface); color: var(--ink); display: flex; flex-direction: column; gap: 12px;
+  box-shadow: 0 16px 40px rgba(28,25,23,0.18); }
+.welcome:not([open]) { display: none; }
+.welcome::backdrop { background: rgba(28,25,23,0.45); }
+.welcome-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.welcome .h2 { font-size: 24px; }
+.welcome .actions { margin-top: 8px; }
+
+/* Add to calendar */
+.cal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.cal .btn { align-self: flex-start; }
+
+/* Demo person switcher (sidebar; on narrow screens a row under the nav links) */
+.nav { position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; }   /* switcher stays in view */
+.persona-switch { display: flex; flex-direction: column; gap: 6px; }
+.person-select { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #D6CEC3; background: var(--surface);
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; }
+@media (max-width: 760px) {
+  .nav { position: static; height: auto; overflow: visible; align-self: auto; }
+  .persona { display: flex; margin-top: 0; padding: 0; background: none; }
+  .persona-row, #persona-note { display: none; }
+  .persona-switch { flex-direction: row; align-items: center; gap: 10px; }
+  .persona-switch label { white-space: nowrap; }
+  .person-select { flex: 1 1 auto; min-width: 0; }
+}

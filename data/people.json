@@ -1,0 +1,25 @@
+{
+ "people": [
+  {
+   "id": "alex",
+   "name": "Alex (demo persona)",
+   "role": "Marketing manager",
+   "synthetic": true,
+   "is_me": true
+  },
+  {
+   "id": "jordan",
+   "name": "Jordan (demo persona)",
+   "role": "College student",
+   "synthetic": true,
+   "is_me": false
+  },
+  {
+   "id": "taylor",
+   "name": "Taylor (demo persona)",
+   "role": "Consultant who travels most weeks",
+   "synthetic": true,
+   "is_me": false
+  }
+ ]
+}

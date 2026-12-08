@@ -1,0 +1,89 @@
+{
+ "paid": [],
+ "free_overlaps": [
+  {
+   "kind": "Service",
+   "id": "priority_pass_select",
+   "name": "Priority Pass Select",
+   "status": "covered_twice_nothing_to_cancel",
+   "keep": {
+    "annual_cost": 0.0,
+    "item": "amex_platinum",
+    "item_name": "American Express Platinum Card",
+    "overlap_cost": 0.0,
+    "route": [
+     "taylor",
+     "amex_platinum",
+     "priority_pass_select"
+    ],
+    "via": [
+     "HAS",
+     "INCLUDES"
+    ],
+    "via_product": null
+   },
+   "redundant": [
+    {
+     "annual_cost": 0.0,
+     "item": "capital_one_venture_x",
+     "item_name": "Capital One Venture X",
+     "overlap_cost": 0.0,
+     "route": [
+      "taylor",
+      "capital_one_venture_x",
+      "priority_pass_select"
+     ],
+     "via": [
+      "HAS",
+      "INCLUDES"
+     ],
+     "via_product": null
+    }
+   ],
+   "annual_waste": 0.0
+  },
+  {
+   "kind": "Protection",
+   "id": "phone",
+   "name": "phone",
+   "status": "covered_twice_nothing_to_cancel",
+   "keep": {
+    "annual_cost": 0.0,
+    "item": "amex_platinum",
+    "item_name": "American Express Platinum Card",
+    "overlap_cost": 0.0,
+    "route": [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_cell_phone"
+    ],
+    "via": [
+     "HAS",
+     "INCLUDES"
+    ],
+    "via_product": null
+   },
+   "redundant": [
+    {
+     "annual_cost": 0.0,
+     "item": "capital_one_venture_x",
+     "item_name": "Capital One Venture X",
+     "overlap_cost": 0.0,
+     "route": [
+      "taylor",
+      "capital_one_venture_x",
+      "venture_x_cell_phone"
+     ],
+     "via": [
+      "HAS",
+      "INCLUDES"
+     ],
+     "via_product": null
+    }
+   ],
+   "annual_waste": 0.0
+  }
+ ],
+ "redundant_routes": {},
+ "annual_waste_total": 0
+}

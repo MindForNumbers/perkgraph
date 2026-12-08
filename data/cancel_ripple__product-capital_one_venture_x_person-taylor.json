@@ -1,0 +1,124 @@
+{
+ "item": "capital_one_venture_x",
+ "lost": [
+  {
+   "kind": "Credit",
+   "id": "venture_x_premier_collection",
+   "name": "Premier Collection hotel credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "capital_one_venture_x",
+     "venture_x_premier_collection"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 100
+  },
+  {
+   "kind": "Service",
+   "id": "capital_one_lounge",
+   "name": "Capital One Lounges",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "capital_one_venture_x",
+     "capital_one_lounge"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": "rarely",
+   "last_used": "2026-05-02",
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "hertz_gold_plus_status",
+   "name": "Hertz Gold Plus Rewards upgraded status",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "capital_one_venture_x",
+     "hertz_gold_plus_status"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  }
+ ],
+ "still_covered": [
+  {
+   "kind": "Protection",
+   "id": "venture_x_cell_phone",
+   "name": "Cell phone protection",
+   "status": "still_covered",
+   "lost_routes": [
+    [
+     "taylor",
+     "capital_one_venture_x",
+     "venture_x_cell_phone"
+    ]
+   ],
+   "remaining_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_cell_phone"
+    ]
+   ],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "priority_pass_select",
+   "name": "Priority Pass Select",
+   "status": "still_covered",
+   "lost_routes": [
+    [
+     "taylor",
+     "capital_one_venture_x",
+     "priority_pass_select"
+    ]
+   ],
+   "remaining_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "priority_pass_select"
+    ]
+   ],
+   "you_use": "monthly",
+   "last_used": "2026-11-20",
+   "annual_amount": null
+  }
+ ],
+ "stops_paying": [
+  {
+   "kind": "Cost",
+   "id": "capital_one_venture_x",
+   "name": "Capital One Venture X",
+   "status": "stops_paying",
+   "lost_routes": [
+    [
+     "taylor",
+     "capital_one_venture_x"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 395
+  }
+ ],
+ "annual_saving": 395,
+ "unknown_costs": []
+}

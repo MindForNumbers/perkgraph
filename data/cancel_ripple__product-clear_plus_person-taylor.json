@@ -1,0 +1,42 @@
+{
+ "item": "clear_plus",
+ "lost": [
+  {
+   "kind": "Service",
+   "id": "clear_plus",
+   "name": "CLEAR+",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "clear_plus"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": "weekly",
+   "last_used": "2026-12-03",
+   "annual_amount": null
+  }
+ ],
+ "still_covered": [],
+ "stops_paying": [
+  {
+   "kind": "Cost",
+   "id": "clear_plus",
+   "name": "CLEAR+",
+   "status": "stops_paying",
+   "lost_routes": [
+    [
+     "taylor",
+     "clear_plus"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 219.0
+  }
+ ],
+ "annual_saving": 219.0,
+ "unknown_costs": []
+}

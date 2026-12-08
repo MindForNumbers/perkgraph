@@ -46,7 +46,36 @@ function host(url) {
 
 // ---------------------------------------------------------------------------------------------------------------------
 // API. One fetch per name+params per screen render; `nodes` turns route ids into names, sources and dates.
-const EVENT = 'hawaii_trip_2027';
+/* The demo person whose graph the page shows. Default: the graph's is_me person (Alex). Pick another with the sidebar
+   switcher or ?person=<id> in the URL; the choice is kept for the browser session (sessionStorage, in try/catch). Every
+   API call except the page adapters below carries ?person=<id> when it isn't the default, so the default person's
+   calls (and exported files) are exactly what they were before personas. */
+const PERSON_KEY = 'perkgraph.person';
+const NO_PERSON = new Set(['people', 'query_text', 'sample_guide']);
+let PEOPLE = [], DEFAULT_PERSON = 'alex', PERSON = 'alex', personHere = null;
+function savedPerson() {
+  try { return personHere || sessionStorage.getItem(PERSON_KEY); } catch { return personHere; }
+}
+function savePerson(id) {
+  personHere = id;
+  try { sessionStorage.setItem(PERSON_KEY, id); } catch { /* remembered for this page load only */ }
+}
+async function loadPeople() {
+  if (PEOPLE.length) return;
+  PEOPLE = (await api('people')).people;
+  DEFAULT_PERSON = (PEOPLE.find((p) => p.is_me) || PEOPLE[0] || { id: 'alex' }).id;
+  const ids = PEOPLE.map((p) => p.id);
+  const fromUrl = new URLSearchParams(location.search).get('person');
+  PERSON = [fromUrl, savedPerson()].find((x) => x && ids.includes(x)) || DEFAULT_PERSON;
+}
+function setPerson(id) {
+  if (id === PERSON || !PEOPLE.some((p) => p.id === id)) return;
+  PERSON = id; savePerson(id);
+  const u = new URL(location.href);
+  if (id === DEFAULT_PERSON) u.searchParams.delete('person'); else u.searchParams.set('person', id);
+  history.replaceState(null, '', u);
+  render();
+}
 let STATIC = false;
 let best_goal = 'save_most';                  // goal of the best setup the Summary moves come from                          // true when served without the API (make export, step 9)
 const cache = new Map();
@@ -84,6 +113,7 @@ function goStatic() {
   }).catch(() => {});
 }
 async function api(name, params) {
+  if (!NO_PERSON.has(name) && PERSON !== DEFAULT_PERSON) params = { ...params, person: PERSON };   // person last
   const key = apiKey(name, params);
   if (!cache.has(key)) cache.set(key, fetchApi(name, params, key).catch((e) => { cache.delete(key); throw e; }));
   return cache.get(key);
@@ -123,7 +153,7 @@ function fullText(x) {
     return hits.length === 1 ? hits[0][0] : part;
   }).join('');
 }
-const me = () => Object.values(N).find((n) => n.label === 'Person' && n.is_me) || { id: 'alex', name: 'Alex' };
+const me = () => (N[PERSON] && N[PERSON].label === 'Person' ? N[PERSON] : { id: PERSON, name: PERSON });
 
 /* Source line for the nodes on a route: each distinct source_url with its as_of; synthetic nodes without a URL say so.
    Something you pay for as an add-on through a product (Apple One via Verizon) is priced by that ADD_ON edge, so it
@@ -137,7 +167,7 @@ function sources(ids) {
     } else if (n.source_url) {
       if (!seen.has(n.source_url)) seen.set(n.source_url, { url: n.source_url, as_of: n.as_of, name: fullName(id) });
     } else if (n.synthetic && n.label === 'Provider') notes.add(`${nm(id)} plan (synthetic)`);
-    else if (n.source === 'data/persona.yaml' && n.label !== 'Person' && n.label !== 'LifeEvent') notes.add('your own entry (demo persona)');
+    else if (String(n.source || '').startsWith('data/personas/') && n.label !== 'Person' && n.label !== 'LifeEvent') notes.add('your own entry (demo persona)');
   }
   return { links: [...seen.values()], notes: [...notes] };
 }
@@ -255,20 +285,26 @@ function eventLabel(ev) {
 }
 function renderNav(active) {
   const list = $('#nav-list');
-  list.replaceChildren(...SCREENS.map((s) => h('li', null,
+  list.replaceChildren(...SCREENS.filter((s) => !s.hidden).map((s) => h('li', null,
     h('a', { href: s.hash, 'aria-current': s.key === active ? 'page' : null },
       h('span', null, s.label), badges[s.key] ? h('span', { class: 'nav-badge' }, badges[s.key]) : null))));
 }
 async function loadNav() {
-  const [dup, e30, ev] = await Promise.all([api('duplicates'), api('expiring', { days: 30 }), api('plan_event', { event: EVENT })]);
+  const [dup, e30, ev] = await Promise.all([api('duplicates'), api('expiring', { days: 30 }), api('plan_event')]);
   badges.duplicates = dup.annual_waste_total ? money(dup.annual_waste_total, { round: true }) + '/yr' : '';
   badges.useit = e30.at_stake_total ? money(e30.at_stake_total, { round: true }) : '';
   badges.trip = ev.start ? day(ev.start) : '';
-  SCREENS.find((s) => s.key === 'trip').label = eventLabel(N[ev.event]);
-  SCREENS.find((s) => s.key === 'trip').title = eventLabel(N[ev.event]);
+  const trip = SCREENS.find((s) => s.key === 'trip');
+  trip.label = trip.title = ev.start ? eventLabel(N[ev.event]) : 'Trip';
+  trip.hidden = !ev.start;
   const who = me();
   $('#persona-name').textContent = shortName(who.name);
   $('#persona-initial').textContent = shortName(who.name).slice(0, 1);
+  $('#persona-foot').textContent = `${shortName(who.name)} is a synthetic demo persona.`;
+  const sel = $('#person-select');
+  sel.replaceChildren(...PEOPLE.map((p) => h('option', { value: p.id, selected: p.id === PERSON }, shortName(p.name))));
+  $('#persona-role').textContent = `${who.role ? who.role + ' · ' : ''}synthetic demo persona`;
+  sel.onchange = () => setPerson(sel.value);
   const latest = Object.values(N).map((n) => n.as_of).filter(Boolean).sort().pop();
   $('#persona-note').textContent = `${latest ? 'Prices as of ' + day(latest, { year: true }) + '. ' : ''}One private file: graph.rl. Informational, not financial advice.`;
 }
@@ -286,7 +322,7 @@ function openEmber(ask, trigger) {
   if (trigger) emberTrigger = trigger;
   const slot = $('#ember-slot');
   const who = shortName(me().name);
-  const input = h('input', { id: 'ember-ask', type: 'text', class: 'ember-input', placeholder: 'What if I cancel Walmart+ too?' });
+  const input = h('input', { id: 'ember-ask', type: 'text', class: 'ember-input', placeholder: PERSON === 'alex' ? 'What if I cancel Walmart+ too?' : 'What should I cancel first?' });
   const copied = h('p', { class: 'fine', 'aria-live': 'polite' });
   slot.replaceChildren(h('aside', { class: 'ember', 'aria-labelledby': 'ember-title' },
     h('div', { class: 'ember-head' }, h('span', { class: 'orb-sm', 'aria-hidden': 'true' }),
@@ -371,11 +407,11 @@ const screens = {};
 
 screens.summary = async () => {
   const [sum, dup, e30, e120, wb, ev, perks] = await Promise.all([api('summary'), api('duplicates'),
-    api('expiring', { days: 30 }), api('expiring', { days: 120 }), api('weekly_brief'), api('plan_event', { event: EVENT }), api('my_perks')]);
+    api('expiring', { days: 30 }), api('expiring', { days: 120 }), api('weekly_brief'), api('plan_event'), api('my_perks')]);
   const best = await api('best_setup', { goal: sum.goal });
   best_goal = best.goal;
   const seen = [];
-  const lapsing = e30.items.filter((i) => i.status !== 'no_usage_logged');
+  const lapsing = e30.items.filter((i) => i.status !== 'no_usage_logged' && i.deadline);
   const needAct = lapsing.filter((i) => i.status === 'not_activated');
   const groups = dupGroups(dup);
   const evNode = N[ev.event] || {};
@@ -394,13 +430,13 @@ screens.summary = async () => {
     h('a', { class: 'finding', href: '#/duplicates' },
       h('span', { class: 'label' }, 'Paid twice'), big(money(dup.annual_waste_total, { round: true }), '/yr'),
       h('span', { class: 'body' }, dupText || 'Nothing you pay for twice.'),
-      h('span', { class: 'fine' }, shortSources(dupIds))),
+      dupIds.length ? h('span', { class: 'fine' }, shortSources(dupIds)) : null),
     h('a', { class: 'finding', href: '#/use-it' },
       h('span', { class: 'label' }, 'Use it or lose it'), big(money(e30.at_stake_total, { round: true })),
-      h('span', { class: 'body' }, `${plural(lapsing.length, 'credit or stipend', 'credits and stipends')} lapse by ${day(sum.use_by)}. `
-        + `${plural(daysBetween(wb.today, sum.use_by), 'day')} left.`
+      h('span', { class: 'body' }, (lapsing.length ? `${plural(lapsing.length, 'credit or stipend', 'credits and stipends')} lapse by ${day(sum.use_by)}. `
+        + `${plural(daysBetween(wb.today, sum.use_by), 'day')} left.` : 'Nothing lapses in the next 30 days.')
         + (needAct.length ? ` ${needAct.length === 1 ? 'One still needs' : cap(numberWord(needAct.length)) + ' still need'} activating.` : '')),
-      h('span', { class: 'fine' }, shortSources(lapseIds))),
+      lapseIds.length ? h('span', { class: 'fine' }, shortSources(lapseIds)) : null),
     h('a', { class: 'finding', href: '#/keep-or-cancel' },
       h('span', { class: 'label' }, 'Best setup'), big(money(best.annual_saving, { round: true }), '/yr'),
       h('span', { class: 'body' }, `Drop ${plural(best.drop.length, 'thing')}.`
@@ -420,7 +456,7 @@ screens.summary = async () => {
   const later = e120.items.filter((i) => i.deadline && i.deadline > sum.use_by && i.status !== 'no_usage_logged');
   const soon = [
     ...wb.renewals.map((r) => ({ date: r.renews_on, text: [`${nm(r.id)} renews (${money(r.annual_fee)}/yr).`, r.note ? ' ' + cap(plain(r.note).replace(/^keep: /, 'keep it: ')) + '.' : ''] })),
-    { date: sum.use_by, due: true, text: [h('strong', null, money(sum.use_amount, { round: true })), ` in ${plural(lapsing.length, 'credit or stipend', 'credits and stipends')} lapses.`] },
+    sum.use_by && { date: sum.use_by, due: true, text: [h('strong', null, money(sum.use_amount, { round: true })), ` in ${plural(lapsing.length, 'credit or stipend', 'credits and stipends')} lapses.`] },
     ...later.map((i) => ({ date: i.deadline, text: `${shortName(i.name)} resets: ${money(i.remaining)} left of ${money(i.amount)}.` })),
     ev.start && { date: ev.start, text: [h('a', { href: '#/trip', class: 'strong' }, eventLabel(evNode)), `: ${plural(ev.checklist.length, 'perk')} from your graph apply.`] },
   ].filter(Boolean).sort((a, b) => a.date.localeCompare(b.date));
@@ -429,12 +465,13 @@ screens.summary = async () => {
   return [
     head(`Summary · ${day(wb.today, { year: true })}`,
       h('h1', { class: 'h1 big' }, 'Save ', h('span', { class: 'save' }, money(sum.save_per_year, { round: true }) + '/yr'),
-        ' · Use ', h('span', { class: 'due' }, money(sum.use_amount, { round: true })), ` by ${day(sum.use_by)}`),
+        sum.use_amount ? [' · Use ', h('span', { class: 'due' }, money(sum.use_amount, { round: true })), ` by ${day(sum.use_by)}`] : null),
       h('p', { class: 'lede' }, `From ${plural(perks.by_source.length, 'source')} of perks in your graph. Every number below has a path in your graph that proves it.`),
       h('p', { class: 'fine' }, `Prices from each provider's public page, read ${asOfRange(seen)}. Balances and usage are a synthetic demo persona's. The two headline numbers are never added together.`)),
     findings,
     h('div', { class: 'cols' },
-      h('section', { 'aria-labelledby': 'moves', class: 'main-col' }, h('h2', { id: 'moves', class: 'h2' }, 'Top moves'), moves.map((m) => m.el)),
+      h('section', { 'aria-labelledby': 'moves', class: 'main-col' }, h('h2', { id: 'moves', class: 'h2' }, 'Top moves'),
+        moves.length ? moves.map((m) => m.el) : h('p', { class: 'notice' }, 'Nothing to drop or spend right now: the best setup keeps everything and nothing lapses in the next 30 days.')),
       h('aside', { 'aria-labelledby': 'soon', class: 'side-col' },
         h('h2', { id: 'soon', class: 'h2' }, 'Coming up'),
         h('ol', { class: 'timeline' }, soon.map((s) => h('li', null,
@@ -488,8 +525,10 @@ screens.duplicates = async () => {
     renderRoute([d.keep, ...d.redundant].map((x) => ({ kind: 'plain', via: x.route.slice(1, -1).map(nm), ids: x.route })), shortName(d.name), { compact: true })));
   return [
     head('Paid twice',
-      h('h1', { class: 'h1' }, `You pay twice for ${plural(dup.paid.length, 'service')}: `, h('span', { class: 'save' }, `${money(dup.annual_waste_total, { round: true })}/yr`)),
-      h('p', { class: 'lede' }, `Each one reaches you by ${routeCount.size === 1 && routeCount.has(2) ? 'two routes' : 'more than one route'}. Keep the free one, drop the paid one.`),
+      dup.paid.length ? h('h1', { class: 'h1' }, `You pay twice for ${plural(dup.paid.length, 'service')}: `, h('span', { class: 'save' }, `${money(dup.annual_waste_total, { round: true })}/yr`))
+        : h('h1', { class: 'h1' }, 'Nothing you pay for twice'),
+      dup.paid.length ? null : h('p', { class: 'lede' }, 'No service reaches you by two routes when one of them costs money.'),
+      dup.paid.length === 0 ? null : h('p', { class: 'lede' }, `Each one reaches you by ${routeCount.size === 1 && routeCount.has(2) ? 'two routes' : 'more than one route'}. Keep the free one, drop the paid one.`),
       h('p', { class: 'fine' }, "Prices from each provider's public page, linked on each card. Usage is the demo persona's.")),
     cards,
     dup.free_overlaps.length ? h('section', { 'aria-labelledby': 'free', class: 'stack' },
@@ -523,7 +562,7 @@ function expiringRow(i) {
     h('span', { class: 'xamount' }, money(i.remaining)));
 }
 function expiringGroups(items) {
-  const counted = items.filter((i) => i.status !== 'no_usage_logged');
+  const counted = items.filter((i) => i.status !== 'no_usage_logged' && i.deadline);
   const byDate = new Map();
   for (const i of counted) (byDate.get(i.deadline) || byDate.set(i.deadline, []).get(i.deadline)).push(i);
   const rank = { not_activated: 0, partly_used: 1, unused: 2 };
@@ -549,6 +588,19 @@ screens.useit = async () => {
           h('span', { class: 'fine big-fine' }, `${plural(g.items.length, 'item')} · ${money(g.total)}`)),
         h('ul', { class: 'xlist' }, g.items.map(expiringRow)))),
       groups.length ? null : h('p', { class: 'notice' }, 'Nothing lapses in this window.'),
+      e.items.some((i) => !i.deadline) ? h('p', { class: 'notice' }, h('strong', null, 'Not activated, no deadline: '),
+        `${listText(e.items.filter((i) => !i.deadline).map((i) => `${shortName(i.name)} from ${nm(i.from_id)}`))}. Activate it to start using it.`) : null,
+      (e.available_if_you_subscribe || []).length ? h('section', { 'aria-labelledby': 'subscribe', class: 'stack' },
+        h('h2', { id: 'subscribe', class: 'h2' }, 'Available if you subscribe'),
+        h('p', { class: 'fine' }, "Not counted above: each applies only to something you don't have."),
+        h('ul', { class: 'xlist' }, e.available_if_you_subscribe.map((i) => h('li', { class: 'xrow' },
+          h('span', { class: 'chip chip-plain' }, 'If you subscribe'),
+          h('div', { class: 'xmain' },
+            h('span', { class: 'xname' }, shortName(i.name)),
+            i.needs_routes.map((r) => h('span', { class: 'fine' }, [shortName(me().name), ...r.slice(1).map(nm)].join(' → '))),
+            sourceLine([i.id, i.from_id])),
+          h('span', { class: 'xnote' }, `${money(i.amount)} a ${PERIOD_WORD[i.period] || i.period} toward ${listText(i.needs.map(nm))}, if you have it${i.status === 'not_activated' ? ` and activate it with ${nm(i.from_id)}` : ''}.`),
+          h('span', { class: 'xamount' }, money(i.remaining)))))) : null,
       e.no_usage_logged.length ? h('p', { class: 'notice' }, h('strong', null, 'No use logged yet'),
         ` for ${listText(e.no_usage_logged.map((x) => `${shortName(x.name)} (${money(x.amount)}/${PERIOD_WORD[x.period] || x.period})`))}, so ${e.no_usage_logged.length > 1 ? "they aren't" : "it isn't"} counted. Used ${e.no_usage_logged.length > 1 ? 'them' : 'it'}? Tell Ember in Claude Code and it'll log it.`) : null,
       h('p', { class: 'fine' }, `In this window: ${money(e.at_stake_total)} at stake.`)].filter(Boolean));
@@ -558,10 +610,12 @@ screens.useit = async () => {
   const srcIds = first.items.flatMap((i) => [i.id, i.from_id]);
   return [
     head('Use it or lose it',
-      h('h1', { class: 'h1' }, h('span', { class: 'due' }, money(g0 ? g0.total : 0)), ` lapses ${g0 ? day(g0.date) : ''}`),
+      g0 ? h('h1', { class: 'h1' }, h('span', { class: 'due' }, money(g0.total)), ` lapses ${day(g0.date)}`)
+        : h('h1', { class: 'h1' }, 'Nothing lapses in the next 30 days'),
       h('p', { class: 'lede' }, `${g0 ? plural(g0.items[0].days_left, 'day') + ' left. ' : ''}Activate first, then spend what's left. Each item shows where it comes from.`),
-      h('p', { class: 'fine' }, shortSources(srcIds).replace(/^Source: /, 'Amounts from: ') + ". Balances are the demo persona's.")),
-    askBtn('Ask Ember why', () => {
+      h('p', { class: 'fine' }, (srcIds.length ? shortSources(srcIds).replace(/^Source: /, 'Amounts from: ') + '. ' : '') + "Balances are the demo persona's."),
+      await calendarButton()),
+    g0 && askBtn('Ask Ember why', () => {
       const xs = g0 ? g0.items : [];
       const act = xs.filter((i) => i.status === 'not_activated');
       const byFrom = new Map();
@@ -654,7 +708,12 @@ screens.keep = async () => {
   ];
 };
 
-const RIPPLE_ITEMS = ['apple_one_individual', 'verizon_unlimited_plus', 'peacock_premium', 'walmart_plus'];
+/* Cancel ripple's choices: things the person pays for (scripts/export_web.py RIPPLE_ITEMS has the same lists). */
+const RIPPLE = {
+  alex: ['apple_one_individual', 'verizon_unlimited_plus', 'peacock_premium', 'walmart_plus'],
+  jordan: ['disney_hulu_ads', 'spotify_premium_student'],
+  taylor: ['amex_platinum', 'capital_one_venture_x', 'uber_one', 'clear_plus'],
+};
 function rippleRoutes(rip) {
   // still-covered services that share the same routes (minus the service itself) are drawn as one graph
   const sig = (x) => JSON.stringify([x.remaining_routes.map((r) => r.slice(0, -1)), x.lost_routes.map((r) => r.slice(0, -1))]);
@@ -681,6 +740,7 @@ function rippleRoutes(rip) {
   return out;
 }
 screens.ripple = async () => {
+  const RIPPLE_ITEMS = RIPPLE[PERSON] || [];
   let item = RIPPLE_ITEMS.includes(hashParams().get('product')) ? hashParams().get('product') : RIPPLE_ITEMS[0];
   const best = await api('best_setup');
   const title = h('h1', { class: 'h1' });
@@ -754,7 +814,7 @@ function dateRange(a, b) {
 const the = (name) => /^the /i.test(name) ? name : 'the ' + name;
 const catName = (id) => (N[id] && N[id].name) || String(id).replace(/_/g, ' ');
 screens.trip = async () => {
-  const [ev, wb] = await Promise.all([api('plan_event', { event: EVENT }), api('weekly_brief')]);
+  const [ev, wb] = await Promise.all([api('plan_event'), api('weekly_brief')]);
   const E = N[ev.event] || { start: ev.start };
   const covered = await Promise.all(ev.categories.filter((c) => PROTECTION_KINDS.includes(c)).map((kind) => api('am_i_covered', { kind })));
   const prot = new Map(covered.flatMap((c) => c.covered).map((p) => [p.protection, p]));
@@ -769,7 +829,7 @@ screens.trip = async () => {
     routes: [{ kind: 'due', label: `RESETS ${day(u.by).toUpperCase()} · ${money(u.remaining)} LEFT`, via: [shortName(u.from)] }] }) }));
   // Pay with: one card per set of categories it covers
   const byCard = new Map();
-  for (const [cat, card] of Object.entries(ev.pay_with)) (byCard.get(card) || byCard.set(card, []).get(card)).push(cat);
+  for (const [cat, card] of Object.entries(ev.pay_with).filter(([, c]) => c)) (byCard.get(card) || byCard.set(card, []).get(card)).push(cat);
   const paySections = [...byCard.entries()].map(([cardName, cats], k) => {
     const items = ev.checklist.filter((c) => c.from_name === cardName);
     const cardId = items[0] && items[0].from_id;
@@ -823,13 +883,14 @@ screens.trip = async () => {
     ...ev.checklist.filter((c) => c.kind === 'Credit' && c.at_event && c.at_event.deadline).map((c) =>
       tile(catName(c.category), shortName(c.name), `${money(c.at_event.remaining)} available on the trip, use by ${day(c.at_event.deadline, { year: true })}.`)),
     ...ev.nothing_covers.map((cat) => tile('Not in your graph', cap(catName(cat)), 'Nothing you hold covers this trip category.', 'tile-gap')),
-    ...ev.no_protection_for.map((cat) => tile('No protection in your graph', cap(catName(cat)), `Perks apply to ${catName(cat)}, but nothing you hold protects it.`, 'tile-gap')),
+    ...ev.no_protection_for.filter((cat) => !ev.nothing_covers.includes(cat)).map((cat) => tile('No protection in your graph', cap(catName(cat)), `Perks apply to ${catName(cat)}, but nothing you hold protects it.`, 'tile-gap')),
   ];
   return [
     head(`Plan a ${E.kind || 'trip'} · ${plural(away, 'day')} away`,
       h('h1', { class: 'h1' }, `${where}, ${dateRange(ev.start, E.end)}`),
       h('p', { class: 'lede' }, `PerkGraph followed your trip's categories (${listText(ev.categories.map(catName))}) through everything you hold. Here's what applies, what to do first, and which card to pay with.`),
-      sourceLine(ids, { extra: 'confirm limits in the card\'s Guide to Benefits before you travel' })),
+      sourceLine(ids, { extra: 'confirm limits in the card\'s Guide to Benefits before you travel' }),
+      await calendarButton()),
     paySections,
     todo.length ? h('section', { 'aria-labelledby': 'first', class: 'stack' }, h('h2', { id: 'first', class: 'h2' }, 'Do these first'),
       h('ol', { class: 'xlist' }, todo.map((t) => h('li', { class: 'xrow' },
@@ -847,6 +908,11 @@ screens.trip = async () => {
 const SAMPLE_EXTRACTION = (text) => [{ type: 'Service', name: 'Gym membership at partner gyms', from: 'northwind_labs', category: 'gym', quote: text }];
 const emberBubble = (...kids) => h('div', { class: 'ember-say' }, h('span', { class: 'orb-sm', 'aria-hidden': 'true' }), h('div', { class: 'bubble-ember' }, kids));
 screens.intake = async () => {
+  if (PERSON !== 'alex') {
+    return [head('Add a benefits guide', h('h1', { class: 'h1' }, 'Paste it. Ember finds the overlaps.'),
+      h('p', { class: 'lede' }, `The web demo's sample guide is from Northwind Labs, Alex's synthetic employer, so this screen runs on Alex's graph. ${shortName(me().name)} has no employer in the demo.`)),
+      h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn', onclick: () => setPerson('alex') }, 'Switch to Alex'))];
+  }
   const [sample, before] = await Promise.all([api('sample_guide'), api('duplicates')]);
   const area = h('textarea', { id: 'guide', rows: '7', class: 'guide' });
   area.value = sample.text;
@@ -940,6 +1006,30 @@ function behind(q) {
   return h('details', { class: 'behind' }, h('summary', null, 'See the graph behind this'),
     h('p', { class: 'fine' }, q.file), h('pre', null, q.cypher.trim()));
 }
+/* "Add to calendar" (web/ics.js): every deadline the API returns (lapses in the next 30 days, resets up to 120 days,
+   renewals within a year, the trip) as one .ics, made in the browser, so it works on the static copy too. */
+async function calendarData() {
+  const [soon, later, ren, trip] = await Promise.all([api('expiring', { days: 30 }), api('expiring', { days: 120 }),
+    api('renewals', { days: 365 }), api('plan_event')]);
+  const who = me();
+  return deadlineEvents({ person: { id: who.id, name: who.name }, nodes: N, addOns: ADD, soon, later, renewals: ren.items, trip });
+}
+async function calendarButton() {
+  const events = await calendarData();
+  const who = me();
+  const kinds = ['lapse', 'reset', 'renewal', 'event'].filter((k) => events.some((e) => e.uid.startsWith(k + '-')));
+  const words = { lapse: 'lapses', reset: 'resets', renewal: 'renewals', event: 'the trip' };
+  const btn = h('button', { type: 'button', class: 'btn ghost', onclick: () => {
+    const text = toICS(events, { calName: `PerkGraph: ${shortName(who.name)}'s deadlines` });
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
+    const a = h('a', { href: url, download: `perkgraph-${who.id}-deadlines.ics` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $('#status').textContent = `Downloaded ${plural(events.length, 'deadline')} as a calendar file`;
+  } }, 'Add to calendar');
+  return h('div', { class: 'cal' }, btn,
+    h('span', { class: 'fine' }, `${plural(events.length, 'deadline')} (${listText(kinds.map((k) => words[k] || k))}) as an .ics file. Each names its path and source.`));
+}
 /* Ember's launcher on the Summary: a 44px orb ("Ask Ember") that opens the Ember panel with an intro. On the first
    Summary of a browser session (wide screens only) the orb also carries a nudge bubble. A fixed bubble covers whatever
    scrolls under it, so it collapses to the orb after 8 s, on the first scroll or on close, whichever comes first, and
@@ -964,20 +1054,20 @@ const EMBER_INTRO = {
 function emberFab() {
   const show = !nudgeSeen() && !matchMedia('(max-width: 760px)').matches;     // narrow screens: the orb only
   if (show) markNudge('shown');
-  let timer = null;                                         // set while the bubble is up
+  let up = show, timer = null, y0 = 0;                     // up: the bubble is showing
   const orb = h('button', { type: 'button', class: 'orb', 'aria-label': 'Ask Ember',
     onclick: (ev) => { collapse(); openEmber(EMBER_INTRO, ev.currentTarget); } },
     h('span', { class: 'core' }), h('span', { class: 's1' }), h('span', { class: 's2' }), h('span', { class: 's3' }));
   if (!show) return h('div', { class: 'ember-fab' }, orb);
 
-  const y0 = window.scrollY;                                 // the page (window) is what scrolls under the bubble
   const onScroll = () => { if (Math.abs(window.scrollY - y0) > 8) collapse('scrolled'); };   // not a reset to the top
   const bubble = h('div', { class: 'bubble', role: 'note' },
     h('a', { href: '#/add-guide' }, "Got a benefits guide from work? Paste it and I'll check for overlaps."),
     h('button', { type: 'button', class: 'bubble-close', 'aria-label': "Dismiss Ember's tip",
       onclick: () => { collapse('dismissed'); orb.focus(); } }, '✕'));
   function collapse(why) {
-    if (timer == null) return;                              // already collapsed
+    if (!up) return;                                        // already collapsed
+    up = false;
     clearTimeout(timer); timer = null;
     window.removeEventListener('scroll', onScroll);
     if (why) markNudge(why);
@@ -990,9 +1080,65 @@ function emberFab() {
     }
     if (hadFocus && orb.isConnected) orb.focus();
   }
-  timer = setTimeout(() => collapse('timed out'), NUDGE_MS);
-  window.addEventListener('scroll', onScroll, { passive: true });
+  // The 8 s and the scroll baseline start once the page is in view: after the welcome closes, if it is open.
+  afterWelcome(() => {
+    if (!up) return;
+    y0 = window.scrollY;                                    // the page (window) is what scrolls under the bubble
+    timer = setTimeout(() => collapse('timed out'), NUDGE_MS);
+    window.addEventListener('scroll', onScroll, { passive: true });
+  });
   return h('div', { class: 'ember-fab' }, bubble, orb);
+}
+
+/* First-run welcome: once per browser session, before anything else on the first screen. Says who the demo person is
+   (name from the graph) and that they are synthetic. Dismiss with the button, the ✕ or Esc; focus returns to the page.
+   sessionStorage can throw: then it's remembered for this page load only. */
+const WELCOME_KEY = 'perkgraph.welcome';
+let welcomeSeenHere = false, welcomeDialog = null;
+const welcomeWaiters = [];
+function welcomeSeen() {
+  try { return welcomeSeenHere || sessionStorage.getItem(WELCOME_KEY) != null; } catch { return welcomeSeenHere; }
+}
+function markWelcome(value) {
+  welcomeSeenHere = true;
+  try { sessionStorage.setItem(WELCOME_KEY, value); } catch { /* remembered in memory only */ }
+}
+function afterWelcome(fn) {
+  if (welcomeDialog && welcomeDialog.open) welcomeWaiters.push(fn); else fn();
+}
+function showWelcome() {
+  if (welcomeSeen()) return;
+  markWelcome('shown');
+  const name = shortName(me().name);
+  let done = false;
+  const finish = () => {                                   // once, however it was closed
+    if (done) return;
+    done = true; welcomeDialog = null;
+    if (dlg.open) dlg.close();
+    dlg.remove();
+    welcomeWaiters.splice(0).forEach((fn) => fn());
+    const h1 = $('#main h1');
+    if (focusSwitcher) $('#person-select').focus();
+    else if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus(); }
+  };
+  let focusSwitcher = false;
+  const close = (why) => { markWelcome(why); finish(); };
+  const go = h('button', { type: 'button', class: 'btn', onclick: () => close('explore') }, `Explore ${name}'s graph`);
+  const others = PEOPLE.length > 1 ? h('button', { type: 'button', class: 'btn ghost',
+    onclick: () => { focusSwitcher = true; close('switcher'); } }, 'Try another person') : null;
+  const dlg = h('dialog', { class: 'welcome', 'aria-labelledby': 'welcome-title', 'aria-describedby': 'welcome-text' },
+    h('div', { class: 'welcome-head' },
+      h('h2', { id: 'welcome-title', class: 'h2' }, `Meet ${name}`),
+      h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close', onclick: () => close('dismissed') }, '✕')),
+    h('p', { id: 'welcome-text', class: 'body' }, `This is ${name}, a synthetic demo person. Explore their graph${others ? ', or try another person' : ''}.`),
+    h('p', { class: 'fine' }, `${name}'s cards, plans and usage are made up; prices come from each provider's public page. Informational, not financial advice.`),
+    h('div', { class: 'actions' }, go, others));
+  dlg.addEventListener('cancel', () => markWelcome('dismissed'));   // Esc
+  dlg.addEventListener('close', finish);
+  document.body.append(dlg);
+  welcomeDialog = dlg;
+  dlg.showModal();
+  go.focus();
 }
 function moveCard({ title, amount, amountClass, body, routes, target, src, ask }) {
   return h('div', { class: 'card' },
@@ -1059,10 +1205,12 @@ async function render() {
   main.setAttribute('aria-busy', 'true');
   main.replaceChildren(h('p', { class: 'loading' }, 'Loading from your graph…'));
   try {
+    await loadPeople();
     await loadNodes();
     await loadNav().catch(() => {});
     renderNav(screen.key);
     const fn = screens[screen.key];
+    if (firstRender) showWelcome();
     const content = fn ? await fn() : [head(screen.label, h('h1', { class: 'h1' }, screen.label), h('p', { class: 'lede' }, 'Coming soon.'))];
     if (seq !== renderSeq) return;
     main.replaceChildren(...[].concat(content).flat(Infinity).filter(Boolean));

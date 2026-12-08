@@ -19,7 +19,11 @@
     <div class="persona" id="persona">
       <div class="persona-row">
         <span class="persona-avatar" aria-hidden="true" id="persona-initial">A</span>
-        <div><div class="persona-name" id="persona-name">Alex</div><div class="fine">Demo persona (synthetic)</div></div>
+        <div><div class="persona-name" id="persona-name">Alex</div><div class="fine" id="persona-role">Demo persona (synthetic)</div></div>
+      </div>
+      <div class="persona-switch">
+        <label for="person-select" class="strong-sm">Demo person</label>
+        <select id="person-select" class="person-select"></select>
       </div>
       <div class="fine" id="persona-note">One private file: graph.rl. Informational, not financial advice.</div>
     </div>
@@ -28,13 +32,14 @@
     <p class="static-note" id="static-note" role="note"></p>
     <main id="main" tabindex="-1"></main>
     <footer class="foot">
-      <p><strong>Informational, not financial advice.</strong> Alex is a synthetic demo persona. Every figure comes
+      <p><strong>Informational, not financial advice.</strong> <span id="persona-foot">Alex is a synthetic demo persona.</span> Every figure comes
       from one private file, <code>graph.rl</code>, through the PerkGraph API.</p>
     </footer>
   </div>
   <div class="ember-slot" id="ember-slot" hidden></div>
 </div>
 <p class="sr-only" aria-live="polite" id="status"></p>
+<script src="ics.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

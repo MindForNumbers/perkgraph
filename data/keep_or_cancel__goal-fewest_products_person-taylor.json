@@ -1,0 +1,282 @@
+{
+ "items": [
+  {
+   "item": "capital_one_venture_x",
+   "name": "Capital One Venture X",
+   "owner": "capital_one_venture_x",
+   "goal": "fewest_products",
+   "score": -445.0,
+   "reasons": [
+    {
+     "points": -395.0,
+     "text": "\u2212$395/yr fee",
+     "route": [
+      "taylor",
+      "capital_one_venture_x"
+     ]
+    },
+    {
+     "points": -50,
+     "text": "\u2212$50 one more product to manage",
+     "route": [
+      "taylor",
+      "capital_one_venture_x"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Premier Collection hotel credit: none used this year",
+     "route": [
+      "taylor",
+      "capital_one_venture_x",
+      "venture_x_premier_collection"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Capital One Lounges: you use it rarely, value not listed",
+     "route": [
+      "taylor",
+      "capital_one_venture_x",
+      "capital_one_lounge"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Hertz Gold Plus Rewards upgraded status: not used",
+     "route": [
+      "taylor",
+      "capital_one_venture_x",
+      "hertz_gold_plus_status"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Priority Pass Select: also via American Express Platinum Card, no extra value",
+     "route": [
+      "taylor",
+      "capital_one_venture_x",
+      "priority_pass_select"
+     ]
+    }
+   ],
+   "fee": 395,
+   "verdict": "not enough data"
+  },
+  {
+   "item": "uber_one",
+   "name": "Uber One",
+   "owner": "uber_one",
+   "goal": "fewest_products",
+   "score": -169.88,
+   "reasons": [
+    {
+     "points": -119.88,
+     "text": "\u2212$120/yr fee",
+     "route": [
+      "taylor",
+      "uber_one"
+     ]
+    },
+    {
+     "points": -50,
+     "text": "\u2212$50 one more product to manage",
+     "route": [
+      "taylor",
+      "uber_one"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Uber One member benefits: you use it weekly, value not listed",
+     "route": [
+      "taylor",
+      "uber_one",
+      "uber_one_benefits"
+     ]
+    }
+   ],
+   "fee": 119.88,
+   "verdict": "not enough data"
+  },
+  {
+   "item": "amex_platinum",
+   "name": "American Express Platinum Card",
+   "owner": "amex_platinum",
+   "goal": "fewest_products",
+   "score": -114.05,
+   "reasons": [
+    {
+     "points": -895.0,
+     "text": "\u2212$895/yr fee",
+     "route": [
+      "taylor",
+      "amex_platinum"
+     ]
+    },
+    {
+     "points": 250.45,
+     "text": "+$250 Priority Pass Select, you use it monthly",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "priority_pass_select"
+     ]
+    },
+    {
+     "points": 225.0,
+     "text": "+$225 Fine Hotels + Resorts / The Hotel Collection credit used this year",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_hotel"
+     ]
+    },
+    {
+     "points": 164.25,
+     "text": "+$164 CLEAR+ credit used this year",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_clear"
+     ]
+    },
+    {
+     "points": 150.0,
+     "text": "+$150 Airline fee credit used this year",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_airline"
+     ]
+    },
+    {
+     "points": -50,
+     "text": "\u2212$50 one more product to manage",
+     "route": [
+      "taylor",
+      "amex_platinum"
+     ]
+    },
+    {
+     "points": 30.0,
+     "text": "+$30 Resy dining credit used this year",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_resy"
+     ]
+    },
+    {
+     "points": 11.25,
+     "text": "+$11.25 Uber Cash used this year",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_uber_cash"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Digital entertainment credit: not activated",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_digital_entertainment"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Global Entry / TSA PreCheck credit: none used this year",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_global_entry"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 lululemon credit: not activated",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_lululemon"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Oura Ring credit: not activated",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_oura"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Uber One membership credit: not activated",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_uber_one"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Walmart+ membership credit: not activated",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_walmart_plus"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Centurion Lounges: you use it monthly, value not listed",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "centurion_lounge"
+     ]
+    }
+   ],
+   "fee": 895,
+   "verdict": "not enough data"
+  },
+  {
+   "item": "clear_plus",
+   "name": "CLEAR+",
+   "owner": "clear_plus",
+   "goal": "fewest_products",
+   "score": 59.5,
+   "reasons": [
+    {
+     "points": 328.5,
+     "text": "+$328 CLEAR+, you use it weekly",
+     "route": [
+      "taylor",
+      "clear_plus"
+     ]
+    },
+    {
+     "points": -219.0,
+     "text": "\u2212$219/yr fee",
+     "route": [
+      "taylor",
+      "clear_plus"
+     ]
+    },
+    {
+     "points": -50,
+     "text": "\u2212$50 one more product to manage",
+     "route": [
+      "taylor",
+      "clear_plus"
+     ]
+    }
+   ],
+   "fee": 219.0,
+   "verdict": "keep"
+  }
+ ]
+}

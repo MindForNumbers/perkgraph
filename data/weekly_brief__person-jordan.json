@@ -1,0 +1,15 @@
+{
+ "today": "2026-12-05",
+ "window_days": 14,
+ "nudge_style": "just_tell_me",
+ "headline": "Save $156/yr",
+ "activate": [],
+ "use_by": [],
+ "no_usage_logged": [],
+ "renewals": [],
+ "money_found": {
+  "best_setup_saving": 155.88,
+  "duplicates_waste": 155.88,
+  "at_stake": 0
+ }
+}

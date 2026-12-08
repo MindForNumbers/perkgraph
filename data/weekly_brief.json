@@ -2,28 +2,8 @@
  "today": "2026-12-05",
  "window_days": 30,
  "nudge_style": "monthly_checkin",
- "headline": "Save $648/yr \u00b7 Use $2,240 by Dec 31",
+ "headline": "Save $648/yr \u00b7 Use $2,230 by Dec 31",
  "activate": [
-  {
-   "kind": "Credit",
-   "id": "csr_peloton_credit",
-   "name": "Peloton membership credit",
-   "from_id": "chase_sapphire_reserve",
-   "from_name": "Chase Sapphire Reserve",
-   "period": "monthly",
-   "period_label": "2026-12",
-   "amount": 10,
-   "used": 0,
-   "remaining": 10,
-   "deadline": "2026-12-31",
-   "days_left": 26,
-   "status": "not_activated",
-   "route": [
-    "alex",
-    "chase_sapphire_reserve",
-    "csr_peloton_credit"
-   ]
-  },
   {
    "kind": "Credit",
    "id": "csr_stubhub_credit",
@@ -228,6 +208,6 @@
  "money_found": {
   "best_setup_saving": 647.88,
   "duplicates_waste": 359.88,
-  "at_stake": 2240
+  "at_stake": 2230
  }
 }

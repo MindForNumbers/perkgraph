@@ -1,0 +1,21 @@
+{
+ "goal": "travel",
+ "drop": [
+  {
+   "item": "disney_hulu_ads",
+   "name": "Disney+, Hulu Bundle (With Ads)",
+   "score": -138.58,
+   "annual_fee": 155.88,
+   "replace": [],
+   "saving": 155.88,
+   "loses": [
+    "Disney+ (With Ads) (rarely)"
+   ]
+  }
+ ],
+ "kept_to_avoid_losing": [],
+ "annual_cost_today": 239.76,
+ "annual_cost_after": 83.88,
+ "annual_saving": 155.88,
+ "unpriced_items": []
+}

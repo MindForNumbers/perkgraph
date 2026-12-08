@@ -1,0 +1,43 @@
+{
+ "item": "uber_one",
+ "lost": [
+  {
+   "kind": "Service",
+   "id": "uber_one_benefits",
+   "name": "Uber One member benefits",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "uber_one",
+     "uber_one_benefits"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": "weekly",
+   "last_used": "2026-12-04",
+   "annual_amount": null
+  }
+ ],
+ "still_covered": [],
+ "stops_paying": [
+  {
+   "kind": "Cost",
+   "id": "uber_one",
+   "name": "Uber One",
+   "status": "stops_paying",
+   "lost_routes": [
+    [
+     "taylor",
+     "uber_one"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 119.88
+  }
+ ],
+ "annual_saving": 119.88,
+ "unknown_costs": []
+}

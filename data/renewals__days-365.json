@@ -1,0 +1,52 @@
+{
+ "items": [
+  {
+   "id": "walmart_plus",
+   "name": "Walmart+",
+   "renews_on": "2026-12-20",
+   "days_left": 15,
+   "billing": "annual",
+   "annual_fee": 98,
+   "route": [
+    "alex",
+    "walmart_plus"
+   ]
+  },
+  {
+   "id": "chase_sapphire_reserve",
+   "name": "Chase Sapphire Reserve",
+   "renews_on": "2027-03-10",
+   "days_left": 95,
+   "billing": null,
+   "annual_fee": 795,
+   "route": [
+    "alex",
+    "chase_sapphire_reserve"
+   ]
+  },
+  {
+   "id": "amazon_prime",
+   "name": "Amazon Prime",
+   "renews_on": "2027-04-01",
+   "days_left": 117,
+   "billing": null,
+   "annual_fee": 139,
+   "route": [
+    "alex",
+    "amazon_prime"
+   ]
+  },
+  {
+   "id": "costco_gold_star",
+   "name": "Costco Gold Star",
+   "renews_on": "2027-09-15",
+   "days_left": 284,
+   "billing": null,
+   "annual_fee": 65,
+   "route": [
+    "alex",
+    "costco_gold_star"
+   ]
+  }
+ ]
+}

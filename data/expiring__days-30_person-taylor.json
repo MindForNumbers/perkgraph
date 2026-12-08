@@ -1,0 +1,179 @@
+{
+ "items": [
+  {
+   "kind": "Credit",
+   "id": "amex_plat_digital_entertainment",
+   "name": "Digital entertainment credit",
+   "from_id": "amex_platinum",
+   "from_name": "American Express Platinum Card",
+   "period": "monthly",
+   "period_label": "2026-12",
+   "amount": 25,
+   "used": 0,
+   "remaining": 25,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "not_activated",
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "amex_plat_digital_entertainment"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_lululemon",
+   "name": "lululemon credit",
+   "from_id": "amex_platinum",
+   "from_name": "American Express Platinum Card",
+   "period": "quarterly",
+   "period_label": "2026-Q4",
+   "amount": 75,
+   "used": 0,
+   "remaining": 75,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "not_activated",
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "amex_plat_lululemon"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_oura",
+   "name": "Oura Ring credit",
+   "from_id": "amex_platinum",
+   "from_name": "American Express Platinum Card",
+   "period": "annual",
+   "period_label": "2026",
+   "amount": 200,
+   "used": 0,
+   "remaining": 200,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "not_activated",
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "amex_plat_oura"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_resy",
+   "name": "Resy dining credit",
+   "from_id": "amex_platinum",
+   "from_name": "American Express Platinum Card",
+   "period": "quarterly",
+   "period_label": "2026-Q4",
+   "amount": 100,
+   "used": 40,
+   "remaining": 60,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "partly_used",
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "amex_plat_resy"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_uber_cash",
+   "name": "Uber Cash",
+   "from_id": "amex_platinum",
+   "from_name": "American Express Platinum Card",
+   "period": "monthly",
+   "period_label": "2026-12",
+   "amount": 15,
+   "used": 0,
+   "remaining": 15,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "unused",
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "amex_plat_uber_cash"
+   ]
+  },
+  {
+   "kind": "Credit",
+   "id": "amex_plat_uber_one",
+   "name": "Uber One membership credit",
+   "from_id": "amex_platinum",
+   "from_name": "American Express Platinum Card",
+   "period": "annual",
+   "period_label": "2026",
+   "amount": 120,
+   "used": 0,
+   "remaining": 120,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "not_activated",
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "amex_plat_uber_one"
+   ]
+  },
+  {
+   "kind": "Service",
+   "id": "hertz_gold_plus_status",
+   "name": "Hertz Gold Plus Rewards upgraded status",
+   "from_id": "capital_one_venture_x",
+   "from_name": "Capital One Venture X",
+   "period": null,
+   "period_label": null,
+   "amount": null,
+   "used": 0,
+   "remaining": null,
+   "deadline": null,
+   "days_left": null,
+   "status": "not_activated",
+   "route": [
+    "taylor",
+    "capital_one_venture_x",
+    "hertz_gold_plus_status"
+   ]
+  }
+ ],
+ "at_stake_total": 495,
+ "no_usage_logged": [],
+ "available_if_you_subscribe": [
+  {
+   "kind": "Credit",
+   "id": "amex_plat_walmart_plus",
+   "name": "Walmart+ membership credit",
+   "from_id": "amex_platinum",
+   "from_name": "American Express Platinum Card",
+   "period": "monthly",
+   "period_label": "2026-12",
+   "amount": 12.95,
+   "used": 0,
+   "remaining": 12.95,
+   "deadline": "2026-12-31",
+   "days_left": 26,
+   "status": "not_activated",
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "amex_plat_walmart_plus"
+   ],
+   "needs": [
+    "walmart_plus"
+   ],
+   "needs_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_walmart_plus",
+     "walmart_plus"
+    ]
+   ]
+  }
+ ]
+}

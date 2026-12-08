@@ -644,8 +644,28 @@
    "id": "hawaii_trip_2027",
    "kind": "trip",
    "place": "Maui, Hawaii",
-   "source": "data/persona.yaml",
+   "source": "data/personas/alex.yaml",
    "start": "2027-03-12",
+   "synthetic": true,
+   "label": "LifeEvent"
+  },
+  "jordan_spring_break_2027": {
+   "end": "2027-03-27",
+   "id": "jordan_spring_break_2027",
+   "kind": "trip",
+   "place": "San Diego, California",
+   "source": "data/personas/jordan.yaml",
+   "start": "2027-03-20",
+   "synthetic": true,
+   "label": "LifeEvent"
+  },
+  "taylor_tokyo_trip_2027": {
+   "end": "2027-02-14",
+   "id": "taylor_tokyo_trip_2027",
+   "kind": "trip",
+   "place": "Tokyo, Japan",
+   "source": "data/personas/taylor.yaml",
+   "start": "2027-02-08",
    "synthetic": true,
    "label": "LifeEvent"
   },
@@ -657,7 +677,31 @@
    "name": "Alex (demo persona)",
    "nudge_style": "monthly_checkin",
    "role": "Marketing manager",
-   "source": "data/persona.yaml",
+   "source": "data/personas/alex.yaml",
+   "synthetic": true,
+   "label": "Person"
+  },
+  "jordan": {
+   "demo_today": "2026-12-05",
+   "goal": "save_most",
+   "id": "jordan",
+   "is_me": false,
+   "name": "Jordan (demo persona)",
+   "nudge_style": "just_tell_me",
+   "role": "College student",
+   "source": "data/personas/jordan.yaml",
+   "synthetic": true,
+   "label": "Person"
+  },
+  "taylor": {
+   "demo_today": "2026-12-05",
+   "goal": "travel",
+   "id": "taylor",
+   "is_me": false,
+   "name": "Taylor (demo persona)",
+   "nudge_style": "early",
+   "role": "Consultant who travels most weeks",
+   "source": "data/personas/taylor.yaml",
    "synthetic": true,
    "label": "Person"
   },
@@ -1518,7 +1562,7 @@
   "local_gym_membership": {
    "id": "local_gym_membership",
    "name": "Neighborhood gym membership (synthetic)",
-   "source": "data/persona.yaml",
+   "source": "data/personas/alex.yaml",
    "synthetic": true,
    "label": "Service"
   },

@@ -1,0 +1,97 @@
+{
+ "items": [
+  {
+   "item": "disney_hulu_ads",
+   "name": "Disney+, Hulu Bundle (With Ads)",
+   "owner": "disney_hulu_ads",
+   "goal": "save_most",
+   "score": -138.58,
+   "reasons": [
+    {
+     "points": -155.88,
+     "text": "\u2212$156/yr fee",
+     "route": [
+      "jordan",
+      "disney_hulu_ads"
+     ]
+    },
+    {
+     "points": 17.3,
+     "text": "+$17.30 Disney+ (With Ads), not used in 76 days",
+     "route": [
+      "jordan",
+      "disney_hulu_ads",
+      "disney_plus_ads"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Hulu (With Ads): also via Spotify Premium Student (includes Hulu), no extra value",
+     "route": [
+      "jordan",
+      "disney_hulu_ads",
+      "hulu_ads"
+     ]
+    }
+   ],
+   "fee": 155.88,
+   "verdict": "consider cancelling"
+  },
+  {
+   "item": "first_tech_choice_rewards",
+   "name": "First Tech Choice Rewards World Mastercard",
+   "owner": "first_tech_choice_rewards",
+   "goal": "save_most",
+   "score": 0.0,
+   "reasons": [
+    {
+     "points": -0.0,
+     "text": "\u2212$0/yr fee",
+     "route": [
+      "jordan",
+      "first_tech_choice_rewards"
+     ]
+    }
+   ],
+   "fee": 0,
+   "verdict": "close call"
+  },
+  {
+   "item": "spotify_premium_student",
+   "name": "Spotify Premium Student (includes Hulu)",
+   "owner": "spotify_premium_student",
+   "goal": "save_most",
+   "score": 0.0,
+   "reasons": [
+    {
+     "points": -83.88,
+     "text": "\u2212$83.88/yr fee",
+     "route": [
+      "jordan",
+      "spotify_premium_student"
+     ]
+    },
+    {
+     "points": 41.94,
+     "text": "+$41.94 Hulu (With Ads), you use it weekly",
+     "route": [
+      "jordan",
+      "spotify_premium_student",
+      "hulu_ads"
+     ]
+    },
+    {
+     "points": 41.94,
+     "text": "+$41.94 Spotify Premium, you use it daily",
+     "route": [
+      "jordan",
+      "spotify_premium_student",
+      "spotify_premium"
+     ]
+    }
+   ],
+   "fee": 83.88,
+   "verdict": "close call"
+  }
+ ]
+}

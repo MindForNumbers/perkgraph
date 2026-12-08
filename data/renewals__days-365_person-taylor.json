@@ -1,0 +1,28 @@
+{
+ "items": [
+  {
+   "id": "capital_one_venture_x",
+   "name": "Capital One Venture X",
+   "renews_on": "2027-05-10",
+   "days_left": 156,
+   "billing": null,
+   "annual_fee": 395,
+   "route": [
+    "taylor",
+    "capital_one_venture_x"
+   ]
+  },
+  {
+   "id": "amex_platinum",
+   "name": "American Express Platinum Card",
+   "renews_on": "2027-08-01",
+   "days_left": 239,
+   "billing": null,
+   "annual_fee": 895,
+   "route": [
+    "taylor",
+    "amex_platinum"
+   ]
+  }
+ ]
+}

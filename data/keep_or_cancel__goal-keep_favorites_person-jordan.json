@@ -1,0 +1,97 @@
+{
+ "items": [
+  {
+   "item": "disney_hulu_ads",
+   "name": "Disney+, Hulu Bundle (With Ads)",
+   "owner": "disney_hulu_ads",
+   "goal": "keep_favorites",
+   "score": -60.64,
+   "reasons": [
+    {
+     "points": -77.94,
+     "text": "\u2212$77.94: $155.88/yr fee, weighted \u00bd when keeping favorites",
+     "route": [
+      "jordan",
+      "disney_hulu_ads"
+     ]
+    },
+    {
+     "points": 17.3,
+     "text": "+$17.30 Disney+ (With Ads), not used in 76 days",
+     "route": [
+      "jordan",
+      "disney_hulu_ads",
+      "disney_plus_ads"
+     ]
+    },
+    {
+     "points": 0.0,
+     "text": "$0 Hulu (With Ads): also via Spotify Premium Student (includes Hulu), no extra value",
+     "route": [
+      "jordan",
+      "disney_hulu_ads",
+      "hulu_ads"
+     ]
+    }
+   ],
+   "fee": 155.88,
+   "verdict": "consider cancelling"
+  },
+  {
+   "item": "first_tech_choice_rewards",
+   "name": "First Tech Choice Rewards World Mastercard",
+   "owner": "first_tech_choice_rewards",
+   "goal": "keep_favorites",
+   "score": 0.0,
+   "reasons": [
+    {
+     "points": -0.0,
+     "text": "\u2212$0: $0/yr fee, weighted \u00bd when keeping favorites",
+     "route": [
+      "jordan",
+      "first_tech_choice_rewards"
+     ]
+    }
+   ],
+   "fee": 0,
+   "verdict": "close call"
+  },
+  {
+   "item": "spotify_premium_student",
+   "name": "Spotify Premium Student (includes Hulu)",
+   "owner": "spotify_premium_student",
+   "goal": "keep_favorites",
+   "score": 125.82,
+   "reasons": [
+    {
+     "points": 83.88,
+     "text": "+$83.88 Hulu (With Ads), you use it weekly",
+     "route": [
+      "jordan",
+      "spotify_premium_student",
+      "hulu_ads"
+     ]
+    },
+    {
+     "points": 83.88,
+     "text": "+$83.88 Spotify Premium, you use it daily",
+     "route": [
+      "jordan",
+      "spotify_premium_student",
+      "spotify_premium"
+     ]
+    },
+    {
+     "points": -41.94,
+     "text": "\u2212$41.94: $83.88/yr fee, weighted \u00bd when keeping favorites",
+     "route": [
+      "jordan",
+      "spotify_premium_student"
+     ]
+    }
+   ],
+   "fee": 83.88,
+   "verdict": "keep"
+  }
+ ]
+}

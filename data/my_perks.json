@@ -538,7 +538,7 @@
      "amount": null,
      "period": null,
      "category": "fitness",
-     "source": "data/persona.yaml",
+     "source": "data/personas/alex.yaml",
      "route": [
       "alex",
       "local_gym_membership"

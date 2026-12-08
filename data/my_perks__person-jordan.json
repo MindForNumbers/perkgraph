@@ -1,0 +1,169 @@
+{
+ "count": 10,
+ "by_source": [
+  {
+   "from_id": "disney_hulu_ads",
+   "from": "Disney+, Hulu Bundle (With Ads)",
+   "perks": [
+    {
+     "kind": "Service",
+     "id": "disney_plus_ads",
+     "name": "Disney+ (With Ads)",
+     "amount": null,
+     "period": null,
+     "category": "streaming",
+     "source": "data/providers/disney-bundle.yaml",
+     "route": [
+      "jordan",
+      "disney_hulu_ads",
+      "disney_plus_ads"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "hulu_ads",
+     "name": "Hulu (With Ads)",
+     "amount": null,
+     "period": null,
+     "category": "streaming",
+     "source": "data/providers/disney-bundle.yaml",
+     "route": [
+      "jordan",
+      "disney_hulu_ads",
+      "hulu_ads"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "first_tech_choice_rewards",
+   "from": "First Tech Choice Rewards World Mastercard",
+   "perks": [
+    {
+     "kind": "Protection",
+     "id": "first_tech_cell_phone",
+     "name": "Cell phone protection",
+     "amount": 600,
+     "period": null,
+     "category": "phone",
+     "source": "data/providers/other-cards.yaml",
+     "route": [
+      "jordan",
+      "first_tech_choice_rewards",
+      "first_tech_cell_phone"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "sjpl_card",
+   "from": "San Jos\u00e9 Public Library card",
+   "perks": [
+    {
+     "kind": "Service",
+     "id": "linkedin_learning",
+     "name": "LinkedIn Learning",
+     "amount": null,
+     "period": null,
+     "category": "learning",
+     "source": "data/providers/employer-synthetic.yaml",
+     "route": [
+      "jordan",
+      "sjpl_card",
+      "linkedin_learning"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "oreilly_learning",
+     "name": "O'Reilly eBooks and videos",
+     "amount": null,
+     "period": null,
+     "category": "learning",
+     "source": "data/providers/sj-public-library.yaml",
+     "route": [
+      "jordan",
+      "sjpl_card",
+      "oreilly_learning"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "great_courses",
+     "name": "The Great Courses (via Libby)",
+     "amount": null,
+     "period": null,
+     "category": "learning",
+     "source": "data/providers/sj-public-library.yaml",
+     "route": [
+      "jordan",
+      "sjpl_card",
+      "great_courses"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "tutor_com",
+     "name": "Tutor.com",
+     "amount": null,
+     "period": null,
+     "category": "learning",
+     "source": "data/providers/sj-public-library.yaml",
+     "route": [
+      "jordan",
+      "sjpl_card",
+      "tutor_com"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "library_ebooks",
+     "name": "eBooks and audiobooks (Libby)",
+     "amount": null,
+     "period": null,
+     "category": "reading",
+     "source": "data/providers/sj-public-library.yaml",
+     "route": [
+      "jordan",
+      "sjpl_card",
+      "library_ebooks"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "spotify_premium_student",
+   "from": "Spotify Premium Student (includes Hulu)",
+   "perks": [
+    {
+     "kind": "Service",
+     "id": "hulu_ads",
+     "name": "Hulu (With Ads)",
+     "amount": null,
+     "period": null,
+     "category": "streaming",
+     "source": "data/providers/disney-bundle.yaml",
+     "route": [
+      "jordan",
+      "spotify_premium_student",
+      "hulu_ads"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "spotify_premium",
+     "name": "Spotify Premium",
+     "amount": null,
+     "period": null,
+     "category": "music",
+     "source": "data/providers/streaming-direct.yaml",
+     "route": [
+      "jordan",
+      "spotify_premium_student",
+      "spotify_premium"
+     ]
+    }
+   ]
+  }
+ ]
+}

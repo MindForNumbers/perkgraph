@@ -1,0 +1,23 @@
+{
+ "event": "jordan_spring_break_2027",
+ "start": "2027-03-20",
+ "categories": [
+  "dining",
+  "travel"
+ ],
+ "checklist": [],
+ "use_before_it_resets": [],
+ "activate_first": [],
+ "pay_with": {
+  "dining": null,
+  "travel": null
+ },
+ "nothing_covers": [
+  "dining",
+  "travel"
+ ],
+ "no_protection_for": [
+  "dining",
+  "travel"
+ ]
+}

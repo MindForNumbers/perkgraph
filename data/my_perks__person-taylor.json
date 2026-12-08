@@ -1,0 +1,364 @@
+{
+ "count": 24,
+ "by_source": [
+  {
+   "from_id": "amex_platinum",
+   "from": "American Express Platinum Card",
+   "perks": [
+    {
+     "kind": "Credit",
+     "id": "amex_plat_airline",
+     "name": "Airline fee credit",
+     "amount": 200,
+     "period": "annual",
+     "category": "travel",
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_airline"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "amex_plat_clear",
+     "name": "CLEAR+ credit",
+     "amount": 219,
+     "period": "annual",
+     "category": null,
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_clear"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "amex_plat_digital_entertainment",
+     "name": "Digital entertainment credit",
+     "amount": 25,
+     "period": "monthly",
+     "category": "streaming",
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_digital_entertainment"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "amex_plat_hotel",
+     "name": "Fine Hotels + Resorts / The Hotel Collection credit",
+     "amount": 300,
+     "period": "half_year",
+     "category": "travel",
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_hotel"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "amex_plat_global_entry",
+     "name": "Global Entry / TSA PreCheck credit",
+     "amount": 120,
+     "period": "every_4_years",
+     "category": null,
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_global_entry"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "amex_plat_oura",
+     "name": "Oura Ring credit",
+     "amount": 200,
+     "period": "annual",
+     "category": "fitness",
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_oura"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "amex_plat_resy",
+     "name": "Resy dining credit",
+     "amount": 100,
+     "period": "quarterly",
+     "category": "dining",
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_resy"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "amex_plat_uber_cash",
+     "name": "Uber Cash",
+     "amount": 15,
+     "period": "monthly",
+     "category": "rideshare",
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_uber_cash"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "amex_plat_uber_one",
+     "name": "Uber One membership credit",
+     "amount": 120,
+     "period": "annual",
+     "category": null,
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_uber_one"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "amex_plat_walmart_plus",
+     "name": "Walmart+ membership credit",
+     "amount": 12.95,
+     "period": "monthly",
+     "category": null,
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_walmart_plus"
+     ]
+    },
+    {
+     "kind": "Credit",
+     "id": "amex_plat_lululemon",
+     "name": "lululemon credit",
+     "amount": 75,
+     "period": "quarterly",
+     "category": "fitness",
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_lululemon"
+     ]
+    },
+    {
+     "kind": "Protection",
+     "id": "amex_plat_car_rental",
+     "name": "Car rental loss and damage insurance",
+     "amount": null,
+     "period": null,
+     "category": "rental_car",
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_car_rental"
+     ]
+    },
+    {
+     "kind": "Protection",
+     "id": "amex_plat_cell_phone",
+     "name": "Cell phone protection",
+     "amount": 800,
+     "period": null,
+     "category": "phone",
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_cell_phone"
+     ]
+    },
+    {
+     "kind": "Protection",
+     "id": "amex_plat_extended_warranty",
+     "name": "Extended warranty",
+     "amount": 10000,
+     "period": null,
+     "category": "extended_warranty",
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_extended_warranty"
+     ]
+    },
+    {
+     "kind": "Protection",
+     "id": "amex_plat_purchase",
+     "name": "Purchase protection",
+     "amount": 10000,
+     "period": null,
+     "category": "purchase",
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_purchase"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "centurion_lounge",
+     "name": "Centurion Lounges",
+     "amount": null,
+     "period": null,
+     "category": "travel",
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "centurion_lounge"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "priority_pass_select",
+     "name": "Priority Pass Select",
+     "amount": null,
+     "period": null,
+     "category": "travel",
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "priority_pass_select"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "clear_plus",
+   "from": "CLEAR+",
+   "perks": [
+    {
+     "kind": "Service",
+     "id": "clear_plus",
+     "name": "CLEAR+",
+     "amount": null,
+     "period": null,
+     "category": "travel",
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "clear_plus"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "capital_one_venture_x",
+   "from": "Capital One Venture X",
+   "perks": [
+    {
+     "kind": "Credit",
+     "id": "venture_x_premier_collection",
+     "name": "Premier Collection hotel credit",
+     "amount": 100,
+     "period": "per_booking",
+     "category": "travel",
+     "source": "data/providers/other-cards.yaml",
+     "route": [
+      "taylor",
+      "capital_one_venture_x",
+      "venture_x_premier_collection"
+     ]
+    },
+    {
+     "kind": "Protection",
+     "id": "venture_x_cell_phone",
+     "name": "Cell phone protection",
+     "amount": 800,
+     "period": null,
+     "category": "phone",
+     "source": "data/providers/other-cards.yaml",
+     "route": [
+      "taylor",
+      "capital_one_venture_x",
+      "venture_x_cell_phone"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "capital_one_lounge",
+     "name": "Capital One Lounges",
+     "amount": null,
+     "period": null,
+     "category": "travel",
+     "source": "data/providers/other-cards.yaml",
+     "route": [
+      "taylor",
+      "capital_one_venture_x",
+      "capital_one_lounge"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "hertz_gold_plus_status",
+     "name": "Hertz Gold Plus Rewards upgraded status",
+     "amount": null,
+     "period": null,
+     "category": "travel",
+     "source": "data/providers/other-cards.yaml",
+     "route": [
+      "taylor",
+      "capital_one_venture_x",
+      "hertz_gold_plus_status"
+     ]
+    },
+    {
+     "kind": "Service",
+     "id": "priority_pass_select",
+     "name": "Priority Pass Select",
+     "amount": null,
+     "period": null,
+     "category": "travel",
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "taylor",
+      "capital_one_venture_x",
+      "priority_pass_select"
+     ]
+    }
+   ]
+  },
+  {
+   "from_id": "uber_one",
+   "from": "Uber One",
+   "perks": [
+    {
+     "kind": "Service",
+     "id": "uber_one_benefits",
+     "name": "Uber One member benefits",
+     "amount": null,
+     "period": null,
+     "category": "delivery",
+     "source": "data/providers/memberships.yaml",
+     "route": [
+      "taylor",
+      "uber_one",
+      "uber_one_benefits"
+     ]
+    }
+   ]
+  }
+ ]
+}

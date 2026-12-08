@@ -1,0 +1,50 @@
+{
+ "paid": [
+  {
+   "kind": "Service",
+   "id": "hulu_ads",
+   "name": "Hulu (With Ads)",
+   "status": "paid_duplicate",
+   "keep": {
+    "annual_cost": 83.88,
+    "item": "spotify_premium_student",
+    "item_name": "Spotify Premium Student (includes Hulu)",
+    "overlap_cost": 83.88,
+    "route": [
+     "jordan",
+     "spotify_premium_student",
+     "hulu_ads"
+    ],
+    "via": [
+     "PAYS_FOR",
+     "CONTAINS"
+    ],
+    "via_product": null
+   },
+   "redundant": [
+    {
+     "annual_cost": 155.88,
+     "item": "disney_hulu_ads",
+     "item_name": "Disney+, Hulu Bundle (With Ads)",
+     "overlap_cost": 155.88,
+     "route": [
+      "jordan",
+      "disney_hulu_ads",
+      "hulu_ads"
+     ],
+     "via": [
+      "PAYS_FOR",
+      "CONTAINS"
+     ],
+     "via_product": null
+    }
+   ],
+   "annual_waste": 155.88
+  }
+ ],
+ "free_overlaps": [],
+ "redundant_routes": {
+  "disney_hulu_ads": 155.88
+ },
+ "annual_waste_total": 155.88
+}
