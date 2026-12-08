@@ -133,7 +133,8 @@ def main() -> int:
         refs += [(pn, "product", h["product"]) for h in pd.get("holds", [])]
         refs += [(pn, "bundle", a["bundle"]) for a in pd.get("chosen_add_ons", [])]
         refs += [(pn, "service", c["picked"]) for c in pd.get("choices", [])]
-        refs += [(pn, "service", p["service"]) for p in pd.get("pays_for", [])]
+        refs += [(pn, "bundle", p["bundle"]) if "bundle" in p else (pn, "service", p["service"])
+                 for p in pd.get("pays_for", [])]
         refs += [(pn, "service", u["service"]) for u in pd.get("uses", [])]
         if pd.get("works_at"):
             refs.append((pn, "provider", pd["works_at"]))

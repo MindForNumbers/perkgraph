@@ -15,13 +15,13 @@ pytestmark = pytest.mark.skipif(not NODE, reason="node not installed (only neede
 NOW = "2026-12-07T03:15:09.123Z"
 
 
-def run_ics(conn, tmp_path):
-    n = api.call(conn, "nodes")
-    me = next(x for x in n["nodes"].values() if x.get("label") == "Person" and x.get("is_me"))
+def run_ics(conn, tmp_path, person="alex"):
+    P = {"person": person}
+    n = api.call(conn, "nodes", **P)
+    me = n["nodes"][person]
     data = {"person": {"id": me["id"], "name": me["name"]}, "nodes": n["nodes"], "addOns": n["paid_add_ons"],
-            "soon": api.call(conn, "expiring", days=30), "later": api.call(conn, "expiring", days=120),
-            "renewals": api.call(conn, "renewals", days=365)["items"],
-            "trip": api.call(conn, "plan_event", event="hawaii_trip_2027")}
+            "soon": api.call(conn, "expiring", days=30, **P), "later": api.call(conn, "expiring", days=120, **P),
+            "renewals": api.call(conn, "renewals", days=365, **P)["items"], "trip": api.call(conn, "plan_event", **P)}
     (tmp_path / "data.json").write_text(json.dumps(data))
     script = (f"const {{deadlineEvents, toICS}} = require({json.dumps(str(WEB / 'ics.js'))});"
               f"const d = JSON.parse(require('fs').readFileSync({json.dumps(str(tmp_path / 'data.json'))}, 'utf8'));"
@@ -94,3 +94,12 @@ def test_every_api_deadline_is_an_event(conn, tmp_path):
     assert "Path: Alex → Hawaii trip\n· Alex → Chase Sapphire Reserve → " in trip["description"]
     assert len(out["events"]) == len(soon | {(i["id"], i["deadline"]) for i in counted(data["later"])}) \
         + len(data["renewals"]) + 1
+
+
+@pytest.mark.parametrize("person", ["jordan", "taylor"])
+def test_every_demo_person_gets_a_calendar(conn, tmp_path, person):
+    """Jordan's trip has categories no card covers (pay_with null); Taylor has an activation with no deadline."""
+    data, out = run_ics(conn, tmp_path, person)
+    trip = [e for e in out["events"] if e["uid"].startswith(f"event-{person}-")]
+    assert len(trip) == 1 and trip[0]["start"] == data["trip"]["start"]
+    assert all(e["start"] for e in out["events"]) and "BEGIN:VEVENT" in out["ics"]

@@ -22,19 +22,22 @@ import relate  # noqa: E402
 from server import api, core  # noqa: E402
 
 WEB, DIST = ROOT / "web", ROOT / "dist"
-EVENT = "hawaii_trip_2027"                                    # web/app.js EVENT
 GOALS = ["save_most", "keep_favorites", "travel", "fewest_products"]
-RIPPLE_ITEMS = ["apple_one_individual", "verizon_unlimited_plus", "peacock_premium", "walmart_plus"]
+RIPPLE_ITEMS = {                                              # web/app.js RIPPLE
+    "alex": ["apple_one_individual", "verizon_unlimited_plus", "peacock_premium", "walmart_plus"],
+    "jordan": ["disney_hulu_ads", "spotify_premium_student"],
+    "taylor": ["amex_platinum", "capital_one_venture_x", "uber_one", "clear_plus"],
+}
 PROTECTION_KINDS = ["rental_car", "phone", "travel", "purchase", "extended_warranty", "roadside"]
+NO_PERSON = {"people", "query_text", "sample_guide"}           # web/app.js NO_PERSON
 
-# Every GET the screens make: (name, params)
+# Every GET the screens make for one person: (name, params)
 GETS: list[tuple[str, dict]] = [
     ("nodes", {}), ("summary", {}), ("duplicates", {}), ("weekly_brief", {}), ("my_perks", {}), ("best_setup", {}),
-    ("expiring", {"days": 30}), ("expiring", {"days": 120}), ("plan_event", {"event": EVENT}),
-    ("query_text", {"file": "q1_duplicates"}), ("sample_guide", {}), ("renewals", {"days": 365}),
+    ("expiring", {"days": 30}), ("expiring", {"days": 120}), ("plan_event", {}),
+    ("query_text", {"file": "q1_duplicates"}), ("sample_guide", {}), ("renewals", {"days": 365}), ("people", {}),
     *[("best_setup", {"goal": g}) for g in GOALS],
     *[("keep_or_cancel", {"goal": g}) for g in GOALS],
-    *[("cancel_ripple", {"product": p}) for p in RIPPLE_ITEMS],
 ]
 
 
@@ -52,23 +55,40 @@ def main() -> int:
         shutil.copy(core.GRAPH, db)
         with relate.connect(str(db)) as conn:
             written = {}
-            def save(k, body):
+            def save(name, params, body):
+                k = key(name, params)
                 (out / f"{k}.json").write_text(json.dumps(body, indent=1))
                 written[k] = True
-            for name, params in GETS:
-                save(key(name, params), api.call(conn, name, **params))
-            # am_i_covered for each protection kind among the trip's categories (as the trip screen asks)
-            for kind in [c for c in api.call(conn, "plan_event", event=EVENT)["categories"] if c in PROTECTION_KINDS]:
-                save(key("am_i_covered", {"kind": kind}), api.call(conn, "am_i_covered", kind=kind))
-            # Intake, read-only: the two propose_perks answers for the sample text (propose writes nothing)
+            default = core.me()
+            people = [p["id"] for p in api.call(conn, "people")["people"]]
+            for who in people:
+                # the default person's calls carry no person (web/app.js api()); the others end in person-<id>
+                P = {} if who == default else {"person": who}
+                def get(name, **params):
+                    params = params if name in NO_PERSON else {**params, **P}
+                    body = api.call(conn, name, **params)
+                    save(name, params, body)
+                    return body
+                for name, params in GETS:
+                    get(name, **params)
+                dup_items = {r["item"] for d in api.call(conn, "duplicates", **P)["paid"] for r in d["redundant"]}
+                for item in sorted(set(RIPPLE_ITEMS.get(who, [])) | dup_items):
+                    get("cancel_ripple", product=item)
+                # am_i_covered for each protection kind among the trip's categories (as the trip screen asks)
+                ev = api.call(conn, "plan_event", **P)
+                for kind in [c for c in ev.get("categories", []) if c in PROTECTION_KINDS]:
+                    get("am_i_covered", kind=kind)
+            # Intake, read-only, on the default person: the two propose_perks answers for the sample text
             text = api.call(conn, "sample_guide")["text"]
             item = {"type": "Service", "name": "Gym membership at partner gyms", "from": "northwind_labs",
                     "category": "gym", "quote": text}                  # web/app.js SAMPLE_EXTRACTION
             first = api.call(conn, "propose_perks", items=[item])
-            save("propose_perks__sample", first)
+            (out / "propose_perks__sample.json").write_text(json.dumps(first, indent=1)); written["propose_perks__sample"] = True
             existing = (first.get("questions") or [{}])[0].get("existing_id")
             if existing:
-                save("propose_perks__sample_linked", api.call(conn, "propose_perks", items=[{**item, "id": existing}]))
+                (out / "propose_perks__sample_linked.json").write_text(
+                    json.dumps(api.call(conn, "propose_perks", items=[{**item, "id": existing}]), indent=1))
+                written["propose_perks__sample_linked"] = True
     today = core.today().isoformat()
     (out / "meta.json").write_text(json.dumps({"exported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                                                "today": today, "files": sorted(written)}, indent=1))

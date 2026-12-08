@@ -60,7 +60,7 @@ function deadlineEvents(data) {
   if (t && t.start) {
     const ev = N[t.event] || {};
     const label = ev.place ? `${String(ev.place).split(',').pop().trim()} ${ev.kind === 'trip' ? 'trip' : ev.kind || ''}`.trim() : name(t.event);
-    const pay = [...new Set(Object.values(t.pay_with || {}))];
+    const pay = [...new Set(Object.values(t.pay_with || {}).filter(Boolean))];   // null: no card covers it
     events.push({ uid: uid('event', t.event, t.start), start: t.start, end: ev.end || t.start, summary: label,
       description: describe([
         `${(t.checklist || []).length} perks from the graph apply${pay.length ? `; pay with ${pay.map((p) => p.replace(SYN, '')).join(' or ')}` : ''}.`,

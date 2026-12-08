@@ -139,7 +139,7 @@ def make_http(worker: Worker, port: int, web: Path = WEB) -> ThreadingHTTPServer
                 self._send(200, worker.call(name, **kwargs))
             except (BrokenPipeError, ConnectionResetError):  # the client went away: nothing to answer
                 return
-            except api.CypherRejected as e:
+            except (api.CypherRejected, api.UnknownPerson) as e:
                 self._send(400, {"error": str(e)})
             except TypeError as e:
                 self._send(400, {"error": f"bad parameters: {e}"})

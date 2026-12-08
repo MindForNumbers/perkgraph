@@ -114,7 +114,7 @@ def test_mcp_tools_over_stdio(db):
             ev = _text(await s.call_tool("plan_event", {"kind": "trip", "start": "2027-06-01", "end": "2027-06-07",
                                                        "place": "Lisbon", "categories": ["travel", "dining"]}))
             assert ev["created"]["id"] == "user_trip_lisbon_20270601" and ev["event"] == ev["created"]["id"]
-            rc = _text(await s.call_tool("run_cypher", {"query": "MATCH (e:LifeEvent) RETURN e.id AS id ORDER BY id"}))
+            rc = _text(await s.call_tool("run_cypher", {"query": "MATCH (:Person {id: 'alex'})-[:PLANS]->(e:LifeEvent) RETURN e.id AS id ORDER BY id"}))
             assert [r["id"] for r in rc["rows"]] == ["hawaii_trip_2027", "user_trip_lisbon_20270601"]
 
     asyncio.run(asyncio.wait_for(session(), 120))

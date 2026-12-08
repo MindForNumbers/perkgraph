@@ -189,8 +189,11 @@ def load_persona(g: Graph, path: Path, files: list[Path], perk_label: dict[str, 
         g.category(s["category"], src)
         g.rel("IN_CATEGORY", "Service", s["id"], "Category", s["category"], {}, src)
 
-    for p in d.get("pays_for", []):
-        g.rel("PAYS_FOR", "Person", me, "Service", p["service"], clean(p, ("service",)), src)
+    for p in d.get("pays_for", []):                # a direct subscription to a service or a whole bundle
+        if "bundle" in p:
+            g.rel("PAYS_FOR", "Person", me, "Bundle", p["bundle"], clean(p, ("bundle",)), src)
+        else:
+            g.rel("PAYS_FOR", "Person", me, "Service", p["service"], clean(p, ("service",)), src)
 
     if d.get("works_at"):
         g.rel("WORKS_AT", "Person", me, "Provider", d["works_at"], {}, src)

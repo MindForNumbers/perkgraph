@@ -239,6 +239,8 @@ AI does language, the graph does facts; every claim carries its path. Never canc
 UI: Ember orb on every screen (44px, "Ask Ember": opens Ember with a short intro). One nudge bubble per browser
 session, on the first Summary only; it collapses to the orb after 8 s, on the first scroll or on close, and never
 returns that session. Motion only when prefers-reduced-motion allows it.
+Demo person switcher (sidebar; a row under the links on narrow screens): Alex (default), Jordan, Taylor from
+`data/personas/`; kept for the session, linkable with `?person=`. Every read API call takes an optional `person`.
 First-run welcome: once per browser session, a dialog over the first screen naming the demo person and that
 they are synthetic (name from the graph); ink button, ✕ or Esc closes it, and the nudge's 8 s start after it closes.
 Add to calendar (Use it or lose it, trip): one .ics (RFC 5545, all-day events) of the API's lapses, resets,
@@ -331,6 +333,10 @@ Screens (priority):
 - COULD: Stacks feed (example stacks, match %, "Try on my graph"), Product value vs fee chart, graph visualization.
 
 ## Demo persona & story (2-min video)
+Two more synthetic people (Dec 7), only from curated products, each with a real finding: Jordan, a student
+(First Tech no-fee card, Spotify Premium Student, Disney+ Hulu bundle → Hulu paid twice, $155.88/yr) and Taylor, a
+frequent traveler (Amex Platinum, Venture X, Uber One, CLEAR+ → the Amex Uber One credit, not enrolled, $120 lapses
+Dec 31). Alex stays the default and the story below.
 "Alex, marketing manager, holds Sapphire Reserve + Verizon Unlimited Plus with Apple One and Disney perks + Prime +
 Costco + Walmart+ (picked Peacock) + Kaiser + a San José library card, and pays Netflix, Peacock, Spotify and a gym
 directly; the (synthetic) employer gives a $50/mo wellness stipend, learning budget and FSA." (`data/personas/alex.yaml`)

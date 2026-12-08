@@ -29,7 +29,7 @@ The `relate` CLI is optional (only for the direct Cypher queries below and `make
 | --- | --- |
 | Relate smoke tests (`make smoke`) | done: all pass on Relate 1.5.0, see `docs/smoke-test-results.md` |
 | Curated providers (`data/providers/`, 11 files) | Chase Sapphire Reserve, Amex Platinum, other cards, Verizon perks, Apple One, Disney bundles, direct streaming, memberships, Kaiser, San José library, synthetic employer |
-| Importer (`make graph` → `graph.rl`) | done: 215 nodes, 384 relationships |
+| Importer (`make graph` → `graph.rl`) | done: 225 nodes, 426 relationships (3 synthetic demo people) |
 | Queries 1–9 + tests (`make test`) | done: duplicates, use it or lose it, cancel ripple, best setup, am I covered, product value, keep or cancel, what-if, life event |
 | Server: one worker thread + queue, HTTP JSON, MCP stdio tools, Intake (`make serve`, `make demo`) | done |
 | Web page (`web/`, served by `make serve` at `/`; `make export` → static `dist/`; `make pages` → `gh-pages`) | done: Summary, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple, Hawaii trip, Add a benefits guide, Ember side panel |
@@ -101,7 +101,12 @@ it in the browser, so the static copy has it too; `tests/test_calendar.py` check
 the path behind it, and the tool it came from ("Called duplicates() on graph.rl"). The page makes no model calls:
 follow-up questions go to Ember in Claude Code (the PerkGraph MCP server), which answers from the same tools.
 
-Static copy: `make export` writes every response the page uses to `web/data/<key>.json` (from a temporary copy of
+Demo person: the sidebar switcher (a row under the links on narrow screens) shows Alex, Jordan or Taylor; the choice
+stays for the browser session and can be linked with `?person=<id>`. Every read endpoint takes an optional
+`person` (default: the graph's `is_me` person, Alex); `GET /api/people` lists them. Add a benefits guide runs on
+Alex only (the sample guide is from Alex's synthetic employer).
+
+Static copy: `make export` writes every response the page uses, for every demo person, to `web/data/<key>.json` (from a temporary copy of
 `graph.rl`) and copies `web/` to `dist/` (both gitignored). Served without the API (e.g. GitHub Pages), the page reads
 those files and says it is a static copy; Add a benefits guide shows the flow read-only. Re-run `make export` after
 the data changes.
@@ -143,7 +148,10 @@ credits and `Protection`s that apply. Every screen shows the path (node ids from
 ## Where the data lives
 
 - `data/providers/*.yaml`: one file per provider, hand-curated from public benefit pages.
-- `data/personas/alex.yaml`: the synthetic demo persona Alex (products held, choices, usage, a Hawaii trip). Not a real person.
+- `data/personas/*.yaml`: synthetic demo people, one per file, built only from products in `data/providers/` (no
+  real person): `alex.yaml` (the default: products held, choices, usage, a Hawaii trip), `jordan.yaml` (a student:
+  a no-fee card, Spotify Premium Student and the Disney+, Hulu bundle, so Hulu comes two ways) and `taylor.yaml` (a
+  frequent traveler: Amex Platinum, Venture X, Uber One, CLEAR+; the Amex Uber One credit isn't enrolled).
 - `data/demo/northwind-benefits.txt`: the sample benefits guide for the Intake demo (synthetic employer).
 - `queries/*.cypher`: one Cypher file per core question.
 - `graph.rl`: the built store, committed. `make graph` rebuilds it from scratch into a temp `.rl` file and swaps it in.

@@ -512,6 +512,17 @@ def nodes(conn, person: str | None = None) -> dict:
     return {"nodes": out, "paid_add_ons": add_ons}
 
 
+class UnknownPerson(ValueError):
+    pass
+
+
+def people(conn) -> dict:
+    """{people: [{id, name, role, synthetic, is_me}]}: the default person (is_me) first, then by name."""
+    rows = conn.execute("MATCH (p:Person) RETURN p.id AS id, p.name AS name, p.role AS role, "
+                        "p.synthetic AS synthetic, coalesce(p.is_me, false) AS is_me ORDER BY is_me DESC, name LIMIT 50")
+    return {"people": [dict(r) for r in rows]}
+
+
 def query_text(conn, file: str) -> dict:
     """The Cypher file behind a finding (queries/<file>.cypher), for "See the graph behind this". (Not `name`: the
     worker's call(name, **kwargs) takes that one.)"""
@@ -531,28 +542,39 @@ def sample_guide(conn) -> dict:
 # ---------------------------------------------------------------------------------------------------------------------
 # Registry: name -> (function(conn, **kwargs), description). HTTP and MCP both dispatch through this.
 REGISTRY = {
-    "summary": (lambda conn: core.summary(conn), "Headline: Save $X/yr (best setup) · Use $Y by <date> (at stake)."),
-    "my_perks": (lambda conn: core.my_perks(conn), "Everything I'm entitled to, grouped by source, each with its path."),
-    "duplicates": (lambda conn: core.duplicates(conn), "Q1: services/protections I get 2+ ways, with waste per year."),
-    "expiring": (lambda conn, days=30: core.expiring(conn, days=int(days)), "Q2: unactivated, unused or expiring."),
-    "cancel_ripple": (lambda conn, product: core.cancel_ripple(conn, product), "Q3: what cancelling X loses."),
-    "best_setup": (lambda conn, goal=None: core.best_setup(conn, goal), "Q4: greedy keep/drop plan for a goal."),
-    "am_i_covered": (lambda conn, kind, context=None: core.am_i_covered(conn, kind), "Q5: protections of a kind."),
-    "product_value": (lambda conn, product: core.product_value(conn, product), "Q6: worth to me vs fee."),
-    "keep_or_cancel": (lambda conn, product=None, goal=None: {"items": core.keep_or_cancel(conn, goal, product)},
+    "summary": (lambda conn, person=None: core.summary(conn, person=person),
+                "Headline: Save $X/yr (best setup) · Use $Y by <date> (at stake)."),
+    "my_perks": (lambda conn, person=None: core.my_perks(conn, person=person),
+                 "Everything I'm entitled to, grouped by source, each with its path."),
+    "duplicates": (lambda conn, person=None: core.duplicates(conn, person=person),
+                   "Q1: services/protections I get 2+ ways, with waste per year."),
+    "expiring": (lambda conn, days=30, person=None: core.expiring(conn, days=int(days), person=person),
+                 "Q2: unactivated, unused or expiring."),
+    "cancel_ripple": (lambda conn, product, person=None: core.cancel_ripple(conn, product, person=person),
+                      "Q3: what cancelling X loses."),
+    "best_setup": (lambda conn, goal=None, person=None: core.best_setup(conn, goal, person=person),
+                   "Q4: greedy keep/drop plan for a goal."),
+    "am_i_covered": (lambda conn, kind, context=None, person=None: core.am_i_covered(conn, kind, person=person),
+                     "Q5: protections of a kind."),
+    "product_value": (lambda conn, product, person=None: core.product_value(conn, product, person=person),
+                      "Q6: worth to me vs fee."),
+    "keep_or_cancel": (lambda conn, product=None, goal=None, person=None:
+                       {"items": core.keep_or_cancel(conn, goal, product, person=person)},
                        "Q7: explainable keep/cancel score with reasons and paths."),
-    "what_if": (lambda conn, add=(), remove=(): core.what_if(conn, list(add), list(remove)),
+    "what_if": (lambda conn, add=(), remove=(), person=None: core.what_if(conn, list(add), list(remove), person=person),
                 "Q8: hypothetical add/remove, before vs after. Never writes."),
     "plan_event": (plan_event, "Q9: life event checklist; creates the LifeEvent from kind/start/end/place/categories "
-                               "when no event id is given."),
+                               "when no event id is given (default: the person's earliest planned event)."),
     "log_usage": (lambda conn, item, amount=None, date=None: log_usage(conn, item, amount, date),
                   "Log a use: service -> USES strength +1 (max 10), last_used; credit/stipend -> Usage this period."),
-    "weekly_brief": (lambda conn: core.weekly_brief(conn), "Watcher: activate, use by, renewals, money found."),
-    "renewals": (lambda conn, days=365: {"items": core.renewals(conn, days=int(days))},
+    "weekly_brief": (lambda conn, person=None: core.weekly_brief(conn, person=person),
+                     "Watcher: activate, use by, renewals, money found."),
+    "renewals": (lambda conn, days=365, person=None: {"items": core.renewals(conn, days=int(days), person=person)},
                  "Products I hold that renew within `days` (default a year), each with its path."),
     "run_cypher": (run_cypher, "Read-only Cypher: labeled nodes only, LIMIT 100, always rolled back."),
     "propose_perks": (propose_perks, "Intake step 1: validate extracted perks, preview, proposal id. Writes nothing."),
     "confirm_perks": (confirm_perks, "Intake step 2: write a confirmed proposal (source='user')."),
+    "people": (people, "Page adapter: the people in the graph (all synthetic demo personas), the default first."),
     "nodes": (nodes, "Page adapter: name, label, source_url, as_of of every node id that routes refer to, and the "
                      "ADD_ON edge (price, source_url, as_of) of each add-on the person pays for through a product."),
     "sample_guide": (sample_guide, "Page adapter: the demo benefits guide text (data/demo/northwind-benefits.txt)."),
@@ -562,4 +584,7 @@ REGISTRY = {
 
 def call(conn, name: str, **kwargs):
     fn, _ = REGISTRY[name]
+    if kwargs.get("person") is not None:          # every read takes an optional person (default: core.me())
+        if not list(conn.execute("MATCH (p:Person {id: $id}) RETURN p.id AS id LIMIT 1", {"id": kwargs["person"]})):
+            raise UnknownPerson(f"unknown person {kwargs['person']!r}")
     return jsonable(fn(conn, **kwargs))

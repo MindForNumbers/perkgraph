@@ -1,0 +1,48 @@
+# SYNTHETIC demo persona. Not a real person. Holds only WHICH products Taylor has, plus made-up usage.
+# Built only from products in data/providers/*.yaml; every price below is the curated one (source_url there).
+# No account numbers, balances or identifiers. Same demo_today as alex.yaml.
+
+demo_today: 2026-12-05
+
+person:
+  id: taylor
+  name: Taylor (demo persona)
+  is_me: false
+  synthetic: true
+  role: Consultant who travels most weeks
+  goal: travel                     # save_most | keep_favorites | travel | fewest_products
+  nudge_style: early               # early | monthly_checkin | just_tell_me
+
+holds:                             # (Person)-[:HAS {since, renews_on, billing}]->(Product)
+  - {product: amex_platinum, since: 2025-08-01, renews_on: 2027-08-01}
+  - {product: capital_one_venture_x, since: 2024-05-10, renews_on: 2027-05-10}
+  - {product: uber_one, since: 2025-01-15, billing: monthly}
+
+pays_for:                          # direct subscriptions: (Person)-[:PAYS_FOR {monthly}]->(Service|Bundle)
+  - {service: clear_plus, monthly: 18.25}              # amex-platinum.yaml: retail $219/yr
+
+uses:
+  - {service: uber_one_benefits, freq: weekly, strength: 6, last_used: 2026-12-04}
+  - {service: priority_pass_select, freq: monthly, strength: 4, last_used: 2026-11-20}
+  - {service: centurion_lounge, freq: monthly, strength: 4, last_used: 2026-11-20}
+  - {service: clear_plus, freq: weekly, strength: 6, last_used: 2026-12-03}
+  - {service: capital_one_lounge, freq: rarely, strength: 1, last_used: 2026-05-02}
+
+activated:                         # (Person)-[:ACTIVATED {on}]->(Credit) or included service
+  - {perk: amex_plat_uber_cash, "on": 2025-08-05}
+  - {perk: amex_plat_airline, "on": 2025-08-05}
+  - {perk: amex_plat_resy, "on": 2025-08-05}
+  - {perk: priority_pass_select, product: amex_platinum, "on": 2025-08-05}
+  # Not enrolled (on purpose): amex_plat_uber_one, amex_plat_digital_entertainment, amex_plat_lululemon, amex_plat_oura
+
+usage:                             # (Person)-[:LOGGED]->(Usage {period, used_amount})-[:OF]->(Credit). Synthetic.
+  - {of: amex_plat_uber_cash, period: 2026-11, used_amount: 15}
+  - {of: amex_plat_uber_cash, period: 2026-12, used_amount: 0}
+  - {of: amex_plat_airline, period: 2026, used_amount: 200}
+  - {of: amex_plat_resy, period: 2026-Q4, used_amount: 40}
+  - {of: amex_plat_hotel, period: 2026-H2, used_amount: 300}
+  - {of: amex_plat_clear, period: 2026, used_amount: 219}  # CLEAR+ billed to the card
+
+life_events:
+  - {id: taylor_tokyo_trip_2027, kind: trip, start: 2027-02-08, end: 2027-02-14, place: "Tokyo, Japan",
+     categories: [travel, rental_car, dining]}

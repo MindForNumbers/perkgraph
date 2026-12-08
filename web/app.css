@@ -346,3 +346,17 @@ body.static .static-note { display: block; }
 /* Add to calendar */
 .cal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .cal .btn { align-self: flex-start; }
+
+/* Demo person switcher (sidebar; on narrow screens a row under the nav links) */
+.nav { position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; }   /* switcher stays in view */
+.persona-switch { display: flex; flex-direction: column; gap: 6px; }
+.person-select { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #D6CEC3; background: var(--surface);
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; }
+@media (max-width: 760px) {
+  .nav { position: static; height: auto; overflow: visible; align-self: auto; }
+  .persona { display: flex; margin-top: 0; padding: 0; background: none; }
+  .persona-row, #persona-note { display: none; }
+  .persona-switch { flex-direction: row; align-items: center; gap: 10px; }
+  .persona-switch label { white-space: nowrap; }
+  .person-select { flex: 1 1 auto; min-width: 0; }
+}

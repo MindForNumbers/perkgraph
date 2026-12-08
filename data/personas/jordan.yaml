@@ -1,0 +1,35 @@
+# SYNTHETIC demo persona. Not a real person. Holds only WHICH products Jordan has, plus made-up usage.
+# Built only from products in data/providers/*.yaml; every price below is the curated one (source_url there).
+# No account numbers, balances or identifiers. Same demo_today as alex.yaml.
+
+demo_today: 2026-12-05
+
+person:
+  id: jordan
+  name: Jordan (demo persona)
+  is_me: false
+  synthetic: true
+  role: College student
+  goal: save_most                  # save_most | keep_favorites | travel | fewest_products
+  nudge_style: just_tell_me        # early | monthly_checkin | just_tell_me
+
+holds:                             # (Person)-[:HAS {since, renews_on}]->(Product)
+  - {product: first_tech_choice_rewards, since: 2025-09-01}     # no annual fee
+  - {product: sjpl_card, since: 2025-09-10}
+
+pays_for:                          # direct subscriptions: (Person)-[:PAYS_FOR {monthly}]->(Service|Bundle)
+  - {bundle: spotify_premium_student, monthly: 6.99}   # streaming-direct.yaml: includes Hulu (With Ads)
+  - {bundle: disney_hulu_ads, monthly: 12.99}          # disney-bundle.yaml: Hulu (With Ads) again → duplicate
+
+member_of: [sjpl]
+
+uses:                              # (Person)-[:USES {freq, strength, last_used}]->(Service)
+  - {service: spotify_premium, freq: daily, strength: 8, last_used: 2026-12-05}
+  - {service: hulu_ads, freq: weekly, strength: 5, last_used: 2026-12-02}
+  - {service: disney_plus_ads, freq: rarely, strength: 2, last_used: 2026-09-20}
+  - {service: library_ebooks, freq: weekly, strength: 4, last_used: 2026-12-01}
+  - {service: linkedin_learning, freq: monthly, strength: 3, last_used: 2026-11-12}
+
+life_events:                       # (Person)-[:PLANS]->(LifeEvent)-[:IN_CATEGORY]->(Category)
+  - {id: jordan_spring_break_2027, kind: trip, start: 2027-03-20, end: 2027-03-27, place: "San Diego, California",
+     categories: [travel, dining]}

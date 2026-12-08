@@ -31,6 +31,9 @@ writes (source='user').
 - `plan_event` returns `start` but not `end`, `place` or `kind`: read from the LifeEvent in `nodes`.
 - `GET /api/query_text?file=q1_duplicates` returns the Cypher file behind "See the graph behind this".
 - `GET /api/sample_guide` returns the demo benefits text (`data/demo/northwind-benefits.txt`) for Intake.
+- Every read endpoint takes an optional `person=<id>` (default: the `is_me` Person, Alex); an unknown id is a 400.
+  `GET /api/people` returns `{people: [{id, name, role, synthetic, is_me}]}`, the default first. The page adds
+  `person` only for someone other than the default, so the default's requests and exported files are unchanged.
 - `GET /api/renewals?days=365` returns `{items: [{id, name, renews_on, days_left, billing, annual_fee, route}]}`:
   `core.renewals` (queries/renewals.cypher, the same rows `weekly_brief` uses) for a whole year, for Add to calendar.
 

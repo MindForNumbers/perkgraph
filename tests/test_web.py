@@ -47,6 +47,7 @@ def test_intake_sample_guide_flow(conn):
 
 def test_export_covers_every_api_call_in_the_page():
     """make export writes a response for every endpoint web/app.js GETs, so dist/ works without the API."""
+    import json
     import re
     import sys
     from server.main import WEB as web
@@ -54,8 +55,10 @@ def test_export_covers_every_api_call_in_the_page():
     import export_web
     js = (web / "app.js").read_text()
     called = set(re.findall(r"\bapi\('([a-z_]+)'", js))
-    exported = {name for name, _ in export_web.GETS} | {"am_i_covered"}
+    exported = {name for name, _ in export_web.GETS} | {"am_i_covered", "cancel_ripple"}
     assert called and called <= exported, called - exported
     assert export_web.key("expiring", {"days": 30}) == "expiring__days-30"          # same as apiKey() in app.js
     assert "name + (p.length ? '__' + p.map(([k, v]) => `${k}-${v}`).join('_') : '')" in js
-    assert export_web.EVENT in js and all(i in js for i in export_web.RIPPLE_ITEMS)
+    js_list = lambda xs: json.dumps(list(xs)).replace('"', "'")                       # noqa: E731
+    assert all(f"{who}: {js_list(items)}" in js for who, items in export_web.RIPPLE_ITEMS.items())
+    assert f"const NO_PERSON = new Set({js_list(sorted(export_web.NO_PERSON))})" in js
