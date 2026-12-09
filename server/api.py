@@ -92,8 +92,40 @@ def run_cypher(conn, query: str, params: dict | None = None) -> dict:
 TYPES = {"Service", "Stipend", "Credit", "Discount", "Protection"}
 PERIODS = {"monthly", "quarterly", "half_year", "annual", "anniversary_year", "every_4_years", "per_booking", "once"}
 PROTECTION_KINDS = {"rental_car", "phone", "travel", "purchase", "extended_warranty", "roadside"}
-FIELDS = {"type", "name", "id", "from", "category", "amount", "period", "use_by", "needs_activation", "kind", "limit",
-          "coverage", "conditions", "requires", "notes", "source_url", "quote"}
+FIELDS = {"type", "name", "id", "from", "category", "categories", "amount", "period", "use_by", "needs_activation",
+          "kind", "limit", "coverage", "conditions", "requires", "notes", "source_url", "quote"}
+# Same-category questions ("Is your current gym the same as …?") only when plausibly the same thing: see same_thing().
+STOP_WORDS = {"membership", "memberships", "plan", "plans", "service", "services", "plus", "perk", "perks", "premium",
+              "member", "members", "program", "benefit", "benefits", "subscription", "access", "free", "the", "and",
+              "for", "with", "your", "you", "from", "off", "all"}
+NARROW_CATEGORIES = {"fitness", "wellness"}    # a gym is a gym: the only service there is worth asking about
+MAX_QUESTIONS = 3
+
+
+def _words(name: str) -> set[str]:
+    """Distinctive words of a name: lowercased, plural 's' dropped, stop words and short words out."""
+    out = set()
+    for w in re.findall(r"[a-z0-9]+", str(name).lower()):
+        w = w[:-1] if len(w) > 4 and w.endswith("s") else w
+        if len(w) >= 3 and w not in STOP_WORDS:
+            out.add(w)
+    return out
+
+
+def same_thing(a: str, b: str) -> float:
+    """How plausibly two names mean the same thing: 0 when not at all, else a score (higher = closer).
+    Plausible: difflib ratio >= 0.6 on lowercased names, or a shared distinctive word."""
+    ratio = difflib.SequenceMatcher(None, str(a).lower(), str(b).lower()).ratio()
+    shared = _words(a) & _words(b)
+    return (1.0 + ratio if shared else ratio) if (shared or ratio >= 0.6) else 0.0
+
+
+def split_categories(raw) -> list[str]:
+    """'dining, entertainment, travel, and shopping' -> four names; a single name stays one."""
+    if not isinstance(raw, str) or not raw.strip():
+        return []
+    parts = raw.split(",") if "," in raw else [raw]
+    return [re.sub(r"^(and|or)\s+", "", x.strip(), flags=re.I) for x in parts if x.strip()]
 # Intake rule: benefit text saying the employer covers/provides a membership or service (no cash allowance) is a
 # Service the employer PROVIDES, not a Stipend.
 _PROVIDED = re.compile(r"\b(covers?|covered|provides?|provided|includes?|included|free|complimentary|paid for)\b", re.I)
@@ -156,7 +188,7 @@ def _one(conn, q: str, **p):
 def propose_perks(conn, items: list[dict], person: str | None = None) -> dict:
     """Validate agent-extracted perks; return a preview and a proposal id. Writes nothing."""
     who = person or core.me()
-    errors, warnings, ops, lines, questions = [], [], [], [], []
+    errors, warnings, ops, lines, questions, new_cats = [], [], [], [], [], []
     if not isinstance(items, list) or not items:
         return {"ok": False, "errors": ["items must be a non-empty list"], "preview": []}
     for n, it in enumerate(items):
@@ -230,23 +262,44 @@ def propose_perks(conn, items: list[dict], person: str | None = None) -> dict:
             errors.append(f"{where}: id {nid!r} already belongs to a curated {clash['label']}"); continue
         if create:
             ops.append({"op": "node", "label": label, "id": nid, "props": props})
-        cat_raw = it.get("kind") if t == "Protection" else it.get("category")
-        cat = None
-        if cat_raw:
+        # Categories. A Protection's is its kind; a Service has one (the first named); a Credit, Discount or Stipend
+        # APPLIES_TO each category it names ("dining, entertainment, travel, and shopping"). With several names,
+        # only existing categories are linked; a single new name creates its category, as before.
+        if t == "Protection":
+            raws = [it.get("kind")]
+        else:
+            raws = split_categories(it.get("category"))
+            raws += [c for c in (it.get("categories") or []) if isinstance(c, str) and c.strip()]
+            raws = list(dict.fromkeys(raws))[:1 if t == "Service" else None]
+        cats: list[tuple[str, str]] = []                # (category id, the word given)
+        for cat_raw in raws:
             if t == "Protection":
-                cat, how = _slug(cat_raw), "exact"      # kind is validated against PROTECTION_KINDS above
+                c, how = _slug(cat_raw), "exact"        # kind is validated against PROTECTION_KINDS above
             else:
-                cat, how = map_category(conn, cat_raw)
+                c, how = map_category(conn, cat_raw)
+            if how == "new" and len(raws) > 1:
+                warnings.append(f"{where}: no existing category for {cat_raw!r}; not linked")
+                continue
             if how == "mapped":
-                warnings.append(f"{where}: category {cat_raw!r} mapped to existing category {cat!r}")
-        if t == "Service" and create and cat:
+                warnings.append(f"{where}: category {cat_raw!r} mapped to existing category {c!r}")
+            if c not in [x for x, _ in cats]:
+                cats.append((c, cat_raw))
+        cat = cats[0][0] if cats else None
+        if t == "Service" and create and cat and len(questions) < MAX_QUESTIONS:
             # A service I already use or pay for in the same category may be the same one ("Is your current gym a
-            # partner gym?"): ask before creating a second node; linking it is what exposes a paid duplicate.
-            for s in conn.execute(
-                    "MATCH (me:Person {id: $me}), (s:Service)-[:IN_CATEGORY]->(c:Category {id: $cat}) "
-                    "WHERE s.id <> $id AND (EXISTS { (me)-[:USES]->(s) } OR EXISTS { (me)-[:PAYS_FOR]->(s) }) "
-                    "RETURN s.id AS id, s.name AS name, EXISTS { (me)-[:PAYS_FOR]->(s) } AS paid ORDER BY s.id LIMIT 5",
-                    {"me": who, "cat": cat, "id": nid}):
+            # partner gym?"): ask before creating a second node; linking it is what exposes a paid duplicate. Only
+            # when plausibly the same (same_thing), or in a narrow category where it is the only one I use; at most
+            # one question per item (the best match).
+            cands = [dict(r) for r in conn.execute(
+                "MATCH (me:Person {id: $me}), (s:Service)-[:IN_CATEGORY]->(c:Category {id: $cat}) "
+                "WHERE s.id <> $id AND (EXISTS { (me)-[:USES]->(s) } OR EXISTS { (me)-[:PAYS_FOR]->(s) }) "
+                "RETURN s.id AS id, s.name AS name, EXISTS { (me)-[:PAYS_FOR]->(s) } AS paid ORDER BY s.id LIMIT 20",
+                {"me": who, "cat": cat, "id": nid})]
+            scored = sorted(((same_thing(name, c["name"]), c["id"], c) for c in cands), key=lambda x: (-x[0], x[1]))
+            best = [c for score, _, c in scored if score > 0][:1]
+            if not best and cat in NARROW_CATEGORIES and len(cands) == 1:
+                best = cands
+            for s in best:
                 questions.append({
                     "item": n + 1, "name": name, "existing_id": s["id"], "existing_name": s["name"],
                     "you_pay_for_it": s["paid"],
@@ -258,27 +311,33 @@ def propose_perks(conn, items: list[dict], person: str | None = None) -> dict:
         if cat and not create and _one(conn, "MATCH (s:Service {id: $id})-[:IN_CATEGORY]->(c:Category) "
                                              "RETURN c.id AS id LIMIT 1", id=nid):
             cat = None                                  # linking a curated service: its category stays as curated
-        cat_note = ""
-        if cat:
-            if not _one(conn, "MATCH (c:Category {id: $id}) RETURN c.id AS id", id=cat):
-                warnings.append(f"{where}: creates a new category {cat!r} (no existing category is close)")
-                ops.append({"op": "node", "label": "Category", "id": cat, "props": {"name": cat.replace("_", " ")}})
-                cat_note = " (new category: nothing close exists)"
-            elif _slug(cat_raw) != cat:
-                cat_note = f" (you said {cat_raw!r})"
+        if not cat:
+            cats = []
+        notes = []
+        for c, cat_raw in cats:
+            if not _one(conn, "MATCH (c:Category {id: $id}) RETURN c.id AS id", id=c) \
+                    and not any(o["op"] == "node" and o["label"] == "Category" and o["id"] == c for o in ops):
+                warnings.append(f"{where}: creates a new category {c!r} (no existing category is close)")
+                ops.append({"op": "node", "label": "Category", "id": c, "props": {"name": c.replace("_", " ")}})
+                new_cats.append(c.replace("_", " "))
+                notes.append(f"{c} (new category: nothing close exists)")
+            else:
+                notes.append(c + (f" (you said {cat_raw!r})" if _slug(cat_raw) != c else ""))
             rel = "IN_CATEGORY" if t in ("Service", "Protection") else "APPLIES_TO"
-            ops.append({"op": "rel", "type": rel, "from": [label, nid], "to": ["Category", cat], "props": {}})
+            ops.append({"op": "rel", "type": rel, "from": [label, nid], "to": ["Category", c], "props": {}})
         if t == "Protection" and it.get("requires"):
             ops.append({"op": "rel", "type": "REQUIRES", "from": [label, nid], "to": ["Product", src],
                         "props": {"condition": it["requires"]}})
         lines.append(f"{'create' if create else 'link'} {t} {name!r} ({nid}) from {src}"
                      + (f", {it.get('amount')}/{it.get('period')}" if it.get("amount") else "")
-                     + (f", use by {use_by}" if use_by else "") + (f", category {cat}{cat_note}" if cat else ""))
+                     + (f", use by {use_by}" if use_by else "")
+                     + (f", categor{'ies' if len(notes) > 1 else 'y'} {', '.join(notes)}" if notes else ""))
     if errors:
         return {"ok": False, "errors": errors, "warnings": warnings, "preview": lines}
     pid = uuid.uuid4().hex[:12]
     _proposals[pid] = {"person": who, "ops": ops, "lines": lines}
-    out = {"ok": True, "proposal_id": pid, "preview": lines, "warnings": warnings, "writes": "nothing yet",
+    out = {"ok": True, "proposal_id": pid, "preview": lines, "warnings": warnings, "new_categories": new_cats,
+           "writes": "nothing yet",
            "next": "show the preview to the user; call confirm_perks(proposal_id) only after they confirm"}
     if questions:
         out["questions"] = questions

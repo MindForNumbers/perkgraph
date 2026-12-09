@@ -63,7 +63,7 @@ def test_extract_proposes_only_and_writes_nothing(conn, tmp_path, monkeypatch):
     assert [i["name"] for i in out["items"]] == ["Gym membership at partner gyms", "Learning allowance"]
     assert out["ok"] and out["proposal"]["proposal_id"] and out["proposal"]["writes"] == "nothing yet"
     assert out["proposal"]["questions"][0]["existing_id"] == "local_gym_membership"     # "is your gym a partner gym?"
-    assert seen == ["people", "run_cypher", "run_cypher", "propose_perks"]               # never confirm_perks
+    assert seen == ["people", "run_cypher", "run_cypher", "run_cypher", "propose_perks"]   # never confirm_perks
     assert hashlib.sha256(core.GRAPH.read_bytes()).hexdigest() == digest
     assert not (tmp_path / "private" / "user_perks.yaml").exists()                     # conftest points it here
 
@@ -124,3 +124,62 @@ def test_http_extract_off_without_key():
         assert e.value.code == 503 and "ANTHROPIC_API_KEY" in json.loads(e.value.read())["error"]
     finally:
         httpd.shutdown()
+
+
+# Taylor pastes AAA Plus's page: a product Taylor already holds.
+AAA_TEXT = """AAA Plus membership benefits.
+Roadside assistance with towing up to 100 miles and 4 service calls per year.
+Hotels: Save up to 10% off rates.
+Talk to AAA Travel advisors to plan and book your next trip.
+Members save on dining, entertainment, travel, and shopping with AAA discounts.
+Identity theft protection with ProtectMyID monitoring."""
+AAA_ITEMS = [
+    {"type": "Protection", "name": "Roadside assistance", "from": "aaa_plus", "kind": "roadside", "coverage": "covered",
+     "quote": "Roadside assistance with towing up to 100 miles and 4 service calls per year."},
+    {"type": "Discount", "name": "Hotel discount", "from": "aaa_plus", "category": "travel",
+     "quote": "Hotels: Save up to 10% off rates."},
+    {"type": "Service", "name": "Travel advisors", "from": "aaa_plus", "category": "travel",
+     "quote": "Talk to AAA Travel advisors to plan and book your next trip."},
+    {"type": "Discount", "name": "Member discounts", "from": "aaa_plus",
+     "category": "dining, entertainment, travel, and shopping",
+     "quote": "Members save on dining, entertainment, travel, and shopping with AAA discounts."},
+    {"type": "Service", "name": "Identity theft protection", "from": "aaa_plus", "category": "identity protection",
+     "quote": "Identity theft protection with ProtectMyID monitoring."},
+]
+
+
+def test_aaa_plus_page_for_taylor(conn):
+    call, seen = calls_on(conn)
+    out = ember_llm.extract("taylor", AAA_TEXT, call=call, client=FakeClient(AAA_ITEMS))
+    # the text is about a product Taylor holds; what the graph already has is not proposed again
+    assert out["about"] == {"id": "aaa_plus", "name": "AAA Plus"}
+    assert out["already_in_graph"] == [
+        {"name": "Roadside assistance", "existing": "Roadside assistance"},
+        {"name": "Hotel discount", "existing": "Hotels, up to 10% off rates"}]
+    assert [i["name"] for i in out["items"]] == ["Travel advisors", "Member discounts", "Identity theft protection"]
+    prop = out["proposal"]
+    # Travel advisors vs Capital One Lounges / Centurion Lounges (Taylor uses both, also travel): not the same thing
+    assert out["ok"] and "questions" not in prop
+    # a discount naming several categories applies to each existing one; "entertainment" doesn't exist: not linked
+    line = next(x for x in prop["preview"] if "Member discounts" in x)
+    assert "categories dining, travel, shopping" in line
+    assert any("no existing category for 'entertainment'; not linked" in w for w in prop["warnings"])
+    assert prop["new_categories"] == ["identity protection"]
+    assert "confirm_perks" not in seen
+
+
+def test_same_category_questions_only_when_plausible(conn):
+    gym = {"type": "Service", "from": "northwind_labs", "category": "gym", "quote": "q"}
+    # the Northwind demo: a shared distinctive word ("gym") -> asks
+    p = api.propose_perks(conn, [{**gym, "name": "Gym membership at partner gyms"}], person="alex")
+    assert [q["existing_id"] for q in p["questions"]] == ["local_gym_membership"]
+    # fitness is narrow: the only gym Alex uses is worth asking about even with a different name
+    p = api.propose_perks(conn, [{**gym, "name": "ClassPass Flex"}], person="alex")
+    assert [q["existing_id"] for q in p["questions"]] == ["local_gym_membership"]
+    # at most 3 questions per proposal, one per item
+    p = api.propose_perks(conn, [{**gym, "name": f"Partner gym {c}"} for c in "ABCD"], person="alex")
+    assert len(p["questions"]) == 3 and len({q["item"] for q in p["questions"]}) == 3
+    assert api.same_thing("Travel advisors", "Capital One Lounges") == 0
+    assert api.same_thing("Travel advisors", "Centurion Lounges") == 0
+    assert api.split_categories("dining, entertainment, travel, and shopping") == [
+        "dining", "entertainment", "travel", "shopping"]

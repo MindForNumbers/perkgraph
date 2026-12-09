@@ -424,3 +424,6 @@ body.static .static-note { display: block; }
 .intake-card .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .proposed-items { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
 .proposed-items .quote { margin: 4px 0 0; font-style: italic; }
+.proposal .about-held { margin: 0; font-weight: 600; }
+.proposal details.tech { margin: 4px 0; }
+.proposal details.tech .preview { margin-top: 10px; }

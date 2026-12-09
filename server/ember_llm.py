@@ -309,7 +309,8 @@ Rules
   covers or provides is a Service with a category.
 - Credit and Stipend need amount (a number) and period. Protection needs kind; for roadside also coverage: "covered"
   when the provider pays up to a limit, "dispatch_only" when it only sends help and the person pays.
-- category: a short word (fitness, wellness, learning, travel, dining, delivery, streaming, ...).
+- category: a short word (fitness, wellness, learning, travel, dining, delivery, streaming, ...). A credit or discount
+  that names several ("dining, entertainment, travel, and shopping") lists each in `categories`.
 - Use only what the text says: never fill in amounts, limits or dates from memory. At most {max_items} items."""
 
 
@@ -327,6 +328,7 @@ def extract_schema(sources: list[str]) -> dict:
             "period": {"type": "string", "enum": sorted(PERIODS)},
             "kind": {"type": "string", "enum": sorted(PROTECTION_KINDS)},
             "category": {"type": "string"},
+            "categories": {"type": "array", "items": {"type": "string"}},
             "coverage": {"type": "string", "enum": ["covered", "dispatch_only", "primary", "secondary"]},
             "limit": {"type": "number"},
             "needs_activation": {"type": "boolean"},
@@ -412,8 +414,31 @@ def extract(person: str, text: Any, *, call: Callable[..., Any], client=None, de
         it["quote"] = quote
         items.append(it)
     out = {"ok": False, "items": [], "proposal": None, "dropped_no_quote": no_quote, "dropped_invalid": [],
-           "dropped_over_limit": max(0, len(found) - MAX_ITEMS), "model": m,
+           "dropped_over_limit": max(0, len(found) - MAX_ITEMS), "already_in_graph": [], "about": None, "model": m,
            "note": "Nothing is saved until you click Save to my graph."}
+    # The text describes a product the person holds (e.g. AAA Plus): most items come from it and its name is in the text.
+    held = {r["id"]: r["name"] for r in rows if r["what"] == "a product you hold"}
+    froms = [it.get("from") for it in items]
+    top = max(set(froms), key=froms.count) if froms else None
+    if top in held and froms.count(top) * 2 >= len(froms) and _norm(held[top]).lower() in hay.lower():
+        out["about"] = {"id": top, "name": held[top]}
+    # Perks the product already has in the graph (same kind of node, same protection kind or a plausibly same name)
+    # are not proposed again: saving adds only the ones missing.
+    from server.api import same_thing
+    have = wcall("run_cypher", params={"person": person, "ids": sorted({f for f in froms if f in held})},
+                 query="MATCH (me:Person {id: $person})-[:HAS]->(p:Product)-[:INCLUDES]->"
+                       "(x:Service|Protection|Discount|Credit) WHERE p.id IN $ids "
+                       "RETURN p.id AS product, labels(x)[0] AS label, x.name AS name, x.kind AS kind LIMIT 100")["rows"]
+    fresh = []
+    for it in items:
+        twin = next((h for h in have if h["product"] == it.get("from") and h["label"] == it.get("type")
+                     and ((it.get("type") == "Protection" and h["kind"] and h["kind"] == it.get("kind"))
+                          or same_thing(it.get("name") or "", h["name"] or "") > 0)), None)
+        if twin:
+            out["already_in_graph"].append({"name": it.get("name"), "existing": twin["name"]})
+        else:
+            fresh.append(it)
+    items = fresh
     if not items:
         return out
     prop = wcall("propose_perks", items=items, person=person)

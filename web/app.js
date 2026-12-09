@@ -1223,6 +1223,10 @@ screens.intake = async () => {
     ownBtn.disabled = false;
     const notes = droppedNotes(out);
     if (!out.items.length) {
+      if (out.already_in_graph.length) {
+        return say(emberBubble(out.about ? `These are ${out.about.name} perks, which ${shortName(me().name)} already has. ` : '',
+          `Everything I found is already in your graph: ${out.already_in_graph.map((x) => x.name).join(', ')}.`), notes);
+      }
       return say(emberBubble("I didn't find any perks from your cards, plans or employer in that text."), notes);
     }
     if (!out.ok) return say(h('p', { class: 'notice warn' }, (out.proposal && out.proposal.errors || ['Ember could not propose these.']).join(' ')), notes);
@@ -1232,11 +1236,11 @@ screens.intake = async () => {
     const next = async () => {
       const q = pending.shift();
       if (!q) {
-        if (!linked) return previewMany(out.proposal, items, notes);
+        if (!linked) return previewMany(out.proposal, items, notes, out);
         let p;
         try { p = await post('propose_perks', { items, person: PERSON }); } catch (e) { return fail(e); }
         if (!p.ok) return say(h('p', { class: 'notice warn' }, p.errors.join(' ')), notes);
-        return previewMany(p, items, notes);
+        return previewMany(p, items, notes, out);
       }
       const it = items[q.item - 1];
       say(emberBubble(`I found ${it.name} from ${nm(it.from)}. `,
@@ -1256,19 +1260,35 @@ screens.intake = async () => {
     if (out.dropped_over_limit) lines.push(`${plural(out.dropped_over_limit, 'more item')} not read: Ember lists at most 30 at a time.`);
     return lines.length ? h('ul', { class: 'fine warn-list' }, lines.map((l) => h('li', null, l))) : null;
   }
-  function previewMany(p, items, notes) {
+  /* "10 perks from AAA Plus: 2 protections, 4 discounts, 4 services. New categories: auto, insurance." No ids. */
+  const TYPE_ORDER = ['Protection', 'Credit', 'Stipend', 'Discount', 'Service'];
+  function plainSummary(p, items) {
+    const froms = [...new Set(items.map((it) => it.from))];
+    const counts = TYPE_ORDER.map((t) => [t, items.filter((it) => it.type === t).length]).filter(([, n]) => n)
+      .map(([t, n]) => plural(n, t.toLowerCase()));
+    const from = froms.length === 1 ? ` from ${nm(froms[0])}` : '';
+    const cats = p.new_categories || [];
+    return `${plural(items.length, 'perk')}${from}: ${counts.join(', ')}.`
+      + (cats.length ? ` New ${cats.length === 1 ? 'category' : 'categories'}: ${cats.join(', ')}.` : '');
+  }
+  function previewMany(p, items, notes, out = {}) {
+    const have = out.already_in_graph || [];
     say(h('div', { class: 'card lg proposal' },
       h('div', { class: 'label with-dot' }, h('span', { class: 'dot', 'aria-hidden': 'true' }), 'Proposed by Ember · not saved yet'),
-      h('div', { class: 'name strong-lg' }, `${plural(items.length, 'perk')} from the text you pasted`),
+      out.about ? h('p', { class: 'body about-held' },
+        `These are ${out.about.name} perks, which ${shortName(me().name)} already has. Saving adds the ones missing from the graph.`) : null,
+      h('div', { class: 'name strong-lg' }, 'From the text you pasted'),
       h('ul', { class: 'proposed-items' }, items.map((it) => h('li', null,
         h('strong', null, it.name), ` · ${it.type.toLowerCase()} from ${nm(it.from)}`,
         it.amount ? ` · ${money(it.amount)}${it.period ? ' ' + (PERIOD_WORD[it.period] ? 'per ' + PERIOD_WORD[it.period] : it.period) : ''}` : '',
         it.coverage ? ` · ${it.coverage === 'dispatch_only' ? 'dispatch only, you pay' : it.coverage}` : '',
         h('p', { class: 'fine quote' }, `"${it.quote}"`)))),
-      h('h3', { class: 'label sm' }, 'What would be added'),
-      h('ul', { class: 'preview' }, p.preview.map((l) => h('li', null, l))),
-      p.warnings.length ? h('ul', { class: 'fine warn-list' }, p.warnings.map((w) => h('li', null, w))) : null,
+      h('p', { class: 'body' }, plainSummary(p, items)),
+      have.length ? h('p', { class: 'fine' }, `Already in your graph, not added again: ${have.map((x) => x.name).join(', ')}.`) : null,
       notes,
+      h('details', { class: 'behind tech' }, h('summary', null, 'Technical details'),
+        h('ul', { class: 'preview' }, p.preview.map((l) => h('li', null, l))),
+        p.warnings.length ? h('ul', { class: 'fine warn-list' }, p.warnings.map((w) => h('li', null, w))) : null),
       h('p', { class: 'fine' }, 'Saving writes these perks to graph.rl with source=user and to private/user_perks.yaml on this computer. make reset removes them.'),
       h('div', { class: 'actions' },
         h('button', { type: 'button', class: 'btn', onclick: () => save(p) }, 'Save to my graph'),

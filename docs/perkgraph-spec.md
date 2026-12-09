@@ -311,6 +311,23 @@ env (README names provider, model, where to enter key; video shows it working). 
   warnings), dropped_no_quote, dropped_invalid, dropped_over_limit}. Page (#/add-guide, only when ember_status.llm):
   "Paste your own" + "Ask Ember to read it" for any person (the sample stays Alex's); questions one at a time (yes
   links the item to existing_id and re-proposes), then the preview; only "Save to my graph" calls confirm_perks.
+- Dec 8: Intake fixes.
+  - Same-category questions (propose_perks) only when plausibly the same thing: difflib ratio ≥ 0.6 on lowercased
+    names, or a shared distinctive word (stop words such as membership, plan, service, plus, perks ignored), or a
+    narrow category (fitness, wellness) where it is the only service the person uses there. One question per item
+    (best match), at most 3 per proposal. AAA "Travel advisors" vs Capital One / Centurion Lounges: no question; the
+    Northwind gym still asks.
+  - A Credit/Discount/Stipend naming several categories ("dining, entertainment, travel, and shopping", or
+    `categories: [...]`) APPLIES_TO each existing one; names with no existing category are skipped with a warning
+    (a single new name still creates its category). A Service keeps one category. `new_categories` lists the
+    categories a save would create.
+  - ember_extract: when most items come from one product the person holds and its name is in the text, `about`
+    names it and the page says "These are AAA Plus perks, which Taylor already has. Saving adds the ones missing from
+    the graph." Items that product already INCLUDES (same label, and the same protection kind or a plausibly same
+    name) go to `already_in_graph` and are not proposed.
+  - Preview for people: the perks with their quotes, then one plain summary ("3 perks from AAA Plus: 1 discount,
+    2 services. New category: identity protection."); the raw create lines and per-item notes sit in a closed
+    "Technical details". No ids or code font outside it.
 - Dec 8: one price-date phrase from the data, "Prices read <earliest as_of> – <latest as_of>" (Full plan and sidebar).
   Best setup card with no drops: "Nothing to drop." plus each kept_to_avoid_losing reason.
 - Page: on load it calls ember_status. llm true → the panel's "Ask a follow-up" box is a real chat (Send, Enter,
