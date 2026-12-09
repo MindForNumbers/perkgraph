@@ -1177,7 +1177,7 @@ screens.intake = async () => {
       h('p', { class: 'lede' }, `The web demo's sample guide is from Northwind Labs, Alex's synthetic employer, so this screen runs on Alex's graph. ${shortName(me().name)} has no employer in the demo.`)),
       h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn', onclick: () => setPerson('alex') }, 'Switch to Alex'))];
   }
-  const [sample, before] = await Promise.all([api('sample_guide'), api('duplicates')]);
+  const [sample, before, stakeBefore] = await Promise.all([api('sample_guide'), api('duplicates'), api('expiring', { days: 30 })]);
   const area = h('textarea', { id: 'guide', rows: '7', class: 'guide' });
   area.value = sample.text;
   const own = h('textarea', { id: 'own-guide', rows: '9', class: 'guide', maxlength: String(MAX_PASTE),
@@ -1298,6 +1298,11 @@ screens.intake = async () => {
           h('button', { type: 'button', class: 'btn', onclick: () => save(p) }, 'Save to my graph'),
           h('button', { type: 'button', class: 'btn ghost', onclick: () => say(h('div', { class: 'notice' }, 'Not saved. Nothing changed in your graph.')) }, 'Not now'))));
   }
+  /* "$360 → $900/yr": the new number in brick when it went up (more waste, more at stake), green when it went down. */
+  function change(was, now, unit = '') {
+    const cls = now > was ? 'worse' : now < was ? 'save' : null;
+    return [money(was, { round: true }), ' → ', h('span', { class: cls }, `${money(now, { round: true })}${unit}`)];
+  }
   async function save(p) {
     let c;
     try { c = await post('confirm_perks', { proposal_id: p.proposal_id }); } catch (e) { return fail(e); }
@@ -1308,8 +1313,9 @@ screens.intake = async () => {
     const fresh = c.duplicates.paid.filter((d) => c.new_duplicates.includes(d.id));
     say(h('div', { class: 'card lg saved' },
       h('div', { class: 'label lbl-lost' }, fresh.length ? 'Saved · new duplicate found' : 'Saved'),
-      h('div', { class: 'strong-xl' }, 'Paid twice: ', money(before.annual_waste_total, { round: true }), ' → ',
-        h('span', { class: 'save' }, `${money(c.duplicates.annual_waste_total, { round: true })}/yr`)),
+      h('div', { class: 'strong-xl' }, 'Paid twice: ', change(before.annual_waste_total, c.duplicates.annual_waste_total, '/yr')),
+      c.expiring.at_stake_total !== stakeBefore.at_stake_total
+        ? h('div', { class: 'strong-lg' }, 'Use it or lose it: ', change(stakeBefore.at_stake_total, c.expiring.at_stake_total)) : null,
       fresh.map((d) => h('p', { class: 'body' }, `You pay ${money(d.annual_waste)}/yr for ${shortName(d.name)}, which ${nm(d.keep.item)} covers. Enroll through ${nm(d.keep.item)} first, then cancel your own, so you're never without one.`)),
       c.warning ? h('p', { class: 'notice warn' }, c.warning) : null,
       h('a', { class: 'link-btn', href: '#/duplicates' }, 'See all duplicates')));

@@ -235,6 +235,7 @@ PerkGraph's read-only tools on `graph.rl`, and each answer shows which tools it 
 
 - **Provider:** Anthropic (the Claude API, paid per use; tokens billed to your API key's account).
 - **Model:** `claude-sonnet-5-5` by default; override with `PERKGRAPH_MODEL` (e.g. `export PERKGRAPH_MODEL=claude-opus-5-5`).
+  No refusal fallback: the named model always answers; if it declines, Ember says so in one plain sentence.
 - **Key:** only from the environment variable `ANTHROPIC_API_KEY` (create one in the Claude Console under API keys).
   Enter it in the terminal you run the server from, so it isn't echoed or saved in your shell history:
 

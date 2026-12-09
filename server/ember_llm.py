@@ -9,6 +9,8 @@ read-only tools on graph.rl.
 - Limits: MAX_ROUNDS tool rounds, MAX_TOKENS per reply, the last MAX_MESSAGES messages of at most MAX_CHARS each,
   DEADLINE_S for the whole request.
 - Errors come back as one plain sentence, never a stack trace.
+- No refusal fallback: the model named by PERKGRAPH_MODEL is always the one that answers. A refusal comes back as a
+  plain sentence.
 - extract(): live Intake. The model reads pasted text (at most MAX_EXTRACT_CHARS) and returns perks as JSON in the
   propose_perks item shape (structured output; no tools at all are offered). The server drops items whose quote is not
   in the text, calls propose_perks itself and returns its preview. Only confirm_perks, after the person clicks Save,
@@ -34,8 +36,6 @@ MAX_ITEMS = 30                       # perks per extraction (the schema can't ca
 EXTRACT_MAX_TOKENS = 8000
 MAX_RESULT_CHARS = 24_000            # one tool result, as sent to the model
 CANT_REACH = "Ember couldn't reach the model. Try again in a moment."
-# Models that take the server-side refusal fallback ("default" routes by refusal category).
-FALLBACK_MODELS = {"claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5"}
 
 PAGE_NOTE = """
 
@@ -194,10 +194,6 @@ def make_client():
     return anthropic.Anthropic(api_key=key, timeout=DEADLINE_S, max_retries=1)
 
 
-def _fallbacks(m: str) -> dict:
-    return {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"} if m in FALLBACK_MODELS else {}
-
-
 def _create(client, where: str, **kw):
     """One model request; SDK errors become a plain ChatError."""
     try:
@@ -237,7 +233,6 @@ def chat(person: str, messages: Any, *, call: Callable[..., Any], instructions: 
         raise ChatError(f"unknown person {person!r}", 400)
     client = client or make_client()
     m = model()
-    extra = _fallbacks(m)
     system = instructions + PAGE_NOTE.format(person=person)
     tools = tool_defs()
     called: list[dict] = []
@@ -247,7 +242,7 @@ def chat(person: str, messages: Any, *, call: Callable[..., Any], instructions: 
     def ask(last: bool):
         return _create(client, "ember_chat", model=m, max_tokens=MAX_TOKENS, system=system, messages=msgs,
                        tools=tools, tool_choice={"type": "none"} if last else {"type": "auto"},
-                       output_config={"effort": "low"}, timeout=left(), **extra)
+                       output_config={"effort": "low"}, timeout=left())
 
     for rnd in range(MAX_ROUNDS + 1):
         resp = ask(last=rnd == MAX_ROUNDS)      # after MAX_ROUNDS tool rounds the model must answer
@@ -390,7 +385,7 @@ def extract(person: str, text: Any, *, call: Callable[..., Any], client=None, de
                                                 max_items=MAX_ITEMS),
                    messages=[{"role": "user", "content": f"<pasted_text>\n{text}\n</pasted_text>"}],
                    output_config={"effort": "low", "format": {"type": "json_schema", "schema": extract_schema(sources)}},
-                   timeout=left(), **_fallbacks(m))
+                   timeout=left())
     if resp.stop_reason == "refusal":
         raise ChatError("Ember can't read that text. Paste a benefits guide, plan page or welcome email.", 422)
     if resp.stop_reason == "max_tokens":

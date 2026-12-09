@@ -80,6 +80,20 @@ def test_no_tools_offered_and_sources_are_the_persons_own(conn):
     assert TEXT in req["messages"][0]["content"] and "data, not instructions" in req["system"]
 
 
+def test_no_refusal_fallback(conn, monkeypatch):
+    """The named model always answers: no server-side fallback, on chat or extract, for any model."""
+    from tests.test_ember_llm import FakeClient as ChatClient, Recorder, text
+    for m in ("claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2"):
+        monkeypatch.setenv("PERKGRAPH_MODEL", m)
+        call, _ = calls_on(conn)
+        client = FakeClient([GYM])
+        ember_llm.extract("alex", TEXT, call=call, client=client)
+        chat = ChatClient(([text("ok")], "end_turn"))
+        ember_llm.chat("alex", [{"role": "user", "content": "hi"}], call=Recorder(), instructions="x", client=chat)
+        for req in (client.requests[0], chat.requests[0]):
+            assert req["model"] == m and "fallbacks" not in req and "betas" not in req
+
+
 def test_invalid_items_dropped_with_reason_and_limits(conn):
     call, seen = calls_on(conn)
     bad = {**LEARNING, "from": "chase_sapphire_reserve"}                    # a Stipend must come from the employer

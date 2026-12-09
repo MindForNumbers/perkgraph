@@ -284,7 +284,8 @@ renewals and the trip, each naming its path and source; made in the browser, so 
 Layers: (1) MCP tools for Claude Desktop/Code — core demo, no key needed; (2) optional in-app chat with a model key from
 env (README names provider, model, where to enter key; video shows it working). Layer 2 (Dec 7):
 - `server/ember_llm.py`, official `anthropic` Python SDK (pinned). Key only from env `ANTHROPIC_API_KEY` (never logged,
-  sent to the browser or written to disk); model from env `PERKGRAPH_MODEL`, default `claude-sonnet-5-5`.
+  sent to the browser or written to disk); model from env `PERKGRAPH_MODEL`, default `claude-sonnet-5-5`. No refusal
+  fallback (Dec 8): the named model always answers; a refusal is one plain sentence.
 - `GET /api/ember_status` → `{llm, model}` (llm true only when the key is set). `POST /api/ember_chat {person,
   messages: [{role, content}]}` → `{answer, tools_called: [{name, input}], paths, ids}` (ids feed the page's source line).
 - Tool-use loop over read-only registry entries only: summary, my_perks, duplicates, expiring, cancel_ripple,
