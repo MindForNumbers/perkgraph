@@ -293,6 +293,13 @@ env (README names provider, model, where to enter key; video shows it working). 
 - System prompt = the MCP INSTRUCTIONS + "the person is a synthetic demo persona". Limits: 6 tool rounds, max_tokens
   1024, last 10 messages of ≤ 2,000 chars each, 60 s overall; tool calls go through the worker queue. Errors return a
   plain message ("Ember couldn't reach the model"), no stack traces. 127.0.0.1 only.
+- Dec 8: the page-chat note asks for at most ~120 words (one direct sentence, then up to 4 short bullets), the
+  person's name or "you", no not-financial-advice line and no paths as text (the panel shows both); it overrides the
+  MCP INSTRUCTIONS on those points. The answer bubble renders only blank-line paragraphs, **bold** and "- " bullets,
+  as DOM nodes (never innerHTML); everything else stays text. Sources under an answer: one entry per domain (first
+  label, date span), the first 4, then "and N more", which expands in place.
+- Dec 8: one price-date phrase from the data, "Prices read <earliest as_of> – <latest as_of>" (Full plan and sidebar).
+  Best setup card with no drops: "Nothing to drop." plus each kept_to_avoid_losing reason.
 - Page: on load it calls ember_status. llm true → the panel's "Ask a follow-up" box is a real chat (Send, Enter,
   "Ember is checking your graph…", answers in the soft bubble with "Called <tools> on graph.rl" under each); the
   instant "Ask Ember why" answers stay as they are and a follow-up continues from them. llm false or static →

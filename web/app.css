@@ -126,6 +126,9 @@ details.behind pre { margin: 10px 0 0; white-space: pre-wrap; font-family: var(-
 .btn.ghost { background: var(--surface); color: var(--text2); border-color: var(--border); }
 .btn.ghost:hover { color: var(--ink); background: var(--paper); }
 .link-btn { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; }
+/* "and N more" inside a fine-print source line: reads as a link, padded to a comfortable tap target */
+.more-btn { display: inline; padding: 6px 2px; margin: -6px 0; border: 0; background: none; font: inherit;
+  color: var(--ink); text-decoration: underline; cursor: pointer; }
 .toggles { display: flex; flex-wrap: wrap; gap: 8px; }
 .toggle { min-height: 44px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700;
   cursor: pointer; background: var(--surface); color: var(--text2); border: 1px solid var(--border); }
@@ -287,6 +290,8 @@ main:has(.ember-fab) { padding-bottom: 120px; }
 .orb-sm { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; background: var(--ember); box-shadow: 0 0 14px #EA5A2E; }
 .bubble-ember { position: relative; overflow: hidden; padding: 14px 16px 14px 20px; border-radius: 4px 16px 16px 16px;
   background: #FDF1EA; color: var(--ink); font-size: 14px; line-height: 1.5; }        /* ink on #FDF1EA: 15.9:1 */
+.bubble-ember.md .md-list { margin: 0; padding-left: 20px; }
+.bubble-ember.md .md-list li + li { margin-top: 4px; }
 .bubble-ember::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--ember); }
 .indent { padding-left: 40px; }
 .with-dot { display: flex; align-items: center; gap: 8px; font-size: 12px; }

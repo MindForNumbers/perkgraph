@@ -183,13 +183,17 @@ function sourceLine(ids, { prefix = 'Source: ', extra } = {}) {
   parts.pop();
   return parts.length ? h('p', { class: 'fine src' }, prefix, parts) : null;
 }
-const asOfOf = (id) => (ADD[id] && ADD[id].as_of) || node(id).as_of;     // an add-on's date is its ADD_ON edge's
-function asOfRange(ids) { return asOfSpan(ids.map(asOfOf)); }
-function asOfSpan(dates) {
-  const ds = [...new Set(dates.filter(Boolean))].sort();
+function asOfSpan(dates) {                     // "Oct 27 – Dec 8, 2026"; the first year only when the years differ
+  const ds = [...new Set(dates.filter(Boolean).map((d) => String(d).slice(0, 10)))].sort();
   if (!ds.length) return '';
-  return ds.length === 1 || ds[0] === ds[ds.length - 1] ? day(ds[0], { year: true })
-    : `${day(ds[0], { year: true })} to ${day(ds[ds.length - 1], { year: true })}`;
+  const a = ds[0], b = ds[ds.length - 1];
+  if (a === b) return day(a, { year: true });
+  return `${day(a, { year: a.slice(0, 4) !== b.slice(0, 4) })} – ${day(b, { year: true })}`;
+}
+/* The one price-date phrase (Full plan lede, sidebar): every as_of in the graph, earliest to latest. */
+function pricesRead() {
+  const span = asOfSpan([...Object.values(N).map((n) => n.as_of), ...Object.values(ADD).map((a) => a.as_of)]);
+  return span ? `Prices read ${span}` : '';
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -306,8 +310,8 @@ async function loadNav() {
   sel.replaceChildren(...PEOPLE.map((p) => h('option', { value: p.id, selected: p.id === PERSON }, shortName(p.name))));
   $('#persona-role').textContent = `${who.role ? who.role + ' · ' : ''}synthetic demo persona`;
   sel.onchange = () => setPerson(sel.value);
-  const latest = Object.values(N).map((n) => n.as_of).filter(Boolean).sort().pop();
-  $('#persona-note').textContent = `${latest ? 'Prices as of ' + day(latest, { year: true }) + '. ' : ''}One private file: graph.rl. Informational, not financial advice.`;
+  const read = pricesRead();
+  $('#persona-note').textContent = `${read ? read + '. ' : ''}One private file: graph.rl. Informational, not financial advice.`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -333,7 +337,53 @@ function emberHistory(ask, who) {
   if (a) out.push({ role: 'assistant', content: a });
   return out;
 }
-const paras = (text) => String(text).split(/\n{2,}/).map((t) => t.trim()).filter(Boolean).map((t) => h('p', null, t));
+/* A model's answer as DOM nodes, never innerHTML. Only three things are read as markdown: blank-line paragraphs,
+   **bold**, and lines starting with "- " (a bullet list). Everything else, links and headings included, stays text. */
+function inlineBold(t) {
+  const parts = String(t).split(/\*\*(?=\S)([^*]+?)\*\*/);   // odd parts were inside **…**
+  return parts.map((x, i) => (i % 2 ? h('strong', null, x) : x)).filter((x) => x !== '');
+}
+function mdLite(text) {
+  const out = [];
+  for (const block of String(text ?? '').split(/\n\s*\n/)) {
+    let lines = [], items = [];
+    const flush = () => {
+      if (lines.length) out.push(h('p', null, inlineBold(lines.join(' '))));
+      if (items.length) out.push(h('ul', { class: 'md-list' }, items.map((x) => h('li', null, inlineBold(x)))));
+      lines = []; items = [];
+    };
+    for (const raw of block.split('\n')) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (line.startsWith('- ')) { if (lines.length) flush(); items.push(line.slice(2).trim()); }
+      else { if (items.length) flush(); lines.push(line); }
+    }
+    flush();
+  }
+  return out;
+}
+/* Sources under a chat answer: one entry per domain, labeled by the first thing cited there, with its date span;
+   the first 4, then "and N more", which shows the rest. */
+function chatSources(ids) {
+  const { links, notes } = sources(ids);
+  const byHost = new Map();
+  for (const l of links) {
+    const k = host(l.url), e = byHost.get(k) || byHost.set(k, { url: l.url, label: shortName(l.name), dates: [] }).get(k);
+    e.dates.push(l.as_of);
+  }
+  const entry = ([k, e]) => [h('a', { href: e.url, rel: 'noopener', target: '_blank' }, k),
+    ` (${e.label}${asOfSpan(e.dates) ? ', ' + asOfSpan(e.dates) : ''})`];
+  const all = [...[...byHost].map(entry), ...notes];
+  if (!all.length) return null;
+  const join = (xs) => xs.flatMap((x, i) => (i ? [' · ', x] : [x])).flat();      // nodes and strings, one level
+  const line = h('p', { class: 'fine src' }, 'Sources: ', join(all.slice(0, 4)));
+  if (all.length > 4) {
+    const more = h('button', { type: 'button', class: 'more-btn' }, `and ${all.length - 4} more`);
+    more.onclick = () => more.replaceWith(...join(['', ...all.slice(4)]));
+    line.append(' ', more);
+  }
+  return line;
+}
 function emberChat(ask, who, input) {
   const history = emberHistory(ask, who);
   const thread = h('div', { class: 'stack-md ember-thread', 'aria-live': 'polite' });
@@ -356,10 +406,10 @@ function emberChat(ask, who, input) {
       const names = [...new Set(out.tools_called.map((t) => t.name))];
       wait.replaceWith(h('div', { class: 'stack-xs' },
         h('div', { class: 'ember-say' }, h('span', { class: 'orb-xs', 'aria-hidden': 'true' }),
-          h('div', { class: 'bubble-ember stack-sm' }, paras(out.answer))),
+          h('div', { class: 'bubble-ember stack-sm md' }, mdLite(out.answer))),
         h('div', { class: 'indent stack-xs' },
           h('p', { class: 'mono fine' }, names.length ? `Called ${names.map((n) => n + '()').join(', ')} on graph.rl` : 'No tool called: nothing new read from graph.rl'),
-          out.ids && out.ids.length ? sourceLine(out.ids) : null)));
+          out.ids && out.ids.length ? chatSources(out.ids) : null)));
     } catch (e) {
       history.splice(history.indexOf(turn), 1);
       wait.replaceWith(h('div', { class: 'ember-say' }, h('span', { class: 'orb-xs', 'aria-hidden': 'true' }),
@@ -620,7 +670,6 @@ screens.summary = async () => {
     api('expiring', { days: 30 }), api('expiring', { days: 120 }), api('weekly_brief'), api('plan_event'), api('my_perks')]);
   const best = await api('best_setup', { goal: sum.goal });
   best_goal = best.goal;
-  const seen = [];
   const lapsing = e30.items.filter((i) => i.status !== 'no_usage_logged' && i.deadline);
   const needAct = lapsing.filter((i) => i.status === 'not_activated');
   const groups = dupGroups(dup);
@@ -634,7 +683,6 @@ screens.summary = async () => {
   }).join(' ');
   const dupIds = groups.flatMap((g) => [g.item, ...g.keep.map((k) => k.item)]);
   const lapseIds = lapsing.map((i) => i.id).concat(lapsing.map((i) => i.from_id));
-  seen.push(...dupIds, ...lapseIds, ...best.drop.map((d) => d.item));
   const kept = best.kept_to_avoid_losing[0];
   const findings = h('section', { 'aria-label': 'Findings', class: 'findings' },
     h('a', { class: 'finding', href: '#/duplicates' },
@@ -649,9 +697,10 @@ screens.summary = async () => {
       lapseIds.length ? h('span', { class: 'fine' }, shortSources(lapseIds)) : null),
     h('a', { class: 'finding', href: '#/keep-or-cancel' },
       h('span', { class: 'label' }, 'Best setup'), big(money(best.annual_saving, { round: true }), '/yr'),
-      h('span', { class: 'body' }, `Drop ${plural(best.drop.length, 'thing')}.`
-        + (kept ? ` Keep ${nm(kept.item)}: ${keepWhy(kept.why)}.` : '')),
-      h('span', { class: 'fine' }, `Goal: ${GOALS[best.goal] || best.goal}. The sum of the drops.`)));
+      h('span', { class: 'body' }, best.drop.length
+        ? `Drop ${plural(best.drop.length, 'thing')}.` + (kept ? ` Keep ${nm(kept.item)}: ${keepWhy(kept.why)}.` : '')
+        : ['Nothing to drop.', ...best.kept_to_avoid_losing.map((k) => ` Keep ${nm(k.item)}: ${keepWhy(k.why)}.`)].join('')),
+      h('span', { class: 'fine' }, `Goal: ${GOALS[best.goal] || best.goal}.${best.drop.length ? ' The sum of the drops.' : ''}`)));
 
   // Top moves: the two biggest drops of the best setup, the biggest activation and the biggest balance left.
   const drops = [...best.drop].sort((a, b) => b.saving - a.saving).slice(0, 2);
@@ -660,7 +709,6 @@ screens.summary = async () => {
   const moves = [drops[1] && { drop: drops[1] }, act && { exp: act }, left && { exp: left }, drops[0] && { drop: drops[0] }]
     .filter(Boolean).map((m) => m.drop ? dropMove(m.drop, groups) : expiringMove(m.exp));
   moves.forEach((m, k) => { m.follow.push(...[moves[(k + 1) % moves.length], moves[(k + 2) % moves.length]].filter((x) => x && x !== m).map((x) => ({ label: x.ask().q, ask: x.ask }))); });
-  moves.forEach((m) => seen.push(...m.ids));
 
   // Coming up: renewals, the lapse date, later resets, the trip.
   const later = e120.items.filter((i) => i.deadline && i.deadline > sum.use_by && i.status !== 'no_usage_logged');
@@ -677,7 +725,7 @@ screens.summary = async () => {
       h('h1', { class: 'h1 big' }, 'Save ', h('span', { class: 'save' }, money(sum.save_per_year, { round: true }) + '/yr'),
         sum.use_amount ? [' · Use ', h('span', { class: 'due' }, money(sum.use_amount, { round: true })), ` by ${day(sum.use_by)}`] : null),
       h('p', { class: 'lede' }, `From ${plural(perks.by_source.length, 'source')} of perks in your graph. Every number below has a path in your graph that proves it.`),
-      h('p', { class: 'fine' }, `Prices from each provider's public page, read ${asOfRange(seen)}. Balances and usage are a synthetic demo persona's. The two headline numbers are never added together.`)),
+      h('p', { class: 'fine' }, `${pricesRead()}, from each provider's public page. Balances and usage are a synthetic demo persona's. The two headline numbers are never added together.`)),
     findings,
     h('div', { class: 'cols' },
       h('section', { 'aria-labelledby': 'moves', class: 'main-col' }, h('h2', { id: 'moves', class: 'h2' }, 'Top moves'),

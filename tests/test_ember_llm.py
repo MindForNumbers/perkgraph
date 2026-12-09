@@ -100,6 +100,9 @@ def test_person_passed_through():
     assert out["paths"] == [["jordan", "disney_hulu_ads", "hulu"]] and "hulu" in out["ids"]
     assert "'jordan'" in client.requests[0]["system"] and "synthetic demo persona" in client.requests[0]["system"]
     assert client.requests[0]["system"].startswith(main.INSTRUCTIONS)
+    # page chat style: short, bullets, no paths or advice line in the text (the panel shows both)
+    assert "at most ~120 words: one direct sentence first, then up to 4 short bullets" in client.requests[0]["system"]
+    assert "Don't write paths as text" in client.requests[0]["system"]
     with pytest.raises(ember_llm.ChatError) as e:
         run(client, person="mallory", call=rec)
     assert e.value.status == 400

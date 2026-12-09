@@ -32,13 +32,17 @@ FALLBACK_MODELS = {"claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5", "c
 
 PAGE_NOTE = """
 
-In this page chat
+In this page chat (where these differ from the rules above, these win: the panel already shows paths and the
+not-financial-advice line)
 - The person is a synthetic demo persona (id {person!r}); every tool already runs for them. In run_cypher, $person
   is bound to their id, e.g. MATCH (me:Person {{id: $person}})-[:HAS]->(p:Product) RETURN p.name.
 - Only read tools are available here. For Intake (a pasted benefits guide), logging a use or creating a life event,
   tell the person to ask Ember in Claude Code (the PerkGraph MCP server).
 - Earlier assistant turns may be answers the page wrote from the same tools; call a tool again before relying on them.
-- Keep answers short: a few sentences or a short list, plain text, each finding with its path."""
+- Answer in at most ~120 words: one direct sentence first, then up to 4 short bullets. Use the person's name or 'you'.
+  Don't repeat the informational/not-financial-advice line; the panel shows it. Don't write paths as text; the page
+  shows them.
+- Format: plain sentences, **bold** for a key figure, and "- " bullets. No headings, tables, links or code."""
 
 
 class ChatError(Exception):
