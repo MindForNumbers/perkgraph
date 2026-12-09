@@ -55,10 +55,9 @@ def main() -> int:
         print("\n5 COVERAGE (protections you hold)")
         for kind in ("rental_car", "travel", "purchase", "extended_warranty", "phone", "roadside"):
             cv = core.am_i_covered(c, kind)
-            if not cv["covered"]:
-                print(f"  {kind}: nothing you hold covers this")
-            for r in cv["covered"]:
-                print(f"  {kind}: {r['name']} — limit {r['limit']}; {r['conditions'] or ''} "
+            print(f"  {kind}: {cv['answer']}")
+            for r in cv["covered"] + cv["dispatch_only"]:
+                print(f"    {r['name']} ({r['coverage'] or 'coverage n/a'}) — limit {r['limit']}; {r['conditions'] or ''} "
                       f"{('· requires: ' + r['requires']) if r['requires'] else ''}   [{P(r['route'])}]")
 
         ev = core.plan_event(c)

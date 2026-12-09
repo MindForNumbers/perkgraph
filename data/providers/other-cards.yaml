@@ -40,7 +40,6 @@ services:
   - {id: capital_one_lounge, name: Capital One Lounges, category: travel}
   - {id: hertz_gold_plus_status, name: Hertz Gold Plus Rewards upgraded status, category: travel}
   - {id: trusted_traveler_fee, name: Global Entry / TSA PreCheck application fee, category: travel}
-  - {id: roadside_dispatch, name: 24/7 Roadside Dispatch, category: auto}
 
 includes:
   - product: capital_one_venture_x
@@ -58,11 +57,6 @@ includes:
     needs_activation: true
     source_url: https://www.capitalone.com/credit-cards/venture-x/
     as_of: 2026-10-26
-  - product: boa_premium_rewards
-    service: roadside_dispatch
-    notes: Dispatch service (you pay for the tow); not free roadside coverage.
-    source_url: https://www.bankofamerica.com/credit-cards/products/premium-rewards-credit-card/
-    as_of: 2026-12-05
 
 credits:
   - id: boa_pr_airline_incidental
@@ -133,3 +127,14 @@ protections:
     notes: Listed as Purchase Security / Warranty Manager without limits.
     source_url: https://www.bankofamerica.com/credit-cards/products/premium-rewards-credit-card/
     as_of: 2026-12-05
+  - id: boa_pr_roadside
+    name: Roadside Dispatch
+    product: boa_premium_rewards
+    kind: roadside
+    coverage: dispatch_only      # "on-demand referral dispatch network"; no amount paid by the card
+    conditions: 24/7 referral dispatch for emergency roadside assistance, towing and locksmith services
+    notes: >-
+      Bank of America's page describes a referral dispatch network and names no amount covered (details come with
+      account materials): treated as dispatch only, you pay the provider.
+    source_url: https://www.bankofamerica.com/credit-cards/premium-benefits/
+    as_of: 2026-12-08

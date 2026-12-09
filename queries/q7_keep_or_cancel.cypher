@@ -12,6 +12,9 @@
 //          route_items = the first hop of every route to this service (incl. employer and non-item products).
 //   credit a credit this product includes: amount used in $today's calendar year (Usage periods starting with it);
 //          for anniversary_year credits, in the current anniversary period (as in Q2).
+//   protection  a protection a product I hold includes (target = kind; any held product, items or not, since it is
+//          a route either way). detail {coverage, product_kind, protection}. core.score_items gives the only product
+//          that really covers a kind (coverage not dispatch_only) a $0 reason with no price, like an unvalued perk.
 CALL () {
   MATCH p = (me:Person {id: $person})-[:HAS|INCLUDES|PAYS_FOR|CONTAINS|WORKS_AT|PROVIDES|SUPERSET_OF*1..4]->(s:Service)
   WHERE type(relationships(p)[0]) IN ['HAS', 'PAYS_FOR', 'WORKS_AT']
@@ -44,20 +47,20 @@ CALL () {
          CASE WHEN i > 0 THEN nodes(paths[0])[1].name END AS covered_by,
          null AS needs_activation, null AS activated,
          [n IN nodes(p) | n.id] AS route,
-         [x IN paths | nodes(x)[1].id] AS route_items, [x IN paths | nodes(x)[1].name] AS route_names
+         [x IN paths | nodes(x)[1].id] AS route_items, [x IN paths | nodes(x)[1].name] AS route_names, null AS detail
   UNION ALL
   MATCH (me:Person {id: $person})-[:HAS]->(pr:Product)
   WHERE NOT pr.kind IN ['phone_plan', 'health_plan', 'library_card']
   RETURN pr.id AS item_owner, pr.id AS item, pr.name AS item_name, 'fee' AS reason, pr.id AS target,
          pr.name AS target_name, coalesce(pr.annual_fee, pr.monthly_price * 12) AS amount,
          null AS effective_strength, null AS days_since, null AS freq, false AS travel, null AS covered_by,
-         null AS needs_activation, null AS activated, [me.id, pr.id] AS route, null AS route_items, null AS route_names
+         null AS needs_activation, null AS activated, [me.id, pr.id] AS route, null AS route_items, null AS route_names, null AS detail
   UNION ALL
   MATCH (me:Person {id: $person})-[r:PAYS_FOR]->(t:Bundle|Service)
   RETURN coalesce(r.via_product, t.id) AS item_owner, t.id AS item, t.name AS item_name, 'fee' AS reason,
          t.id AS target, t.name AS target_name, round(r.monthly * 12, 2) AS amount,
          null AS effective_strength, null AS days_since, null AS freq, false AS travel, null AS covered_by,
-         null AS needs_activation, null AS activated, [me.id, t.id] AS route, null AS route_items, null AS route_names
+         null AS needs_activation, null AS activated, [me.id, t.id] AS route, null AS route_items, null AS route_names, null AS detail
   UNION ALL
   MATCH (me:Person {id: $person})-[h:HAS]->(pr:Product)-[i:INCLUDES]->(c:Credit)
   WHERE NOT pr.kind IN ['phone_plan', 'health_plan', 'library_card']
@@ -74,9 +77,16 @@ CALL () {
          c.name AS target_name, used AS amount, null AS effective_strength, null AS days_since, null AS freq,
          EXISTS { (c)-[:APPLIES_TO]->(:Category {id: 'travel'}) } AS travel, null AS covered_by,
          coalesce(i.needs_activation, c.needs_activation, false) AS needs_activation,
-         EXISTS { (me)-[:ACTIVATED]->(c) } AS activated, [me.id, pr.id, c.id] AS route, null AS route_items, null AS route_names
+         EXISTS { (me)-[:ACTIVATED]->(c) } AS activated, [me.id, pr.id, c.id] AS route, null AS route_items, null AS route_names, null AS detail
+  UNION ALL
+  MATCH (me:Person {id: $person})-[:HAS]->(pr:Product)-[:INCLUDES]->(x:Protection)
+  RETURN pr.id AS item_owner, pr.id AS item, pr.name AS item_name, 'protection' AS reason, x.kind AS target,
+         x.name AS target_name, null AS amount, null AS effective_strength, null AS days_since, null AS freq,
+         false AS travel, null AS covered_by, null AS needs_activation, null AS activated,
+         [me.id, pr.id, x.id, x.kind] AS route, null AS route_items, null AS route_names,
+         {coverage: x.coverage, product_kind: pr.kind, protection: x.id} AS detail
 }
 RETURN item_owner, item, item_name, reason, target, target_name, amount, effective_strength, days_since, freq, travel,
-       covered_by, needs_activation, activated, route, route_items, route_names
+       covered_by, needs_activation, activated, route, route_items, route_names, detail
 ORDER BY item, reason, target
 LIMIT 500

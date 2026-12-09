@@ -17,6 +17,7 @@ holds:                             # (Person)-[:HAS {since, renews_on, billing}]
   - {product: amex_platinum, since: 2025-08-01, renews_on: 2027-08-01}
   - {product: capital_one_venture_x, since: 2024-05-10, renews_on: 2027-05-10}
   - {product: uber_one, since: 2025-01-15, billing: monthly}
+  - {product: aaa_plus, since: 2023-04-12, renews_on: 2027-04-12, billing: annual}   # real roadside coverage
 
 pays_for:                          # direct subscriptions: (Person)-[:PAYS_FOR {monthly}]->(Service|Bundle)
   - {service: clear_plus, monthly: 18.25}              # amex-platinum.yaml: retail $219/yr

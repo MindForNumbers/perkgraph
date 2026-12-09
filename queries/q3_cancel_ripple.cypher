@@ -3,7 +3,8 @@
 // Routes are the same as Q1. A route depends on $item if its first hop is $item or it was taken via $item
 // (PAYS_FOR.via_product, e.g. a carrier add-on). Rows:
 //   Service    lost | still_covered   (with the routes that go and the routes that remain)
-//   Credit / Discount / Protection    lost | still_covered (protections: another held product covers the same kind)
+//   Credit / Discount / Protection    lost | still_covered (protections: another held product covers the same kind;
+//                                     a dispatch_only protection, a hotline where you pay, never keeps it covered)
 //   Cost       stops_paying           (the product's fee, and any add-on paid through it)
 CALL () {
   MATCH p = (me:Person {id: $person})-[:HAS|INCLUDES|PAYS_FOR|CONTAINS|WORKS_AT|PROVIDES|SUPERSET_OF*1..4]->(s:Service)
@@ -23,7 +24,7 @@ CALL () {
   UNION ALL
   MATCH (me:Person {id: $person})-[:HAS]->(pr:Product {id: $item})-[:INCLUDES]->(c:Credit|Discount|Protection)
   OPTIONAL MATCH (me)-[:HAS]->(o:Product)-[:INCLUDES]->(c2:Protection)
-  WHERE c:Protection AND o.id <> $item AND c2.kind = c.kind
+  WHERE c:Protection AND o.id <> $item AND c2.kind = c.kind AND coalesce(c2.coverage, '') <> 'dispatch_only'
   WITH me, pr, c, collect(CASE WHEN o IS NULL THEN null ELSE [me.id, o.id, c2.id] END) AS others
   RETURN labels(c)[0] AS kind, c.id AS id, coalesce(c.name, c.kind) AS name,
          CASE WHEN size(others) = 0 THEN 'lost' ELSE 'still_covered' END AS status,

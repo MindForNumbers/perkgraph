@@ -272,7 +272,8 @@ def make_mcp(worker: Worker):
     @mcp.tool()
     async def am_i_covered(kind: str, context: str | None = None) -> dict:
         """Protections of `kind` (rental_car, phone, travel, purchase, extended_warranty, roadside): limits,
-        conditions and what each requires (e.g. pay with this card). `context` is free text, for your answer only."""
+        conditions and what each requires (e.g. pay with this card). `answer` is one line to start from; dispatch_only
+        lists hotlines where you pay the provider (never real coverage). `context` is free text, for your answer only."""
         return await worker.acall("am_i_covered", kind=kind, context=context)
 
     @mcp.tool()

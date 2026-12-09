@@ -1,0 +1,123 @@
+# AAA roadside memberships — curated from AAA Mountain West Group's public pages (mwg.aaa.com), checked 2026-12-08.
+# MWG serves Northern California, Nevada, Utah, Alaska, Arizona, Montana and Wyoming. Prices vary by club and ZIP:
+# these are MWG's published primary-member prices (no enrollment fee shown; a $10-off first-year promo is ignored).
+# Informational only.
+
+provider:
+  id: aaa
+  name: AAA (Mountain West Group)
+  kind: membership
+
+products:
+  - id: aaa_classic
+    name: AAA Classic
+    kind: membership
+    annual_fee: 64.99
+    notes: AAA Mountain West Group price; prices vary by club and ZIP. Additional household member $44.99/yr.
+    source_url: https://mwg.aaa.com/membership/compare-aaa-plans-v2
+    as_of: 2026-12-08
+  - id: aaa_plus
+    name: AAA Plus
+    kind: membership
+    annual_fee: 99.99
+    notes: AAA Mountain West Group price; prices vary by club and ZIP. Additional household member $64.99/yr.
+    source_url: https://mwg.aaa.com/membership/compare-aaa-plans-v2
+    as_of: 2026-12-08
+  - id: aaa_premier
+    name: AAA Premier
+    kind: membership
+    annual_fee: 124.99
+    notes: AAA Mountain West Group price; prices vary by club and ZIP. Additional household member $84.99/yr.
+    source_url: https://mwg.aaa.com/membership/compare-aaa-plans-v2
+    as_of: 2026-12-08
+
+protections:                    # (Product)-[:INCLUDES]->(Protection {coverage})-[:IN_CATEGORY]->(Category roadside)
+  - id: aaa_classic_roadside
+    name: Roadside assistance
+    product: aaa_classic
+    kind: roadside
+    coverage: covered
+    tow_miles: 5
+    calls_per_year: 4
+    locksmith_limit: 50
+    fuel_included: false
+    conditions: >-
+      Tow up to 5 miles or to the nearest AAA Approved Auto Repair facility (extra miles cost extra); 4 service calls
+      a year; car lockout up to $50 locksmith reimbursement; fuel delivery, you pay for the fuel
+    notes: Covers the member in any eligible vehicle, a friend's car or a rental, as driver or passenger; the member must be present.
+    source_url: https://mwg.aaa.com/membership/aaa-classic
+    as_of: 2026-12-08
+  - id: aaa_plus_roadside
+    name: Roadside assistance
+    product: aaa_plus
+    kind: roadside
+    coverage: covered
+    tow_miles: 100
+    calls_per_year: 4
+    locksmith_limit: 100
+    fuel_included: true
+    conditions: >-
+      Tow up to 100 miles (extra miles cost extra); 4 service calls a year; car lockout up to $100 locksmith
+      reimbursement; fuel delivery with fuel included
+    notes: Covers the member in any eligible vehicle, a friend's car or a rental, as driver or passenger; the member must be present.
+    source_url: https://mwg.aaa.com/membership/aaa-plus
+    as_of: 2026-12-08
+  - id: aaa_premier_roadside
+    name: Roadside assistance
+    product: aaa_premier
+    kind: roadside
+    coverage: covered
+    tow_miles: 200
+    calls_per_year: 4
+    locksmith_limit: 150
+    fuel_included: true
+    conditions: >-
+      One 200-mile tow a year, up to 100 miles for the other calls; 4 service calls a year; car and home lockout up
+      to $150 locksmith reimbursement; fuel delivery with fuel included
+    notes: Covers the member in any eligible vehicle, a friend's car or a rental, as driver or passenger; the member must be present.
+    source_url: https://mwg.aaa.com/membership/aaa-premier
+    as_of: 2026-12-08
+
+discounts:                      # "Save With Discounts" on mwg.aaa.com/membership (all levels)
+  - id: aaa_classic_hotels
+    product: aaa_classic
+    name: Hotels, up to 10% off rates
+    pct: 10
+    applies_to: {category: travel}
+    source_url: https://mwg.aaa.com/membership
+    as_of: 2026-12-08
+  - id: aaa_classic_hertz
+    product: aaa_classic
+    name: Hertz, up to 20% off the base rate
+    pct: 20
+    applies_to: {category: rental_car}
+    source_url: https://mwg.aaa.com/membership
+    as_of: 2026-12-08
+  - id: aaa_plus_hotels
+    product: aaa_plus
+    name: Hotels, up to 10% off rates
+    pct: 10
+    applies_to: {category: travel}
+    source_url: https://mwg.aaa.com/membership
+    as_of: 2026-12-08
+  - id: aaa_plus_hertz
+    product: aaa_plus
+    name: Hertz, up to 20% off the base rate
+    pct: 20
+    applies_to: {category: rental_car}
+    source_url: https://mwg.aaa.com/membership
+    as_of: 2026-12-08
+  - id: aaa_premier_hotels
+    product: aaa_premier
+    name: Hotels, up to 10% off rates
+    pct: 10
+    applies_to: {category: travel}
+    source_url: https://mwg.aaa.com/membership
+    as_of: 2026-12-08
+  - id: aaa_premier_hertz
+    product: aaa_premier
+    name: Hertz, up to 20% off the base rate
+    pct: 20
+    applies_to: {category: rental_car}
+    source_url: https://mwg.aaa.com/membership
+    as_of: 2026-12-08

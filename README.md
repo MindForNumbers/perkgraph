@@ -29,7 +29,7 @@ The `relate` CLI is optional (only for the direct Cypher queries below and `make
 | Step | State |
 | --- | --- |
 | Relate smoke tests (`make smoke`) | done: all pass on Relate 1.5.0, see `docs/smoke-test-results.md` |
-| Curated providers (`data/providers/`, 11 files) | Chase Sapphire Reserve, Amex Platinum, other cards, Verizon perks, Apple One, Disney bundles, direct streaming, memberships, Kaiser, San José library, synthetic employer |
+| Curated providers (`data/providers/`, 12 files) | Chase Sapphire Reserve, Amex Platinum, other cards, Verizon perks, Apple One, Disney bundles, direct streaming, memberships, AAA (Classic / Plus / Premier, from AAA Mountain West Group's pages; prices vary by club and ZIP), Kaiser, San José library, synthetic employer |
 | Importer (`make graph` → `graph.rl`) | done: 225 nodes, 426 relationships (3 synthetic demo people) |
 | Queries 1–9 + tests (`make test`) | done: duplicates, use it or lose it, cancel ripple, best setup, am I covered, product value, keep or cancel, what-if, life event |
 | Server: one worker thread + queue, HTTP JSON, MCP stdio tools, Intake (`make serve`, `make demo`) | done |
@@ -169,7 +169,7 @@ credits and `Protection`s that apply. Every screen shows the path (node ids from
 - `data/personas/*.yaml`: synthetic demo people, one per file, built only from products in `data/providers/` (no
   real person): `alex.yaml` (the default: products held, choices, usage, a Hawaii trip), `jordan.yaml` (a student:
   a no-fee card, Spotify Premium Student and the Disney+, Hulu bundle, so Hulu comes two ways) and `taylor.yaml` (a
-  frequent traveler: Amex Platinum, Venture X, Uber One, CLEAR+; the Amex Uber One credit isn't enrolled).
+  frequent traveler: Amex Platinum, Venture X, Uber One, CLEAR+, AAA Plus; the Amex Uber One credit isn't enrolled).
 - `data/demo/northwind-benefits.txt`: the sample benefits guide for the Intake demo (synthetic employer).
 - `queries/*.cypher`: one Cypher file per core question.
 - `graph.rl`: the built store, committed. `make graph` rebuilds it from scratch into a temp `.rl` file and swaps it in.
@@ -182,6 +182,12 @@ credits and `Protection`s that apply. Every screen shows the path (node ids from
 Every product, bundle and perk records `source_url` and `as_of` (the date the page was read). Perks and prices change
 often; values are correct only as of the date shown. To refresh, re-read each `source_url`, update the value and
 `as_of`, then run `make check && make graph`.
+
+Roadside protections carry `coverage`: `covered` (pays up to a limit: AAA's tows and locksmith reimbursement, Sapphire
+Reserve's $50 per incident) or `dispatch_only` (a hotline that sends help while you pay the provider: Amex's Roadside
+Assistance Hotline, Bank of America's Roadside Dispatch). A dispatch-only route never counts as coverage, so AAA plus
+an Amex hotline is not "covered twice". Venture X's page lists no roadside, so none is added; First Tech's page could
+not be read on Dec 8, so none is added there either.
 
 ## Server and MCP (Claude Desktop)
 

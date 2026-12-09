@@ -317,13 +317,20 @@ no_protection_for:
 
 ### `GET /api/am_i_covered?kind=rental_car`
 
+Dec 8: `answer` and `dispatch_only` added; each row also has product_kind, tow_miles, calls_per_year, locksmith_limit,
+fuel_included (roadside). `dispatch_only` holds held rows with coverage "dispatch_only" (a hotline, you pay the
+provider); they are never in `covered`. Taylor, kind=roadside: answer "covered by AAA Plus (100-mile tow); your cards
+only dispatch, you pay", dispatch_only [amex_platinum].
+
 ```yaml
 kind: string ("rental_car")
+answer: string ("covered by Chase Sapphire Reserve (primary, up to $75,000)")
 covered:
   - [1 items, each]
     held: bool (true)
     product: string ("chase_sapphire_reserve")
     product_name: string ("Chase Sapphire Reserve")
+    product_kind: string ("credit_card")
     protection: string ("csr_rental_car")
     name: string ("Auto rental collision damage waiver")
     kind: string ("rental_car")
@@ -339,6 +346,7 @@ covered:
       [string ("alex"), string ("chase_sapphire_reserve"), string ("csr_rental_car"), string ("rental_car")]
     source_url: string ("https://creditcards.chase.com/rewards-credit-cards/sapphire/")
     as_of: string ("2026-12-05")
+dispatch_only: []
 not_held:
   - [2 items, each]
     held: bool (false)

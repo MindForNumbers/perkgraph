@@ -215,3 +215,13 @@ protections:                    # (Product)-[:INCLUDES]->(Protection)-[:REQUIRES
     notes: Third-party source (The Motley Fool), not Chase's page; confirm in the Guide to Benefits.
     source_url: https://fool.com/the-ascent/credit-cards/articles/3-little-known-perks-of-the-chase-sapphire-reserve
     as_of: 2026-12-05
+  - id: csr_roadside
+    name: Roadside assistance
+    product: chase_sapphire_reserve
+    kind: roadside
+    coverage: covered            # pays up to a limit (Chase's page, "Travel protection")
+    limit: 50                    # per incident
+    calls_per_year: 4
+    conditions: Tow, battery assistance, tire change, locksmith or gas; covered up to $50 per incident, 4 times a year
+    source_url: https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve
+    as_of: 2026-12-08

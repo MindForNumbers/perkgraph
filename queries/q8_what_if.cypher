@@ -9,6 +9,7 @@
 //               An added Bundle/Service is a direct subscription at its listed price.
 //               detail {superset: reaches the service through a higher tier, retail: the service's retail per year}
 //   protection  a protection from a product I hold or would add (target = kind). detail {limit}
+//               A dispatch_only protection (a hotline, you pay the provider) is not coverage and is left out.
 //   fee         the annual cost of each item I hold or pay for, and of each added item.
 //               detail {kind, billing (HAS.billing), direct: paid directly (not an add-on through another product)}
 //   credit      a credit from a product I hold or would add that APPLIES_TO a Product, Bundle or Service (target).
@@ -55,7 +56,8 @@ CALL () {
          true AS hypothetical, [$person] + [n IN nodes(p) | n.id] AS route
   UNION ALL
   MATCH (pr:Product)-[:INCLUDES]->(x:Protection)
-  WHERE pr.id IN $add OR EXISTS { (:Person {id: $person})-[:HAS]->(pr) }
+  WHERE (pr.id IN $add OR EXISTS { (:Person {id: $person})-[:HAS]->(pr) })
+    AND coalesce(x.coverage, '') <> 'dispatch_only'     // a hotline where you pay is not coverage
   RETURN 'protection' AS row, pr.id AS item, pr.name AS item_name, pr.id AS owner, x.kind AS target,
          x.id AS target_name, null AS annual_cost, {limit: x.limit} AS detail,
          NOT EXISTS { (:Person {id: $person})-[:HAS]->(pr) } AS hypothetical, [$person, pr.id, x.id] AS route

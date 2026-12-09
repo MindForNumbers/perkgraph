@@ -78,6 +78,11 @@ def money_exact(x: float) -> str:
     return f"${x:,.0f}" if float(x).is_integer() else f"${x:,.2f}"
 
 
+def listing(names: list[str]) -> str:
+    """'A', 'A and B', 'A, B and C'."""
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
 # Q1 ------------------------------------------------------------------------------------------------------------------
 def duplicates(conn, person: str | None = None) -> dict:
     rows = run(conn, "q1_duplicates", person=person or me())
@@ -197,14 +202,42 @@ class Routes:
         return [i for i in row["route_items"] if self.alive(i)]
 
 
+PROTECTION_LABEL = {"rental_car": "rental car", "phone": "phone", "travel": "travel", "purchase": "purchase",
+                    "extended_warranty": "extended warranty", "roadside": "roadside"}
+
+
+def only_coverage(rows: list[dict], rt: Routes) -> dict[str, list[dict]]:
+    """item -> protection kinds it is the only alive product to really cover (coverage not dispatch_only), each with
+    the alive products that only dispatch for that kind (a hotline: you pay the provider)."""
+    prot = [r for r in rows if r["reason"] == "protection" and rt.alive(r["item"])]
+    out: dict[str, list[dict]] = {}
+    for kind in dict.fromkeys(r["target"] for r in prot):
+        real = [r for r in prot if r["target"] == kind and r["detail"]["coverage"] != "dispatch_only"]
+        if len({r["item"] for r in real}) != 1:
+            continue
+        disp = [r for r in prot if r["target"] == kind and r["detail"]["coverage"] == "dispatch_only"]
+        out.setdefault(real[0]["item"], []).append({
+            "kind": kind, "route": real[0]["route"],
+            "dispatch": list(dict.fromkeys(r["item_name"] for r in disp)),
+            "dispatch_cards": bool(disp) and all(r["detail"]["product_kind"] == "credit_card" for r in disp)})
+    return out
+
+
+def _only_label(c: dict) -> str:
+    return f"your only {PROTECTION_LABEL.get(c['kind'], c['kind'])} coverage that pays"
+
+
 def score_items(rows: list[dict], goal: str, removed=frozenset(), who: str | None = None) -> list[dict]:
-    """Q7 scoring over q7_rows, optionally with items removed (Q4 greedy, Q8 what-if). Pure Python, no writes."""
+    """Q7 scoring over q7_rows, optionally with items removed (Q4 greedy, Q8 what-if). Pure Python, no writes.
+    The only product that really covers a protection kind (not dispatch_only) gets a $0 reason with no price, like
+    an unvalued perk I use: it can only add, so the item is "not enough data" rather than "consider cancelling"."""
     w = GOALS[goal]
     who = who or me()
     rt = Routes(rows, removed)
+    only = only_coverage(rows, rt)
     live = []
     for r in rows:
-        if not rt.alive(r["item"]):
+        if r["reason"] == "protection" or not rt.alive(r["item"]):
             continue
         if r["reason"] == "perk":          # the cheapest remaining route keeps the value; the others are covered_by it
             first = rt.of(r)[0]
@@ -221,13 +254,29 @@ def score_items(rows: list[dict], goal: str, removed=frozenset(), who: str | Non
             it["fee"] = r["amount"]
         if flag:
             it["flags"].add(flag)
+    for item, kinds in only.items():
+        if item not in items:                # a phone plan, health plan or library card: not an item
+            continue
+        it = items[item]
+        it["only_coverage"] = [c["kind"] for c in kinds]
+        it["flags"].add("no_value")
+        groups: dict[tuple, list[dict]] = {}           # one line per set of dispatch-only products
+        for c in kinds:
+            groups.setdefault(tuple(c["dispatch"]), []).append(c)
+        for disp, cs in groups.items():
+            labels = listing([PROTECTION_LABEL.get(c["kind"], c["kind"]) for c in cs])
+            note = f" ({listing(list(disp))} only dispatch{'es' if len(disp) == 1 else ''})" if disp else ""
+            it["reasons"].append({"points": 0.0, "route": cs[0]["route"],
+                                  "text": f"Your only {labels} coverage that pays{note}; no price in the data, "
+                                          "so this can only add"})
     for it in items.values():
+        it.setdefault("only_coverage", [])
         if w["product"]:
             it["score"] -= w["product"]
             it["reasons"].append({"points": -w["product"], "text": f"−{money(w['product'])} one more product to manage",
                                   "route": [who, it["item"]]})
         it["score"] = round(it["score"], 2)
-        close = max(CLOSE_CALL_MIN, CLOSE_CALL_PCT * (it["fee"] or 0))
+        close = _band(it["fee"])
         # A perk with no value in the data can only add to the score. So it matters only when the score without it is
         # not already above the close-call band: then "not enough data"; above the band it is "keep" either way.
         unvalued = "no_value" in it["flags"]
@@ -235,8 +284,8 @@ def score_items(rows: list[dict], goal: str, removed=frozenset(), who: str | Non
                          else "not enough data" if unvalued and it["score"] <= close
                          else "close call" if abs(it["score"]) <= close
                          else "keep" if it["score"] > 0 else "consider cancelling")
-        if unvalued and it["verdict"] == "keep":
-            names = [r["text"].split(":")[0].removeprefix("$0 ") for r in it["reasons"] if r["text"].endswith("value not listed")]
+        names = [r["text"].split(":")[0].removeprefix("$0 ") for r in it["reasons"] if r["text"].endswith("value not listed")]
+        if names and it["verdict"] == "keep":
             it["reasons"].append({"points": 0.0, "route": [who, it["item"]],
                                   "text": f"Keep, plus perks with no price in the data ({', '.join(names)}): they can only add to this"})
     # Two "consider cancelling" items that are each other's only other route to a service I use: warn on both.
@@ -269,11 +318,26 @@ def keep_or_cancel(conn, goal: str | None = None, item: str | None = None,
 
 
 # Q4 ------------------------------------------------------------------------------------------------------------------
+def _band(fee) -> float:
+    return max(CLOSE_CALL_MIN, CLOSE_CALL_PCT * (fee or 0))
+
+
+def _kept_coverage(x: dict, rows: list[dict], removed) -> dict:
+    """'your only roadside coverage that pays: your cards only dispatch'."""
+    whys = []
+    for c in only_coverage(rows, Routes(rows, removed))[x["item"]]:
+        who = "your cards" if c["dispatch_cards"] else listing(c["dispatch"]) if c["dispatch"] else ""
+        whys.append(_only_label(c) + (f": {who} only dispatch" if who else ""))
+    return {"item": x["item"], "name": x["name"], "score": x["score"], "why": "; ".join(whys)}
+
+
 def best_setup(conn, goal: str | None = None, person: str | None = None, on: date | None = None) -> dict:
     """Greedy keep/drop over Q7 scores; re-scores after each drop. Never drops the last remaining route to a used
     service that had 2+ routes today ("not both" pairs), nor one that loses a favorite (effective strength >= 4)
     unless that service has its own retail price: then it is dropped with "replace with <service> at $X/yr" and
-    saving = fee - replacement. Pure Python over query results; never writes."""
+    saving = fee - replacement. Never drops the only product that really covers a protection kind I hold (coverage
+    not dispatch_only): it is listed under kept_to_avoid_losing when its score is below the close-call band.
+    Pure Python over query results; never writes."""
     goal = goal or person_settings(conn, person)["goal"]
     who = person or me()
     rows = q7_rows(conn, who, on)
@@ -287,6 +351,9 @@ def best_setup(conn, goal: str | None = None, person: str | None = None, on: dat
         if not cands:
             break
         c = cands[0]                                   # lowest score first
+        if c["only_coverage"]:                         # Q7 already makes these "not enough data"; kept to be sure
+            kept[c["item"]] = _kept_coverage(c, rows, removed)
+            continue
         now, after = Routes(rows, removed), Routes(rows, set(removed) | {c["item"]})
         gone = [u for u in used if any(now.alive(r["item"]) for r in u["routes"])
                 and not any(after.alive(r["item"]) for r in u["routes"])]
@@ -306,6 +373,9 @@ def best_setup(conn, goal: str | None = None, person: str | None = None, on: dat
         steps.append({"item": c["item"], "name": c["name"], "score": c["score"], "annual_fee": fee,
                       "replace": replace, "saving": round(fee - sum(x["annual"] for x in replace), 2),
                       "loses": [f"{u['name']} ({u['freq']})" for u in gone if u not in favs]})
+    for x in score_items(rows, goal, removed, who):     # kept only because they are the only real coverage
+        if x["only_coverage"] and x["item"] not in kept and x["score"] < -_band(x["fee"]):
+            kept[x["item"]] = _kept_coverage(x, rows, removed)
     fees = {k: v["fee"] for k, v in before.items()}
     known_today = sum(f for f in fees.values() if f)
     saving = round(sum(s["saving"] for s in steps), 2)
@@ -315,9 +385,35 @@ def best_setup(conn, goal: str | None = None, person: str | None = None, on: dat
 
 
 # Q5 ------------------------------------------------------------------------------------------------------------------
+def _cover_detail(r: dict) -> str:
+    """'primary, up to $75,000' / '100-mile tow' / 'up to $50': the one fact that says how far a protection goes."""
+    parts = [r["coverage"]] if r["coverage"] in ("primary", "secondary") else []
+    if r["tow_miles"]:
+        parts.append(f"{r['tow_miles']:,}-mile tow")
+    elif r["limit"]:
+        parts.append(f"up to {money_exact(r['limit'])}")
+    return ", ".join(parts)
+
+
 def am_i_covered(conn, kind: str, person: str | None = None) -> dict:
+    """Held protections of `kind`. A dispatch_only one (a hotline: you pay the provider) never counts as coverage:
+    it is listed under dispatch_only, and `answer` says so in one line."""
     rows = run(conn, "q5_am_i_covered", person=person or me(), kind=kind)
-    return {"kind": kind, "covered": [r for r in rows if r["held"]],
+    held = [r for r in rows if r["held"]]
+    covered = [r for r in held if r["coverage"] != "dispatch_only"]
+    dispatch = [r for r in held if r["coverage"] == "dispatch_only"]
+    first: dict[str, dict] = {}                  # one entry per product: its first (largest) protection of the kind
+    for r in covered:
+        first.setdefault(r["product"], r)
+    names = [f"{r['product_name']} ({d})" if (d := _cover_detail(r)) else r["product_name"] for r in first.values()]
+    answer = f"covered by {listing(names)}" if names else "not covered"
+    if dispatch:
+        who = ("your cards" if all(r["product_kind"] == "credit_card" for r in dispatch)
+               else listing(list(dict.fromkeys(r["product_name"] for r in dispatch))))
+        answer += f"{';' if names else ':'} {who} only dispatch, you pay"
+    elif not names:
+        answer += " by anything you hold"
+    return {"kind": kind, "answer": answer, "covered": covered, "dispatch_only": dispatch,
             "not_held": [r for r in rows if not r["held"]]}       # informational only, not a recommendation
 
 
@@ -597,10 +693,9 @@ def main() -> int:
                   + (f" — loses {', '.join(x['loses'])}" if x["loses"] else ""))
         for k in b["kept_to_avoid_losing"]:
             print(f"  keep {k['name']} ({k['score']}) — {k['why']}")
-        for kind in ("rental_car", "phone"):
+        for kind in ("rental_car", "phone", "roadside"):
             cv = am_i_covered(conn, kind)
-            print(f"\nQ5 AM I COVERED: {kind} — " + (", ".join(r['product_name'] for r in cv['covered'])
-                                                  or "nothing you hold covers this"))
+            print(f"\nQ5 AM I COVERED: {kind} — {cv['answer']}")
             for r in cv["not_held"]:
                 print(f"  (not held, info only) {r['product_name']}: limit {r['limit']}; {r['requires'] or ''}")
         v = product_value(conn, "chase_sapphire_reserve")

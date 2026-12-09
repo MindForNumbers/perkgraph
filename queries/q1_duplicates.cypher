@@ -34,11 +34,13 @@ CALL () {
   UNION ALL
   // Protections: two different products I hold that protect the same kind (phone, rental_car, ...). One product with
   // two protections of a kind (trip insurance + trip delay) is not an overlap. Card protections cost nothing extra,
-  // so these are always 'covered_twice_nothing_to_cancel'.
+  // so these are always 'covered_twice_nothing_to_cancel'. Each route shows its coverage; a dispatch_only protection
+  // (a hotline: you pay the provider) is not real coverage and never makes an overlap.
   MATCH (me:Person {id: $person})-[:HAS]->(pr:Product)-[:INCLUDES]->(x:Protection)
+  WHERE coalesce(x.coverage, '') <> 'dispatch_only'
   WITH x.kind AS kind_id, pr, collect(x)[0] AS x ORDER BY pr.id
   WITH kind_id, collect({
-         item: pr.id, item_name: pr.name, via_product: null,
+         item: pr.id, item_name: pr.name, via_product: null, coverage: x.coverage,
          route: [$person, pr.id, x.id], via: ['HAS', 'INCLUDES'], annual_cost: 0.0, overlap_cost: 0.0
        }) AS routes
   WHERE size(routes) >= 2

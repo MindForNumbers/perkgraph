@@ -20,4 +20,7 @@ def test_am_i_covered(conn):
     phone = core.am_i_covered(conn, "phone")["not_held"]
     assert [(r["product"], r["limit"]) for r in phone] == [
         ("amex_platinum", 800), ("capital_one_venture_x", 800), ("first_tech_choice_rewards", 600)]
-    assert core.am_i_covered(conn, "roadside") == {"kind": "roadside", "covered": [], "not_held": []}
+    # Sapphire Reserve's roadside pays up to $50 per incident: real coverage (test_roadside.py has the AAA cases)
+    rs = core.am_i_covered(conn, "roadside")
+    assert [(r["product"], r["coverage"], r["limit"]) for r in rs["covered"]] == [("chase_sapphire_reserve", "covered", 50)]
+    assert rs["dispatch_only"] == [] and rs["answer"] == "covered by Chase Sapphire Reserve (up to $50)"

@@ -43,9 +43,15 @@ Implemented Dec 5 (queries 4–6, 8, 9; same route rules and `$today` as Q1–Q7
   loses. "not enough data", "close call" and "keep" items are never dropped. A drop that would lose a favorite
   (effective strength >= 4) happens only if that service has its own retail price: the plan says "replace with
   <service> at $X/yr" and counts saving = fee − replacement (Apple One: $204 − iCloud+ $11.88 = $192.12);
-  otherwise the item is kept.
+  otherwise the item is kept. Dec 8: it never drops a product that is my only covered (not dispatch_only) route to a
+  protection kind I hold; when that product's score is below the close-call band it is listed under
+  kept_to_avoid_losing ("your only roadside coverage that pays: your cards only dispatch"). Taylor keeps AAA Plus.
 - Q5 `q5_am_i_covered.cypher($kind)`: protections in Category `$kind` with limit, deductible, coverage, conditions
   and REQUIRES; `held` marks products I hold. Products I don't hold are listed for information only.
+  Dec 8: `am_i_covered` splits held rows into `covered` and `dispatch_only` (coverage = "dispatch_only": a hotline
+  that sends help while you pay the provider). A dispatch-only route never counts as real coverage. `answer` is one
+  line, e.g. "covered by AAA Plus (100-mile tow); your cards only dispatch, you pay"; with only dispatch routes it
+  is "not covered: your cards only dispatch, you pay".
 - Q6 `q6_product_value.cypher($item)`: worth to me (perks used, Q7 value x use, $0 when covered elsewhere, plus
   credits used this year) vs fee, and available value (every perk's full value + each credit's yearly maximum).
   Net equals the Q7 save_most score.
@@ -64,13 +70,23 @@ Implemented Dec 5 (queries 4–6, 8, 9; same route rules and `$today` as Q1–Q7
   activate first, pay with (per category, the held card with the most credit value or protections), and categories
   nothing covers.
 
-## Perk sources (curated Dec 5: 11 files, 25 providers, 16 products, 54 services in `data/providers/`)
+## Perk sources (curated Dec 5, AAA added Dec 8: 12 files in `data/providers/`; graph.rl has 23 providers, 19 products, 54 services)
 - Cards: Chase Sapphire Reserve, Amex Platinum, Capital One Venture X, Bank of America Premium Rewards,
   First Tech Choice Rewards (no fee; cell phone protection).
 - Carrier: Verizon myPlan perks. T-Mobile skipped: its T-Mix plans let you choose "Picks", so no service is fixed to a
   plan (roadmap: model Picks as a choice group).
 - Memberships: Amazon Prime, Walmart+ (pick Peacock OR Paramount+), Costco Gold Star/Executive, Uber One, Instacart+
   (includes Peacock Premium).
+- Roadside (Dec 8): AAA Classic / Plus / Premier, $64.99 / $99.99 / $124.99 a year, from AAA Mountain West Group's
+  pages (mwg.aaa.com: Northern California, Nevada, Utah and other states; prices vary by club and ZIP). Roadside
+  coverage "covered": tows of 5 / 100 / 200 miles (Premier: one 200-mile tow a year, then 100), 4 calls a year,
+  locksmith reimbursement $50 / $100 / $150, fuel delivery (fuel included on Plus and Premier). Covers the member in
+  any eligible car, rentals included. Discounts from the same page: hotels up to 10%, Hertz up to 20% off the base rate.
+  Card roadside, from issuer pages: Sapphire Reserve "covered" (up to $50 per incident, 4 times a year);
+  Amex Platinum "dispatch_only" (Roadside Assistance Hotline terms: the Card Member pays every cost; the PDF is Amex's
+  general hotline terms, the Platinum product page does not list it); Bank of America Premium Rewards
+  "dispatch_only" (24/7 referral dispatch). Venture X: not listed on its page, not added. First Tech: page not
+  readable on Dec 8, not added.
 - Streaming direct: Netflix, Spotify (Student includes Hulu), YouTube Premium, Peacock, Paramount+, HBO Max, Apple One,
   Disney bundles.
 - Employer: SYNTHETIC "Northwind Labs" package (wellness, learning, phone, commuter stipends, FSA, 401(k) match, EAP,
@@ -124,7 +140,9 @@ Nodes (every node: stable `id`, `source`):
 - `Product` {id, name, annual_fee, monthly_price, kind}            — e.g. Sapphire Reserve, Verizon Unlimited Plus, Costco
 - `Bundle` {id, name, monthly_price}                                — e.g. Apple One, Disney Bundle
 - `Service` {id, name, tier, retail_monthly}                        — e.g. Apple TV, Disney+ (ads), DashPass, Priority Pass
-- `Protection` {id, kind: rental_car|phone|extended_warranty|purchase|travel|roadside, limit, conditions}
+- `Protection` {id, kind: rental_car|phone|extended_warranty|purchase|travel|roadside, limit, conditions, coverage}
+  `coverage`: rental_car primary|secondary; roadside covered|dispatch_only (dispatch_only = a hotline that sends
+  help, you pay the provider). Roadside adds tow_miles, calls_per_year, locksmith_limit, fuel_included.
 - `Credit` {id, name, amount, requires_billing (structured condition), period: monthly|quarterly|half_year|annual|anniversary_year|every_4_years|per_booking|once,
   resets_on, needs_activation, expires_on}
 - `Stipend` {id, name, amount, period, use_by}                      — employer wellness/learning/phone, FSA
@@ -186,7 +204,9 @@ redundant paid route once (Apple One duplicates Apple TV and Apple Music: $204, 
 reaches the service through SUPERSET_OF (I pay for a higher tier) wastes only the overlap: min(its cost, the lower
 tier's retail price); a route's total waste is min(its cost, the sum of its overlaps). Protections overlap by `kind`
 across two different held products (one card with trip insurance + trip delay is not an overlap) and are always
-"covered twice, nothing to cancel".
+"covered twice, nothing to cancel". Each protection route shows its `coverage`. A dispatch_only protection is not a
+route here (Dec 8): AAA Plus (covered) + Amex's hotline (dispatch only) is not "covered twice". The same holds for Q3
+(cancelling AAA leaves roadside lost, not still covered by a hotline) and Q8 (coverage by kind).
 Q2 statuses (`q2_unused_expiring.cypher`): not_activated | unused | partly_used | no_usage_logged (no Usage record for the
 current period label: `2026-12`, `2026-H2`, `2026-Q4`, `2026`, `2026-03-10..2027-03-10`). "At stake" sums the first three; no_usage_logged is
 listed but not counted. A credit whose only APPLIES_TO targets are products, bundles or services I don't hold (no HAS,
@@ -227,6 +247,11 @@ Relate has no GDS/APOC: these are Cypher patterns + aggregation, or small Python
   consider cancelling. A "keep" with unvalued perks gets a $0 reason: "Keep, plus perks with no price in the data
   (<names>): they can only add to this". When two "consider cancelling" items are each other's only other
   route to a service I use (Peacock direct vs Walmart+), both get a $0 reason "Cancel one of these, not both".
+  Dec 8: protections have no price in the data. The only held product that really covers a protection kind (coverage
+  not dispatch_only) gets a $0 reason, one per set of dispatch-only products, e.g. "Your only roadside coverage that
+  pays (American Express Platinum Card only dispatches); no price in the data, so this can only add". It counts like an
+  unvalued perk I use: "not enough data" when score <= band (AAA Plus for Taylor, First Tech for Jordan), not
+  "consider cancelling". Q7 lists every held protection as a `protection` row with {coverage, product_kind}.
 - Usage fade: effective strength = strength × 0.5^(days_since_last_used / 90) → "You pay for Max but haven't used it
   in 74 days." Logging a use strengthens USES (+1, capped) and resets last_used (Hebbian).
 - Perk calendar rhythm (Director): peaks at half-year resets (Jun 30, Dec 31), renewals, FSA/stipend deadlines and
