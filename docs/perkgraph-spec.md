@@ -45,7 +45,8 @@ Implemented Dec 5 (queries 4–6, 8, 9; same route rules and `$today` as Q1–Q7
   <service> at $X/yr" and counts saving = fee − replacement (Apple One: $204 − iCloud+ $11.88 = $192.12);
   otherwise the item is kept. Dec 8: it never drops a product that is my only covered (not dispatch_only) route to a
   protection kind I hold; when that product's score is below the close-call band it is listed under
-  kept_to_avoid_losing ("your only roadside coverage that pays: your cards only dispatch"). Taylor keeps AAA Plus.
+  kept_to_avoid_losing (why: "your only roadside coverage that pays; your cards only dispatch"; the page says "Keep AAA
+  Plus. It's your only roadside coverage that pays; your cards only dispatch."). Taylor keeps AAA Plus.
 - Q5 `q5_am_i_covered.cypher($kind)`: protections in Category `$kind` with limit, deductible, coverage, conditions
   and REQUIRES; `held` marks products I hold. Products I don't hold are listed for information only.
   Dec 8: `am_i_covered` splits held rows into `covered` and `dispatch_only` (coverage = "dispatch_only": a hotline
@@ -298,6 +299,17 @@ env (README names provider, model, where to enter key; video shows it working). 
   MCP INSTRUCTIONS on those points. The answer bubble renders only blank-line paragraphs, **bold** and "- " bullets,
   as DOM nodes (never innerHTML); everything else stays text. Sources under an answer: one entry per domain (first
   label, date span), the first 4, then "and N more", which expands in place.
+- Dec 8: live Intake. `POST /api/ember_extract {person, text}` (503 without a key, same plain errors as ember_chat).
+  `ember_llm.extract`: text ≤ 20,000 chars; the model gets the person's sources (held products, WORKS_AT/MEMBER_OF
+  providers) as the only allowed `from` ids and returns `{items: [...]}` through structured output
+  (`output_config.format`, json_schema) in the propose_perks input shape (type, name, from, amount, period, kind,
+  category, coverage, limit, needs_activation, use_by, conditions, requires, quote). No tools are offered (forced tool
+  use is not available on Sonnet 5.5, and the model must not reach any write tool). The server keeps at most 30 items,
+  drops items whose quote is not in the text (whitespace normalized), calls propose_perks itself (items it rejects are
+  dropped with the reason, the rest proposed) and returns {ok, items, proposal (preview, proposal_id, questions,
+  warnings), dropped_no_quote, dropped_invalid, dropped_over_limit}. Page (#/add-guide, only when ember_status.llm):
+  "Paste your own" + "Ask Ember to read it" for any person (the sample stays Alex's); questions one at a time (yes
+  links the item to existing_id and re-proposes), then the preview; only "Save to my graph" calls confirm_perks.
 - Dec 8: one price-date phrase from the data, "Prices read <earliest as_of> – <latest as_of>" (Full plan and sidebar).
   Best setup card with no drops: "Nothing to drop." plus each kept_to_avoid_losing reason.
 - Page: on load it calls ember_status. llm true → the panel's "Ask a follow-up" box is a real chat (Send, Enter,

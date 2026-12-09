@@ -499,6 +499,8 @@ function paidRouteText(g, { round = false } = {}) {
 }
 /* best_setup's "why" for a route it keeps, as a clause: "it's the last remaining route to …" or "you use … and …". */
 const keepWhy = (why) => (/^last remaining route/.test(why) ? `it's the ${plain(why)}` : plain(why));
+/* "Keep Walmart+: it's the last remaining route to …" / "Keep AAA Plus. It's your only roadside coverage that pays; …" */
+const keepLine = (name, why, tail = '') => (/^your only /.test(why) ? `Keep ${name}. It's ${plain(why)}${tail}.` : `Keep ${name}: ${keepWhy(why)}${tail}.`);
 
 /* Group duplicates by the paid route you'd drop: one entry per redundant item. */
 function dupGroups(dup) {
@@ -698,8 +700,8 @@ screens.summary = async () => {
     h('a', { class: 'finding', href: '#/keep-or-cancel' },
       h('span', { class: 'label' }, 'Best setup'), big(money(best.annual_saving, { round: true }), '/yr'),
       h('span', { class: 'body' }, best.drop.length
-        ? `Drop ${plural(best.drop.length, 'thing')}.` + (kept ? ` Keep ${nm(kept.item)}: ${keepWhy(kept.why)}.` : '')
-        : ['Nothing to drop.', ...best.kept_to_avoid_losing.map((k) => ` Keep ${nm(k.item)}: ${keepWhy(k.why)}.`)].join('')),
+        ? `Drop ${plural(best.drop.length, 'thing')}.` + (kept ? ' ' + keepLine(nm(kept.item), kept.why) : '')
+        : ['Nothing to drop.', ...best.kept_to_avoid_losing.map((k) => ' ' + keepLine(nm(k.item), k.why))].join('')),
       h('span', { class: 'fine' }, `Goal: ${GOALS[best.goal] || best.goal}.${best.drop.length ? ' The sum of the drops.' : ''}`)));
 
   // Top moves: the two biggest drops of the best setup, the biggest activation and the biggest balance left.
@@ -773,7 +775,7 @@ screens.duplicates = async () => {
       askBtn('Ask Ember why', () => ({ q: `Why drop ${nm(g.item)}?`, tool: 'duplicates()', target, routes,
         a: [`You get ${listText(svcNames)} ${numberWord(keeps.length + 1)} ways: ${listText(keeps.map((k) => k.annual_cost ? `via ${nm(k.item)} (${money(k.annual_cost)}/yr)` : `included with ${nm(k.item)}`))}, and again ${paidRouteText(g)}. That's ${money(g.waste)}/yr paid twice.`,
           used.length ? `It also gives you ${listText(used.map((x) => `${shortName(x.name)} (you use it ${x.you_use})`))}, which nothing else covers: Cancel ripple shows what you'd lose.` : 'Nothing you use goes away if you drop it.',
-          guard ? `Keep ${nm(guard.item)}: ${keepWhy(guard.why)}${renews ? `, and it renews ${day(renews.renews_on)}` : ''}.` : null] })),
+          guard ? keepLine(nm(guard.item), guard.why, renews ? `, and it renews ${day(renews.renews_on)}` : '') : null] })),
       guard ? h('p', { class: 'notice warn' }, h('strong', null, 'Cancel one of these, not both.'),
         ` ${nm(guard.item)} is your only other route to ${listText(svcNames)}${renews ? `, and it renews ${day(renews.renews_on)}` : ''}.`) : null);
   });
@@ -1016,10 +1018,10 @@ screens.ripple = async () => {
       .map((id) => best.kept_to_avoid_losing.find((k) => k.item === id)).filter(Boolean);
     const usedLost = rip.lost.filter((x) => x.you_use);
     const tips = [
-      kept && `Best setup keeps ${nm(item)}: ${keepWhy(kept.why)}.`,
+      kept && (/^your only /.test(kept.why) ? `Best setup keeps ${nm(item)}. It's ${plain(kept.why)}.` : `Best setup keeps ${nm(item)}: ${keepWhy(kept.why)}.`),
       usedLost.length && `You use ${listText(usedLost.map((x) => `${shortName(x.name)} ${x.you_use}`))}, and ${usedLost.length > 1 ? 'they go' : 'it goes'} with ${nm(item)}.`,
       drop && drop.replace.length && `${cap(drop.replace.map((r) => plain(r.text)).join('; '))}, so ${nm(item)} saves ${money(drop.saving)}/yr.`,
-      ...[...new Map(guards.map((g) => [g.item, g])).values()].map((g) => `Keep ${nm(g.item)}: ${keepWhy(g.why)}.`),
+      ...[...new Map(guards.map((g) => [g.item, g])).values()].map((g) => keepLine(nm(g.item), g.why)),
       !drop && !kept && best.drop.length && `Best setup (${GOALS[best.goal]}) drops ${listText(best.drop.map((d) => shortName(d.name)))} instead.`,
     ].filter(Boolean);
     const lostCard = (x) => h('div', { class: 'tile tile-lost' }, h('span', { class: 'tile-name' }, shortName(x.name)),
@@ -1160,13 +1162,17 @@ screens.trip = async () => {
   ];
 };
 
-/* Intake. The browser has no model, so it can't read arbitrary text: for the sample guide only, the extraction below
-   is fixed (what Ember extracts from that sentence). Everything after it is the real API: propose_perks validates and
-   asks, confirm_perks writes only after "Save to my graph". */
+/* Intake. Without a model the browser can't read arbitrary text: for the sample guide only, the extraction below is
+   fixed (what Ember extracts from that sentence). With a model (ember_status.llm, live server only), "Paste your own"
+   sends the text to POST ember_extract, which returns propose_perks' answer. Either way propose_perks validates and
+   asks, and confirm_perks writes only after "Save to my graph". */
+const MAX_PASTE = 20000;
 const SAMPLE_EXTRACTION = (text) => [{ type: 'Service', name: 'Gym membership at partner gyms', from: 'northwind_labs', category: 'gym', quote: text }];
 const emberBubble = (...kids) => h('div', { class: 'ember-say' }, h('span', { class: 'orb-sm', 'aria-hidden': 'true' }), h('div', { class: 'bubble-ember' }, kids));
 screens.intake = async () => {
-  if (PERSON !== 'alex') {
+  await loadEmberStatus();
+  const live = !STATIC && EMBER && EMBER.llm;
+  if (PERSON !== 'alex' && !live) {
     return [head('Add a benefits guide', h('h1', { class: 'h1' }, 'Paste it. Ember finds the overlaps.'),
       h('p', { class: 'lede' }, `The web demo's sample guide is from Northwind Labs, Alex's synthetic employer, so this screen runs on Alex's graph. ${shortName(me().name)} has no employer in the demo.`)),
       h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn', onclick: () => setPerson('alex') }, 'Switch to Alex'))];
@@ -1174,6 +1180,11 @@ screens.intake = async () => {
   const [sample, before] = await Promise.all([api('sample_guide'), api('duplicates')]);
   const area = h('textarea', { id: 'guide', rows: '7', class: 'guide' });
   area.value = sample.text;
+  const own = h('textarea', { id: 'own-guide', rows: '9', class: 'guide', maxlength: String(MAX_PASTE),
+    placeholder: 'Paste a benefits guide, plan page or welcome email.' });
+  const count = h('span', { class: 'fine', 'aria-live': 'polite' }, `0 / ${MAX_PASTE.toLocaleString('en-US')} characters`);
+  own.addEventListener('input', () => { count.textContent = `${own.value.length.toLocaleString('en-US')} / ${MAX_PASTE.toLocaleString('en-US')} characters`; });
+  const ownBtn = h('button', { type: 'button', class: 'btn', onclick: readOwn }, 'Ask Ember to read it');
   const flow = h('section', { 'aria-label': 'Ember', class: 'intake-flow', 'aria-live': 'polite' },
     h('div', { class: 'notice' }, "Ember's questions and the preview appear here."));
   let items = null, first = null;
@@ -1198,6 +1209,70 @@ screens.intake = async () => {
       h('div', { class: 'actions indent' },
         h('button', { type: 'button', class: 'btn', onclick: () => yes(q) }, "Yes, it's a partner gym"),
         h('button', { type: 'button', class: 'btn ghost', onclick: () => preview(first, it, null) }, 'No')));
+  }
+  /* Live Intake: the model lists perks with the sentence each came from; the server drops any whose sentence isn't in
+     the text, then proposes the rest (nothing is saved). Questions first, one at a time, then the preview. */
+  async function readOwn() {
+    const text = own.value.trim();
+    if (!text) return say(emberBubble('Paste some text first.'));
+    ownBtn.disabled = true;
+    say(h('div', { class: 'ember-say' }, h('span', { class: 'orb-sm', 'aria-hidden': 'true' }),
+      h('div', { class: 'bubble-ember loading-bubble' }, h('p', null, 'Ember is reading it…'))));
+    let out;
+    try { out = await post('ember_extract', { person: PERSON, text }); } catch (e) { ownBtn.disabled = false; return fail(e); }
+    ownBtn.disabled = false;
+    const notes = droppedNotes(out);
+    if (!out.items.length) {
+      return say(emberBubble("I didn't find any perks from your cards, plans or employer in that text."), notes);
+    }
+    if (!out.ok) return say(h('p', { class: 'notice warn' }, (out.proposal && out.proposal.errors || ['Ember could not propose these.']).join(' ')), notes);
+    const pending = [...(out.proposal.questions || [])];
+    const items = out.items.map((it) => ({ ...it }));
+    let linked = false;
+    const next = async () => {
+      const q = pending.shift();
+      if (!q) {
+        if (!linked) return previewMany(out.proposal, items, notes);
+        let p;
+        try { p = await post('propose_perks', { items, person: PERSON }); } catch (e) { return fail(e); }
+        if (!p.ok) return say(h('p', { class: 'notice warn' }, p.errors.join(' ')), notes);
+        return previewMany(p, items, notes);
+      }
+      const it = items[q.item - 1];
+      say(emberBubble(`I found ${it.name} from ${nm(it.from)}. `,
+          q.you_pay_for_it ? `You already pay for ${shortName(q.existing_name)}. ` : `You already use ${shortName(q.existing_name)}. `,
+          h('strong', null, `Is your current ${shortName(q.existing_name)} the same as this ${it.name.toLowerCase()}?`)),
+        h('div', { class: 'actions indent' },
+          h('button', { type: 'button', class: 'btn', onclick: () => { it.id = q.existing_id; linked = true; next(); } }, "Yes, it's the same"),
+          h('button', { type: 'button', class: 'btn ghost', onclick: next }, 'No')));
+    };
+    next();
+  }
+  function droppedNotes(out) {
+    const lines = [];
+    const n = out.dropped_no_quote.length;
+    if (n) lines.push(`${plural(n, 'item')} dropped: no matching sentence in your text.`);
+    for (const d of out.dropped_invalid) lines.push(`Dropped ${d.name}: ${d.reason}`);
+    if (out.dropped_over_limit) lines.push(`${plural(out.dropped_over_limit, 'more item')} not read: Ember lists at most 30 at a time.`);
+    return lines.length ? h('ul', { class: 'fine warn-list' }, lines.map((l) => h('li', null, l))) : null;
+  }
+  function previewMany(p, items, notes) {
+    say(h('div', { class: 'card lg proposal' },
+      h('div', { class: 'label with-dot' }, h('span', { class: 'dot', 'aria-hidden': 'true' }), 'Proposed by Ember · not saved yet'),
+      h('div', { class: 'name strong-lg' }, `${plural(items.length, 'perk')} from the text you pasted`),
+      h('ul', { class: 'proposed-items' }, items.map((it) => h('li', null,
+        h('strong', null, it.name), ` · ${it.type.toLowerCase()} from ${nm(it.from)}`,
+        it.amount ? ` · ${money(it.amount)}${it.period ? ' ' + (PERIOD_WORD[it.period] ? 'per ' + PERIOD_WORD[it.period] : it.period) : ''}` : '',
+        it.coverage ? ` · ${it.coverage === 'dispatch_only' ? 'dispatch only, you pay' : it.coverage}` : '',
+        h('p', { class: 'fine quote' }, `"${it.quote}"`)))),
+      h('h3', { class: 'label sm' }, 'What would be added'),
+      h('ul', { class: 'preview' }, p.preview.map((l) => h('li', null, l))),
+      p.warnings.length ? h('ul', { class: 'fine warn-list' }, p.warnings.map((w) => h('li', null, w))) : null,
+      notes,
+      h('p', { class: 'fine' }, 'Saving writes these perks to graph.rl with source=user and to private/user_perks.yaml on this computer. make reset removes them.'),
+      h('div', { class: 'actions' },
+        h('button', { type: 'button', class: 'btn', onclick: () => save(p) }, 'Save to my graph'),
+        h('button', { type: 'button', class: 'btn ghost', onclick: () => say(h('div', { class: 'notice' }, 'Not saved. Nothing changed in your graph.')) }, 'Not now'))));
   }
   async function yes(q) {
     const it = { ...items[0], id: q.existing_id };
@@ -1239,14 +1314,20 @@ screens.intake = async () => {
       c.warning ? h('p', { class: 'notice warn' }, c.warning) : null,
       h('a', { class: 'link-btn', href: '#/duplicates' }, 'See all duplicates')));
   }
+  const ownCard = live ? h('section', { 'aria-labelledby': 'own-label', class: 'card lg intake-card' },
+    h('label', { id: 'own-label', for: 'own-guide', class: 'name' }, 'Paste your own'), own,
+    h('div', { class: 'actions' }, ownBtn, count),
+    h('p', { class: 'fine' }, `Ember sends the text you paste to Anthropic (${EMBER.model}) to read it, with the ids of ${shortName(me().name)}'s products and employer. Nothing is saved until you click Save to my graph.`)) : null;
+  const sampleCard = PERSON === 'alex' ? h('section', { 'aria-labelledby': 'paste-label', class: 'card lg intake-card' },
+    h('label', { id: 'paste-label', for: 'guide', class: 'name' }, 'Your benefits guide'), area, readBtn,
+    h('p', { class: 'fine' }, `Demo text from ${sample.file}: Northwind Labs is a synthetic employer.`)) : null;
   return [
     head('Add a benefits guide', h('h1', { class: 'h1' }, 'Paste it. Ember finds the overlaps.'),
       h('p', { class: 'lede' }, 'Ember reads the text and proposes perks for your graph. Nothing is saved until you say yes, and it stays in a private file on this computer.'),
-      h('p', { class: 'notice' }, 'In the web demo, the sample text is pre-read. Ember in Claude Code reads any guide.')),
+      h('p', { class: 'notice' }, live ? 'Try the sample, or paste your own: Ember reads it with the model.'
+        : 'In the web demo, the sample text is pre-read. Ember in Claude Code reads any guide.')),
     h('div', { class: 'cols' },
-      h('section', { 'aria-labelledby': 'paste-label', class: 'card lg main-col' },
-        h('label', { id: 'paste-label', for: 'guide', class: 'name' }, 'Your benefits guide'), area, readBtn,
-        h('p', { class: 'fine' }, `Demo text from ${sample.file}: Northwind Labs is a synthetic employer.`)),
+      h('div', { class: 'main-col stack-md' }, sampleCard, ownCard),
       flow),
   ];
 };

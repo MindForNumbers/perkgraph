@@ -82,7 +82,7 @@ def test_q4_keeps_only_real_coverage(conn):
     b = core.best_setup(conn, person="taylor")
     assert b["drop"] == [] and b["annual_saving"] == 0
     assert {"item": "aaa_plus", "name": "AAA Plus", "score": -99.99,
-            "why": "your only roadside coverage that pays: your cards only dispatch"} in b["kept_to_avoid_losing"]
+            "why": "your only roadside coverage that pays; your cards only dispatch"} in b["kept_to_avoid_losing"]
     assert core.summary(conn, person="taylor")["headline"] == "Save $0/yr · Use $495 by Dec 31"
 
 

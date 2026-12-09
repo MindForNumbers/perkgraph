@@ -135,8 +135,8 @@ def make_http(worker: Worker, port: int, web: Path = WEB) -> ThreadingHTTPServer
             name = path.removeprefix("/api/")
             if name == "ember_status":                    # optional model chat (server/ember_llm.py): never the key
                 return self._send(200, ember_llm.status())
-            if name == "ember_chat":
-                return self._ember_chat(kwargs)
+            if name in ("ember_chat", "ember_extract"):
+                return self._ember(name, kwargs)
             if not path.startswith("/api/") or name not in api.REGISTRY:
                 return self._send(404, {"error": f"unknown endpoint {path}"})
             try:
@@ -151,21 +151,27 @@ def make_http(worker: Worker, port: int, web: Path = WEB) -> ThreadingHTTPServer
                 sys.stderr.write(f"http: /api/{name} failed: {type(e).__name__}: {e}\n")
                 self._send(500, {"error": f"{type(e).__name__}: {e}"})
 
-        def _ember_chat(self, body: dict) -> None:
+        def _ember(self, name: str, body: dict) -> None:
+            """ember_chat {person, messages}: a follow-up answer. ember_extract {person, text}: live Intake, which
+            proposes perks from pasted text and writes nothing (confirm_perks saves, after the person's click)."""
             if self.command != "POST":
-                return self._send(405, {"error": "POST {person, messages} to /api/ember_chat"})
+                what = "{person, messages}" if name == "ember_chat" else "{person, text}"
+                return self._send(405, {"error": f"POST {what} to /api/{name}"})
             if not ember_llm.status()["llm"]:
                 return self._send(503, {"error": "Ember chat is off: run make serve with ANTHROPIC_API_KEY set."})
             person = body.get("person") or core.me()
+            call = lambda n, timeout, **kw: worker.submit(n, **kw).result(timeout)   # noqa: E731
             try:
-                out = ember_llm.chat(person, body.get("messages"), instructions=INSTRUCTIONS,
-                                     call=lambda n, timeout, **kw: worker.submit(n, **kw).result(timeout))
+                if name == "ember_chat":
+                    out = ember_llm.chat(person, body.get("messages"), instructions=INSTRUCTIONS, call=call)
+                else:
+                    out = ember_llm.extract(person, body.get("text"), call=call)
             except ember_llm.ChatError as e:
                 return self._send(e.status, {"error": str(e)})
             except (BrokenPipeError, ConnectionResetError):
                 return
             except Exception as e:                        # noqa: BLE001  never a stack trace to the page
-                sys.stderr.write(f"http: /api/ember_chat failed: {type(e).__name__}\n")
+                sys.stderr.write(f"http: /api/{name} failed: {type(e).__name__}\n")
                 return self._send(502, {"error": ember_llm.CANT_REACH})
             self._send(200, out)
 

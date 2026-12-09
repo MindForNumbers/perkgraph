@@ -30,7 +30,7 @@ The `relate` CLI is optional (only for the direct Cypher queries below and `make
 | --- | --- |
 | Relate smoke tests (`make smoke`) | done: all pass on Relate 1.5.0, see `docs/smoke-test-results.md` |
 | Curated providers (`data/providers/`, 12 files) | Chase Sapphire Reserve, Amex Platinum, other cards, Verizon perks, Apple One, Disney bundles, direct streaming, memberships, AAA (Classic / Plus / Premier, from AAA Mountain West Group's pages; prices vary by club and ZIP), Kaiser, San José library, synthetic employer |
-| Importer (`make graph` → `graph.rl`) | done: 225 nodes, 426 relationships (3 synthetic demo people) |
+| Importer (`make graph` → `graph.rl`) | done: 240 nodes, 452 relationships (3 synthetic demo people; AAA added Dec 8) |
 | Queries 1–9 + tests (`make test`) | done: duplicates, use it or lose it, cancel ripple, best setup, am I covered, product value, keep or cancel, what-if, life event |
 | Server: one worker thread + queue, HTTP JSON, MCP stdio tools, Intake (`make serve`, `make demo`) | done |
 | Web page (`web/`, served by `make serve` at `/`; `make export` → static `dist/`; `make pages` → `gh-pages`) | done: Home (with What if…), Full plan, onboarding tour, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple, Hawaii trip, Add a benefits guide, Ember side panel |
@@ -251,15 +251,29 @@ PerkGraph's read-only tools on `graph.rl`, and each answer shows which tools it 
   amounts can be in those tool results.
 - **What the model can do:** only read: summary, my_perks, duplicates, expiring, cancel_ripple, best_setup,
   am_i_covered, product_value, keep_or_cancel, what_if, what_if_summary, plan_event (an existing event only),
-  weekly_brief and run_cypher (always rolled back). Intake, log_usage and creating events stay in Claude Code over MCP.
+  weekly_brief and run_cypher (always rolled back). log_usage and creating events stay in Claude Code over MCP; Intake
+  from the page is the separate, propose-only reader below.
   At most 6 tool rounds and 1,024 output tokens per answer, the last 10 messages, 60 s per question; the server binds
   to 127.0.0.1 only.
 - **Without a key** nothing changes: the core app, `make test`, the MCP tools and the static site (`make export`, which
   never calls the model) need no key. The panel then says "Run make serve with ANTHROPIC_API_KEY set to chat with Ember
   here."
 
-Code: `server/ember_llm.py` (tool loop, official `anthropic` Python SDK), `/api/ember_status` and `/api/ember_chat`
-in `server/main.py`; tests with a faked client in `tests/test_ember_llm.py`.
+**Live Intake ("Paste your own" on Add a benefits guide, only with a key):**
+- **What is sent to Anthropic:** the text you paste (at most 20,000 characters) and the ids and names of the demo
+  person's products and employer, so the model can say where each perk comes from. Don't paste anything you wouldn't
+  send to the Claude API.
+- The model returns perks as JSON (structured output) in the `propose_perks` item shape, each with the exact sentence
+  it came from. It is offered no tools at all, so it can't save anything. The server drops items whose sentence isn't
+  in your text ("2 items dropped: no matching sentence") and items `propose_perks` rejects (with the reason), keeps at
+  most 30, and then calls `propose_perks` itself: a preview, nothing written.
+- Ember's questions come first ("Is your current gym the same as …?"), then the preview: each perk with its sentence,
+  what would be added, warnings. Only **Save to my graph** writes, through `confirm_perks`: to `graph.rl` with
+  source=user and to `private/user_perks.yaml` (gitignored); `make reset` removes them. Then the new duplicates show.
+
+Code: `server/ember_llm.py` (tool loop and `extract`, official `anthropic` Python SDK), `/api/ember_status`,
+`/api/ember_chat` and `/api/ember_extract` in `server/main.py`; tests with a faked client in `tests/test_ember_llm.py`
+and `tests/test_ember_extract.py`.
 
 ## Relate version
 

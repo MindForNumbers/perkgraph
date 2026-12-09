@@ -323,12 +323,12 @@ def _band(fee) -> float:
 
 
 def _kept_coverage(x: dict, rows: list[dict], removed) -> dict:
-    """'your only roadside coverage that pays: your cards only dispatch'."""
+    """'your only roadside coverage that pays; your cards only dispatch' (the page: "Keep AAA Plus. It's …")."""
     whys = []
     for c in only_coverage(rows, Routes(rows, removed))[x["item"]]:
         who = "your cards" if c["dispatch_cards"] else listing(c["dispatch"]) if c["dispatch"] else ""
-        whys.append(_only_label(c) + (f": {who} only dispatch" if who else ""))
-    return {"item": x["item"], "name": x["name"], "score": x["score"], "why": "; ".join(whys)}
+        whys.append(_only_label(c) + (f"; {who} only dispatch" if who else ""))
+    return {"item": x["item"], "name": x["name"], "score": x["score"], "why": ". It's also ".join(whys)}
 
 
 def best_setup(conn, goal: str | None = None, person: str | None = None, on: date | None = None) -> dict:
