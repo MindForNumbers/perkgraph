@@ -57,6 +57,7 @@ save_per_year: number (647.88)
 goal: string ("save_most")
 use_amount: number (2230)
 use_by: string ("2026-12-31")
+today: string ("2026-12-05")   # Dec 9: the demo today; the headline adds use_by's year when it differs ("by Dec 31, 2029")
 informational: string ("Not financial advice.")
 # Dec 9. With nothing to save the headline is only "Use $495 by Dec 31" (Taylor); "Save $0/yr" only when nothing is at stake either.
 save_breakdown:            # how save_per_year splits; paid_twice + barely_used - replacements == save_per_year

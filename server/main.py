@@ -62,15 +62,15 @@ class Worker:
                     conn.autocommit = True
                     fut.set_exception(e)
 
-    def submit(self, name: str, **kwargs) -> concurrent.futures.Future:
+    def submit(self, name: str, /, **kwargs) -> concurrent.futures.Future:
         fut: concurrent.futures.Future = concurrent.futures.Future()
         self.q.put((name, kwargs, fut))
         return fut
 
-    def call(self, name: str, **kwargs):
+    def call(self, name: str, /, **kwargs):          # positional-only, as api.call
         return self.submit(name, **kwargs).result()
 
-    async def acall(self, name: str, **kwargs):
+    async def acall(self, name: str, /, **kwargs):
         return await asyncio.wrap_future(self.submit(name, **kwargs))
 
     def stop(self) -> None:
@@ -141,6 +141,8 @@ def make_http(worker: Worker, port: int, web: Path = WEB) -> ThreadingHTTPServer
                 return self._ember(name, kwargs)
             if not path.startswith("/api/") or name not in api.REGISTRY:
                 return self._send(404, {"error": f"unknown endpoint {path}"})
+            if name in api.WRITES and self.command != "POST":
+                return self._send(405, {"error": f"{name} writes: POST a JSON body to /api/{name}"})
             try:
                 self._send(200, worker.call(name, **kwargs))
             except (BrokenPipeError, ConnectionResetError):  # the client went away: nothing to answer

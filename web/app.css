@@ -519,3 +519,36 @@ body.static .static-note { display: block; }
 .tour-map-link .strong-sm { text-decoration: underline; text-underline-offset: 2px; }
 
 .wi-big.save { color: var(--save); } .wi-big.worse { color: var(--bad); }
+
+/* Build your setup (#/setup) */
+.home-actions { gap: 8px 16px; align-items: center; }
+.setup-search { max-width: 420px; }
+.setup-groups { display: flex; flex-direction: column; gap: 18px; }
+.setup-group { border: 0; padding: 0; margin: 0; }
+.setup-group legend { margin-bottom: 6px; }
+.setup-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 16px; }
+.setup-row { min-width: 0; }
+.setup-pick { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: 10px; cursor: pointer; }
+.setup-pick:hover { background: var(--surface2); }
+.setup-pick input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--save); }
+.setup-pick-name { flex: 1; min-width: 0; font-size: 14px; }
+.setup-price { flex: none; white-space: nowrap; }
+.setup-pick.sub { padding-left: 14px; }
+.setup-extra:empty { display: none; }
+.setup-extra { margin: 2px 0 8px 28px; padding-left: 10px; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+.setup-sub { border: 0; padding: 0; margin: 0; }
+.setup-sub legend { margin-bottom: 4px; }
+.setup-use { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 6px 0; border-top: 1px solid var(--border); }
+.setup-use:first-child { border-top: 0; }
+.setup-use-name { min-width: 180px; flex: 1; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg-opt { position: relative; display: inline-flex; }
+.seg-opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg-opt span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); font-size: 14px; }
+.seg-opt input:checked + span { background: var(--ink); color: var(--paper); border-color: transparent; }
+.seg-opt input:focus-visible + span { outline: 2px solid var(--save); outline-offset: 2px; }
+.setup-lines { margin: 0; padding-left: 18px; }
+.setup-name input { max-width: 280px; }
+.setup-input { flex: none; width: 100%; height: 44px; }
+.card[hidden], .setup-group[hidden], .setup-row[hidden] { display: none; }
+@media (max-width: 480px) { .seg { gap: 4px; } .seg-opt span { padding: 0 9px; font-size: 13px; } }

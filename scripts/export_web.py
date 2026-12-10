@@ -3,7 +3,13 @@
 dist/ then works as a static site (e.g. GitHub Pages): web/app.js falls back to data/<key>.json when /api is not
 reachable, and Intake shows its flow read-only. Keys match apiKey() in web/app.js: name, or name__k-v_k2-v2.
 Reads a temporary copy of graph.rl, so the committed store is never opened for writing. Run it while no server
-holds graph.rl. Informational, not financial advice.
+holds graph.rl. Synthetic people only: every Person that isn't synthetic (your own setup, 'you') is deleted from the
+copy before anything is read, so no response can include it.
+
+    python scripts/export_web.py                 # make export
+    python scripts/export_web.py --check-public  # make pages: exit 1 if graph.rl holds any source='user' data
+
+Informational, not financial advice.
 """
 from __future__ import annotations
 
@@ -30,10 +36,10 @@ RIPPLE_ITEMS = {                                              # web/app.js RIPPL
 }
 RIPPLE_KINDS = {"credit_card", "membership"}                  # web/app.js RIPPLE_KINDS: held cards and memberships too
 PROTECTION_KINDS = ["rental_car", "phone", "travel", "purchase", "extended_warranty", "roadside"]
-NO_PERSON = {"people", "query_text", "sample_guide", "whatif_examples"}           # web/app.js NO_PERSON
+NO_PERSON = {"people", "query_text", "sample_guide", "setup_catalog", "whatif_examples"}           # web/app.js NO_PERSON
 
-# Live only (Home's "Try your own" results): never exported; the static copy shows "Run locally to try your own."
-LIVE_ONLY = {"what_if_summary"}
+# Live only (Home's "Try your own" results, Build your setup): never exported; the static copy says "Run locally".
+LIVE_ONLY = {"what_if_summary", "setup_catalog"}   # setup_catalog: Build your setup is live only
 
 # Every GET the screens make for one person: (name, params)
 GETS: list[tuple[str, dict]] = [
@@ -51,7 +57,42 @@ def key(name: str, params: dict) -> str:
     return name + ("__" + "_".join(f"{k}-{v}" for k, v in params.items()) if params else "")
 
 
+USER_LABELS = "Person|Provider|Product|Bundle|Service|Credit|Stipend|Protection|Discount|Category|Usage|LifeEvent"
+
+
+def strip_private_people(conn) -> list[str]:
+    """Delete every Person that isn't synthetic (and the Usage rows it logged) from this connection's store: the
+    export's temporary copy, never graph.rl. Returns the ids removed."""
+    ids = [r["id"] for r in conn.execute("MATCH (p:Person) WHERE coalesce(p.synthetic, true) = false "
+                                         "OR p.source = 'user' RETURN p.id AS id LIMIT 50")]
+    for pid in ids:
+        conn.execute("MATCH (:Person {id: $p})-[:LOGGED]->(u:Usage) DETACH DELETE u", {"p": pid})
+        conn.execute("MATCH (p:Person {id: $p}) DETACH DELETE p", {"p": pid})
+    conn.commit()
+    return ids
+
+
+def user_data(conn) -> dict:
+    """How many nodes and edges in the store carry source='user' (Intake perks, your setup)."""
+    nodes = conn.execute(f"MATCH (n:{USER_LABELS}) WHERE n.source = 'user' RETURN count(n) AS n").single()["n"]
+    rels = conn.execute(f"MATCH (:{USER_LABELS})-[r]->(:{USER_LABELS}) WHERE r.source = 'user' "
+                        "RETURN count(r) AS n").single()["n"]
+    return {"nodes": nodes, "edges": rels}
+
+
+def check_public() -> int:
+    with relate.connect(str(core.GRAPH), read_only=True) as conn:
+        u = user_data(conn)
+    if u["nodes"] or u["edges"]:
+        print(f"graph.rl holds your own data ({u['nodes']} nodes, {u['edges']} edges with source='user': Intake perks or "
+              "Build your setup). Run make reset before publishing.", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main() -> int:
+    if "--check-public" in sys.argv[1:]:
+        return check_public()
     out = WEB / "data"
     if out.exists():
         shutil.rmtree(out)
@@ -60,13 +101,18 @@ def main() -> int:
         db = Path(tmp) / "graph.rl"
         shutil.copy(core.GRAPH, db)
         with relate.connect(str(db)) as conn:
+            conn.autocommit = False
+            gone = strip_private_people(conn)
+            conn.autocommit = True
+            if gone:
+                print(f"left out of the export (not synthetic): {', '.join(gone)}")
             written = {}
             def save(name, params, body):
                 k = key(name, params)
                 (out / f"{k}.json").write_text(json.dumps(body, indent=1))
                 written[k] = True
             default = core.me()
-            people = [p["id"] for p in api.call(conn, "people")["people"]]
+            people = [p["id"] for p in api.call(conn, "people")["people"] if p["synthetic"]]
             for who in people:
                 # the default person's calls carry no person (web/app.js api()); the others end in person-<id>
                 P = {} if who == default else {"person": who}
@@ -102,7 +148,8 @@ def main() -> int:
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(WEB, DIST)
-    print(f"wrote {len(written)} responses to {out.relative_to(ROOT)}/ and copied web/ to dist/ (demo today {today})")
+    print(f"wrote {len(written)} responses to {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}/ and copied "
+          f"web/ to dist/ (demo today {today})")
     return 0
 
 

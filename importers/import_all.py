@@ -4,7 +4,7 @@
     python importers/import_all.py --out graph.rl [--user-perks private/user_perks.yaml]
 
 private/user_perks.yaml is gitignored: the perks the person confirmed through Ember Intake (confirm_perks appends
-each proposal's nodes and links). They are replayed with source='user', so a rebuild keeps them. A user node whose id
+each proposal's nodes and links) and, under `setup:`, their own setup from Build your setup (the 'you' person). They are replayed with source='user', so a rebuild keeps them. A user node whose id
 now belongs to curated data, or a link whose endpoint no longer exists, is skipped with a warning.
 
 Follows the Graph model in docs/perkgraph-spec.md. Every node is written with MERGE on `id` and gets a
@@ -33,6 +33,9 @@ PERSONAS = ROOT / "data" / "personas"         # one synthetic demo person per fi
 USER_PERKS = Path(os.environ.get("PERKGRAPH_USER_PERKS") or ROOT / "private" / "user_perks.yaml")
 USER_LABELS = {"Service", "Stipend", "Credit", "Discount", "Protection", "Category"}
 USER_RELS = {"PROVIDES", "INCLUDES", "IN_CATEGORY", "APPLIES_TO", "REQUIRES"}
+# Build your setup (server/setup.py): the 'you' person and its usage rows, and the edges from them
+SETUP_LABELS = {"Person", "Usage"}
+SETUP_RELS = {"HAS", "PAYS_FOR", "CHOSE", "WORKS_AT", "USES", "ACTIVATED", "LOGGED", "OF"}
 
 
 def clean(d: dict, drop: tuple[str, ...] = ()) -> dict:
@@ -251,6 +254,22 @@ def load_user_perks(g: Graph, path: Path) -> int:
                 continue
             g.rel(op["type"], la, a, lb, b, dict(op.get("props") or {}), "user")
             applied += 1
+    setup = doc.get("setup") or {}
+    curated_people = {nid for (label, nid) in curated if label == "Person"}
+    for op in setup.get("ops") or []:                  # nodes come first in the saved ops
+        if op.get("op") == "node":
+            if op["label"] not in SETUP_LABELS or (op["label"] == "Person" and op["id"] in curated_people):
+                print(f"  your setup: skipping {op['label']} {op['id']}", file=sys.stderr)
+                continue
+            g.node(op["label"], op["id"], dict(op.get("props") or {}), "user")
+        else:
+            (la, a), (lb, b) = op["from"], op["to"]
+            if op["type"] not in SETUP_RELS or (la, a) not in g.defs or (lb, b) not in g.defs:
+                print(f"  your setup: skipping {la} {a} -[{op['type']}]-> {lb} {b}: unknown endpoint or type",
+                      file=sys.stderr)
+                continue
+            g.rel(op["type"], la, a, lb, b, dict(op.get("props") or {}), "user")
+        applied += 1
     return applied
 
 

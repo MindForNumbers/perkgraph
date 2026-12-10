@@ -24,7 +24,7 @@ from pathlib import Path
 
 import yaml
 
-from server import core
+from server import core, setup
 
 # ---------------------------------------------------------------------------------------------------------------------
 # JSON
@@ -713,9 +713,11 @@ class UnknownPerson(ValueError):
 
 
 def people(conn) -> dict:
-    """{people: [{id, name, role, synthetic, is_me}]}: the default person (is_me) first, then by name."""
+    """{people: [{id, name, role, synthetic, is_me}]}: your own setup ('you') first when there is one, then the
+    default person (is_me), then by name."""
     rows = conn.execute("MATCH (p:Person) RETURN p.id AS id, p.name AS name, p.role AS role, "
-                        "p.synthetic AS synthetic, coalesce(p.is_me, false) AS is_me ORDER BY is_me DESC, name LIMIT 50")
+                        "coalesce(p.synthetic, true) AS synthetic, coalesce(p.is_me, false) AS is_me "
+                        "ORDER BY p.id = 'you' DESC, is_me DESC, name LIMIT 50")
     return {"people": [dict(r) for r in rows]}
 
 
@@ -774,7 +776,8 @@ REGISTRY = {
                         "Page adapter: what_if condensed (cost per year, what you'd lose with usage, new overlaps)."),
     "whatif_examples": (whatif_examples, "Page adapter: Home's three what-if examples, computed by what_if."),
     "holdings": (holdings, "Page adapter: what the person holds or pays for, and the products they could add."),
-    "people": (people, "Page adapter: the people in the graph (all synthetic demo personas), the default first."),
+    "people": (people, "Page adapter: the people in the graph: your own setup ('you', synthetic: false) when you've "
+                       "saved one, then the synthetic demo personas, the default first."),
     "nodes": (nodes, "Page adapter: name, label, source_url, as_of of every node id that routes refer to, and the "
                      "ADD_ON edge (price, source_url, as_of) of each add-on the person pays for through a product."),
     "graph_view": (graph_view, "The person's own graph (Your graph, #/graph): nodes {id, label, name, kind, held, "
@@ -782,10 +785,19 @@ REGISTRY = {
                                "sources, then what they include/contain/provide; max 80 nodes. Read-only."),
     "sample_guide": (sample_guide, "Page adapter: the demo benefits guide text (data/demo/northwind-benefits.txt)."),
     "query_text": (query_text, "Page adapter: the Cypher file behind a finding (queries/<file>.cypher)."),
+    "setup_catalog": (lambda conn: setup.setup_catalog(conn),
+                      "Build your setup: what can be picked (cards, phone plan + add-ons, memberships + pick-one "
+                      "perks, streaming and subscriptions with prices, the synthetic employer), from graph.rl."),
+    "setup_person": (lambda conn, name=None, items=None, uses=None, credits=None, dry_run=False:
+                     setup.setup_person(conn, name, items, uses, credits, dry_run),
+                     "Build your setup (POST): add or replace the 'you' person (source='user'); dry_run previews."),
+    "remove_setup": (lambda conn: setup.remove_setup(conn), "Build your setup (POST): delete the 'you' person."),
 }
+# Endpoints that write: the HTTP server takes them by POST only, and they are page tools, never MCP tools.
+WRITES = {"confirm_perks", "log_usage", "setup_person", "remove_setup"}   # plan_event too creates, but its read form is a GET
 
 
-def call(conn, name: str, **kwargs):
+def call(conn, name: str, /, **kwargs):          # positional-only: `name` is free as a parameter (setup_person)
     fn, _ = REGISTRY[name]
     if kwargs.get("person") is not None:          # every read takes an optional person (default: core.me())
         if not list(conn.execute("MATCH (p:Person {id: $id}) RETURN p.id AS id LIMIT 1", {"id": kwargs["person"]})):

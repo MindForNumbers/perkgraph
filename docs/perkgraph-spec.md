@@ -107,6 +107,10 @@ Priority Pass (Chase, Amex, Venture X), cell phone protection (Amex, Venture X, 
 - The user's own data is only WHICH products they hold (no account numbers, no balances, no personal identifiers).
   Demo uses a synthetic persona, labeled as demo data. Employer packages are synthetic unless the user pastes their own
   benefits guide (stays local).
+- Build your setup (live only) adds a real person, `(:Person {id: 'you', synthetic: false, source: 'user'})`, from the
+  same kind of data: which products, how often each service is used (a frequency word), and a rough share (none / some
+  / all) of yearly credits. The optional name is a nickname (≤30 letters), not an identifier. It stays in graph.rl and
+  `private/user_perks.yaml`. It is never exported or published (see "Build your setup").
 - Not financial advice: findings are informational; README + UI say so.
 - Community Stacks in the demo are seed EXAMPLES written by us, labeled "Example stack" in data and UI, never presented
   as real users or testimonials. No referral links. A shared Stack holds products and tips only, no personal data.
@@ -486,6 +490,94 @@ Screens (priority):
 - SHOULD: What-if (before/after), Weekly brief, Your perks (grouped by source),
   "Am I covered?" checker, Your perk year (Wrapped).
 - COULD: Stacks feed (example stacks, match %, "Try on my graph"), Product value vs fee chart. (Graph visualization: built Dec 9 as Your graph.)
+
+## Build your setup (Dec 9; live only)
+A real person enters their own setup and gets every screen for themselves. `#/setup`, sidebar "Build your setup",
+and Home's "Use your own setup" (or "Switch to your setup" once saved). The static copy shows the screen with "Run
+locally to build your own (make serve)" and nothing to fill in.
+
+Flow (one screen, four numbered parts; each appears as the one before it has an answer):
+1. **Pick what you have.** A searchable checklist from `api.setup_catalog()`, built from graph.rl. Groups:
+   - **Cards:** Product kind `credit_card`.
+   - **Phone plan:** `phone_plan`, one at most. Under the plan, "Which add-ons did you take?" lists its ADD_ON
+     targets with their monthly price.
+   - **Memberships & plans:** `membership`, `health_plan`, `library_card`. A pick-one perk (INCLUDES
+     `choice_group`, e.g. Walmart+) asks "Which did you choose?". A product's own ADD_ONs (Prime Video Ultra) are
+     asked the same way as the plan's.
+   - **Streaming & subscriptions:** Bundles with a `monthly_price`, and Services with `retail_monthly` /
+     `retail_annual`. The price comes from the data and is shown.
+   - **Employer:** Provider kind `employer`; only the synthetic Northwind Labs, labelled synthetic.
+
+   Synthetic products and services are left out, except the employer.
+2. **How often do you use these?** One row for each service your picks give you (INCLUDES, CONTAINS, PROVIDES, the
+   chosen pick only, plus each direct subscription): daily / weekly / monthly / rarely / never. A blank row means no
+   USES edge (counts as not used).
+3. **Used any of it this year?** (optional). Only for credits and stipends with `period: annual` and an amount:
+   none / some / all, plus "not activated yet" when the credit needs activation.
+4. **Preview, then save.** `setup_person(..., dry_run=true)` returns "PerkGraph will add you with N products, M
+   services, K usage answers" and the lines it would write. "Save my setup" calls it for real.
+
+Write: `api.setup_person(name?, items, uses, credits, dry_run=False)`. POST only (the HTTP server refuses GET for
+writes). A page tool: not an MCP tool, so Ember never creates or changes a setup.
+- `items`: product, bundle, service or employer ids, or `{id, add_ons: [target ids], choices: {choice_group:
+  service id}}`.
+- `uses`: `{service id: freq}`.
+- `credits`: `{credit or stipend id: none|some|all|not_activated}`.
+
+Every id is checked against the catalog, and every value against its enum; anything unknown is refused with a
+message and nothing is written. One transaction:
+1. Delete every `source='user'` edge from `(:Person {id:'you'})`, and its `usage:you:*` Usage nodes.
+2. MERGE `Person {id:'you', name: name or 'You', synthetic: false, source: 'user', is_me: false, goal: 'save_most',
+   nudge_style: 'monthly_checkin'}`.
+3. MERGE these edges, all `source='user'`:
+   - HAS → Product (cards, plan, memberships);
+   - PAYS_FOR → Bundle | Service, `{monthly}` from `monthly_price` / `retail_monthly` / `retail_annual/12`;
+   - an add-on: PAYS_FOR `{monthly: ADD_ON monthly_price, via_product, via: 'add_on'}`;
+   - CHOSE `{choice_group, via_product, since: today}`;
+   - WORKS_AT → Provider;
+   - USES `{freq, strength, last_used}`;
+   - ACTIVATED;
+   - LOGGED → Usage `{id: usage:you:<credit>:<year>, period: <year>, used_amount}` -OF-> Credit | Stipend.
+
+The "Use" headline (summary) counts every at-stake item, including a not-activated perk whose period runs past this
+year. `use_by` is the latest of those deadlines, so the headline shows its year when it isn't this year
+("Use $484 by Dec 31, 2029"); summary returns `today` for that.
+
+Usage scale (strength, days before today for `last_used`): daily 8, 1 · weekly 5, 4 · monthly 3, 20 · rarely 1, 100 ·
+never 0, none.
+
+Activation is inferred, never asked:
+- a service that needs activation and that you use (not never) gets ACTIVATED `{via_product}`;
+- a credit answered some, all or none gets ACTIVATED; "not activated yet" doesn't.
+
+Credit amounts: some = half the amount, all = the amount, none = 0.
+
+Re-running replaces your setup. Your setup never touches curated data or the demo people. The same ops (resolved,
+with labels) are kept in `private/user_perks.yaml` under `setup:` (one entry, replaced on each save). The importer
+replays them with `source='user'` on `make graph`, skipping any op whose endpoint no longer exists.
+`api.remove_setup()` (POST, behind a confirm in the page) DETACH DELETEs `you` and its Usage nodes and drops
+`setup:` from the file. `make reset` deletes the file, so it removes the setup too.
+
+After saving:
+- `people` lists You first (`synthetic: false`), and the page picks You by default while it exists. Because the
+  server's default person is still `core.me()` (Alex), the page passes `person=you` explicitly.
+- Every screen already takes `person`.
+- Copy that says "synthetic demo persona" reads "your own setup" for You.
+- Cancel ripple's chips for You: everything you hold or pay for.
+- Your setup has no trip, so the trip link stays hidden.
+- Dates use the demo today (`core.today()`), the same as the rest of the page.
+
+Privacy copy on the screen:
+- It stays in graph.rl (and `private/user_perks.yaml`) on this computer, and nothing is sent anywhere.
+- Ember's model chat is separate and only runs with a key.
+- Only WHICH products you hold, and how often you use them: no account numbers, balances or identifiers. The
+  optional name is a nickname for the switcher.
+
+Export and publish:
+- `make export` exports synthetic people only: it deletes every non-synthetic Person (and its Usage) in its
+  temporary copy of graph.rl before reading, so no response can include `you`.
+- `make pages` refuses while `private/user_perks.yaml` exists (as before). It also refuses when graph.rl holds any
+  `source='user'` node or edge (`scripts/export_web.py --check-public`).
 
 ## Demo persona & story (2-min video)
 Two more synthetic people (Dec 7), only from curated products, each with a real finding: Jordan, a student

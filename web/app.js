@@ -46,13 +46,16 @@ function host(url) {
 
 // ---------------------------------------------------------------------------------------------------------------------
 // API. One fetch per name+params per screen render; `nodes` turns route ids into names, sources and dates.
-/* The demo person whose graph the page shows. Default: the graph's is_me person (Alex). Pick another with the sidebar
-   switcher or ?person=<id> in the URL; the choice is kept for the browser session (sessionStorage, in try/catch). Every
-   API call except the page adapters below carries ?person=<id> when it isn't the default, so the default person's
-   calls (and exported files) are exactly what they were before personas. */
+/* The person whose graph the page shows. Default: your own setup ('you', Build your setup) when there is one, else
+   the graph's is_me person (Alex). Pick another with the sidebar switcher or ?person=<id> in the URL; the choice is
+   kept for the browser session (sessionStorage, in try/catch). Every API call except the page adapters below carries
+   ?person=<id> unless the person is the server's default (API_DEFAULT, is_me), so the default person's calls (and
+   exported files) are exactly what they were before personas. */
 const PERSON_KEY = 'perkgraph.person';
-const NO_PERSON = new Set(['people', 'query_text', 'sample_guide', 'whatif_examples']);
-let PEOPLE = [], DEFAULT_PERSON = 'alex', PERSON = 'alex', personHere = null;
+const NO_PERSON = new Set(['people', 'query_text', 'sample_guide', 'setup_catalog', 'whatif_examples']);
+let PEOPLE = [], DEFAULT_PERSON = 'alex', API_DEFAULT = 'alex', PERSON = 'alex', personHere = null;
+const YOU = 'you';                            // Build your setup's person (live only; never exported)
+const isYou = () => PERSON === YOU;
 function savedPerson() {
   try { return personHere || sessionStorage.getItem(PERSON_KEY); } catch { return personHere; }
 }
@@ -66,13 +69,14 @@ async function loadPeople() {
     try { if ((await fetch('data/meta.json')).ok) goStatic(); } catch { /* no file: live */ }
   }
   PEOPLE = (await api('people')).people;
-  DEFAULT_PERSON = (PEOPLE.find((p) => p.is_me) || PEOPLE[0] || { id: 'alex' }).id;
+  API_DEFAULT = (PEOPLE.find((p) => p.is_me) || PEOPLE[0] || { id: 'alex' }).id;
+  DEFAULT_PERSON = PEOPLE.some((p) => p.id === YOU) ? YOU : API_DEFAULT;
   const ids = PEOPLE.map((p) => p.id);
   const fromUrl = new URLSearchParams(location.search).get('person');
   PERSON = [fromUrl, savedPerson()].find((x) => x && ids.includes(x)) || DEFAULT_PERSON;
 }
-function setPerson(id) {
-  if (id === PERSON || !PEOPLE.some((p) => p.id === id)) return;
+function setPerson(id, { force = false } = {}) {
+  if (!force && (id === PERSON || !PEOPLE.some((p) => p.id === id))) return;
   PERSON = id; savePerson(id);
   const u = new URL(location.href);
   if (id === DEFAULT_PERSON) u.searchParams.delete('person'); else u.searchParams.set('person', id);
@@ -116,7 +120,7 @@ function goStatic() {
   }).catch(() => {});
 }
 async function api(name, params) {
-  if (!NO_PERSON.has(name) && PERSON !== DEFAULT_PERSON) params = { ...params, person: PERSON };   // person last
+  if (!NO_PERSON.has(name) && PERSON !== API_DEFAULT) params = { ...params, person: PERSON };   // person last
   const key = apiKey(name, params);
   if (!cache.has(key)) cache.set(key, fetchApi(name, params, key).catch((e) => { cache.delete(key); throw e; }));
   return cache.get(key);
@@ -145,6 +149,8 @@ const node = (id) => N[id] || { id, name: id };
    (With Ads)"); source lines and Ember's "path behind this" keep the full name (minus our own "(synthetic ...)" tags). */
 const SYNTHETIC_TAG = /\s*\((?:synthetic[^)]*|demo persona)\)\s*$/i;
 const shortName = (name) => String(name || '').replace(SYNTHETIC_TAG, '').replace(/\s*\([^()]*\)\s*$/, '');
+/* "Alex's graph", but "your graph" for your own setup (whose name may be just "You"). */
+const whose = (name) => (isYou() ? 'your' : `${shortName(name)}'s`);
 const nm = (id) => shortName(node(id).name || id);
 const fullName = (id) => String(node(id).name || id).replace(SYNTHETIC_TAG, '');
 /* A sentence written by core (a reason, a "why") names things in full: show them by their display names. */
@@ -172,6 +178,7 @@ function sources(ids) {
       if (!seen.has(n.source_url)) seen.set(n.source_url, { url: n.source_url, as_of: n.as_of, name: fullName(id), third_party: !!n.third_party });
     } else if (n.synthetic && n.label === 'Provider') notes.add(`${nm(id)} plan (synthetic)`);
     else if (String(n.source || '').startsWith('data/personas/') && n.label !== 'Person' && n.label !== 'LifeEvent') notes.add('your own entry (demo persona)');
+    else if (n.source === 'user' && n.label !== 'Person') notes.add('your own entry');
   }
   return { links: [...seen.values()], notes: [...notes] };
 }
@@ -289,6 +296,7 @@ const SCREENS = [                              // q: the one question each scree
   { hash: '#/cancel-ripple', key: 'ripple', label: 'Cancel ripple', title: 'Cancel ripple', q: 'What would I lose if I cancelled something?' },
   { hash: '#/trip', key: 'trip', label: 'Trip', title: 'Trip', q: 'What do I already have for this trip?' },
   { hash: '#/add-guide', key: 'intake', label: 'Add a benefits guide', title: 'Add a benefits guide', q: 'What would a new benefits guide add, or repeat?' },
+  { hash: '#/setup', key: 'setup', label: 'Build your setup', title: 'Build your setup', q: 'What would PerkGraph find in my own setup?' },
 ];
 const badges = {};
 function eventLabel(ev) {
@@ -312,10 +320,11 @@ async function loadNav() {
   const who = me();
   $('#persona-name').textContent = shortName(who.name);
   $('#persona-initial').textContent = shortName(who.name).slice(0, 1);
-  $('#persona-foot').textContent = `${shortName(who.name)} is a synthetic demo persona.`;
+  $('#persona-foot').textContent = isYou() ? 'This is your own setup: it stays in graph.rl on this computer.' : `${shortName(who.name)} is a synthetic demo persona.`;
   const sel = $('#person-select');
-  sel.replaceChildren(...PEOPLE.map((p) => h('option', { value: p.id, selected: p.id === PERSON }, shortName(p.name))));
-  $('#persona-role').textContent = `${who.role ? who.role + ' · ' : ''}synthetic demo persona`;
+  sel.replaceChildren(...PEOPLE.map((p) => h('option', { value: p.id, selected: p.id === PERSON }, p.id === YOU ? `${shortName(p.name)} (your setup)` : shortName(p.name))));
+  $('#persona-role').textContent = isYou() ? 'Your own setup · on this computer' : `${who.role ? who.role + ' · ' : ''}synthetic demo persona`;
+  $('#persona-switch-label').textContent = PEOPLE.some((p) => p.id === YOU) ? 'Whose graph' : 'Demo person';
   sel.onchange = () => setPerson(sel.value);
   const read = pricesRead();
   $('#persona-note').textContent = `${read ? read + '. ' : ''}One private file: graph.rl. Informational, not financial advice.`;
@@ -561,12 +570,14 @@ function dupRoutes(g, { cutLabel, keepLabel } = {}) {
 
 /* The headline's two numbers (summary), never summed. With nothing to save it is only "Use $495 by Dec 31": no green
    $0. Home ends each part with a full stop; Full plan joins them with a dot. */
+/* summary.use_by with its year when it isn't the demo year: a perk you haven't activated can run for years. */
+const useBy = (sum) => day(sum.use_by, { year: !!sum.today && String(sum.use_by).slice(0, 4) !== String(sum.today).slice(0, 4) });
 function headlineParts(sum, { home = false } = {}) {
   const save = sum.save_per_year > 0 || !sum.use_amount
     ? ['Save ', h('span', { class: 'save' }, money(sum.save_per_year, { round: true }) + '/yr'), home ? '.' : ''] : null;
   const use = sum.use_amount
     ? [save ? (home ? ' Use ' : ' · Use ') : 'Use ', h('span', { class: 'due' }, money(sum.use_amount, { round: true })),
-       ` by ${day(sum.use_by)}${home ? '.' : ''}`] : null;
+       ` by ${useBy(sum)}${home ? '.' : ''}`] : null;
   return [save, use];
 }
 /* How the "Save" number splits (summary.save_breakdown, from best_setup's drops): "$648 = $360 you pay twice + $300
@@ -654,17 +665,17 @@ screens.home = async () => {
     h('span', { class: 'label' }, label), h('span', { class: 'door-big' }, big), h('span', { class: 'body' }, text),
     h('span', { class: 'door-go', 'aria-hidden': 'true' }, '→'));
   return h('div', { class: 'home' },
-    head(`${name} · Synthetic demo person · ${day(wb.today, { year: true })}`,
+    head(`${isYou() ? 'Your setup' : `${name} · Synthetic demo person`} · ${day(wb.today, { year: true })}`,
       h('h1', { class: 'h1 home-h1' }, headlineParts(sum, { home: true })),
       saveSplit(sum, { links: true }),
-      h('p', { class: 'lede' }, `Everything you're entitled to, in one private graph. Every number has a path that proves it. You're seeing ${name}, a synthetic demo person.`),
-      tourLink()),
+      h('p', { class: 'lede' }, `Everything you're entitled to, in one private graph. Every number has a path that proves it.${isYou() ? '' : ` You're seeing ${name}, a synthetic demo person.`}`),
+      h('div', { class: 'actions home-actions' }, tourLink(), setupLink())),
     idea,
     h('nav', { class: 'doors', 'aria-label': 'Findings' },
       door('#/duplicates', 'Paid twice', dup.annual_waste_total ? `${money(dup.annual_waste_total, { round: true })}/yr` : 'None',
         dup.paid.length ? `${plural(dup.paid.length, 'service')} you pay for twice.` : 'Nothing you pay for twice.'),
       door('#/use-it', 'Use it or lose it', e30.at_stake_total ? money(e30.at_stake_total, { round: true }) : 'None',
-        lapsing.length ? `${plural(lapsing.length, 'credit or stipend', 'credits and stipends')} lapse by ${day(sum.use_by)}.` : 'Nothing lapses in the next 30 days.'),
+        lapsing.length ? `${plural(lapsing.length, 'credit or stipend', 'credits and stipends')} lapse by ${useBy(sum)}.` : 'Nothing lapses in the next 30 days.'),
       ev.start ? door('#/trip', 'Plan a trip', eventLabel(N[ev.event]), `${ev.checklist.length ? `${plural(ev.checklist.length, 'perk')} from your graph apply` : 'No perk in your graph covers it yet'}. Leaves ${day(ev.start)}.`) : null),
     whatIfSection(ex),
     h('div', { class: 'actions' }, h('a', { class: 'btn', href: '#/plan' }, 'See your full plan')),
@@ -730,7 +741,7 @@ function whatIfSection(ex) {
   if (list.length) tiles.replaceChildren(...whatIfTiles(list[0]));
   const section = h('section', { id: 'whatif', class: 'stack whatif', 'aria-labelledby': 'whatif-h' },
     h('h2', { id: 'whatif-h', class: 'h2' }, 'What if…'),
-    exampleOwner ? h('p', { class: 'body' }, `Examples from ${listText([...new Set(list.map((e) => nm(e.person)))])}. ${shortName(me().name)} has none yet.`) : null,
+    exampleOwner ? h('p', { class: 'body' }, `Examples from ${listText([...new Set(list.map((e) => nm(e.person)))])}. ${isYou() ? 'Try your own below.' : `${shortName(me().name)} has none yet.`}`) : null,
     h('div', { class: 'toggles', role: 'group', 'aria-label': 'What-if examples' }, buttons),
     tiles, h('p', { class: 'fine' }, `Computed from ${exampleOwner ? 'their' : 'your'} graph. Nothing is saved.`),
     STATIC ? h('p', { class: 'notice' }, 'Run locally to try your own (', h('code', null, 'make serve'), ').') : tryOwn());
@@ -759,7 +770,7 @@ function tryOwn() {
   }
   addSel.addEventListener('change', run); remSel.addEventListener('change', run);
   return h('section', { class: 'card lg stack-sm', 'aria-labelledby': 'own-h' },
-    h('h3', { id: 'own-h', class: 'strong-lg' }, `Try your own, on ${name}'s graph`),
+    h('h3', { id: 'own-h', class: 'strong-lg' }, `Try your own, on ${whose(name)} graph`),
     h('div', { class: 'wi-selects' },
       h('div', { class: 'stack-xs' }, h('label', { for: 'wi-add', class: 'strong-sm' }, 'Add a product'), addSel),
       h('div', { class: 'stack-xs' }, h('label', { for: 'wi-remove', class: 'strong-sm' }, 'Remove one you hold'), remSel)),
@@ -792,7 +803,7 @@ screens.summary = async () => {
       dupIds.length ? h('span', { class: 'fine' }, shortSources(dupIds)) : null),
     h('a', { class: 'finding', href: '#/use-it' },
       h('span', { class: 'label' }, 'Use it or lose it'), e30.at_stake_total ? big(money(e30.at_stake_total, { round: true })) : big('None'),
-      h('span', { class: 'body' }, (lapsing.length ? `${plural(lapsing.length, 'credit or stipend', 'credits and stipends')} lapse by ${day(sum.use_by)}. `
+      h('span', { class: 'body' }, (lapsing.length ? `${plural(lapsing.length, 'credit or stipend', 'credits and stipends')} lapse by ${useBy(sum)}. `
         + `${plural(daysBetween(wb.today, sum.use_by), 'day')} left.` : 'Nothing lapses in the next 30 days.')
         + (needAct.length ? ` ${needAct.length === 1 ? 'One still needs' : cap(numberWord(needAct.length)) + ' still need'} activating.` : '')),
       lapseIds.length ? h('span', { class: 'fine' }, shortSources(lapseIds)) : null),
@@ -825,7 +836,7 @@ screens.summary = async () => {
     head(`Full plan · ${day(wb.today, { year: true })}`,
       h('h1', { class: 'h1 big' }, headlineParts(sum)),
       h('p', { class: 'lede' }, `From ${plural(perks.by_source.length, 'source')} of perks in your graph. Every number below has a path in your graph that proves it.`),
-      h('p', { class: 'fine' }, `${pricesRead()}, from each provider's public page. Balances and usage are a synthetic demo persona's.${sum.save_per_year > 0 && sum.use_amount ? ' The two headline numbers are never added together.' : ''}`)),
+      h('p', { class: 'fine' }, `${pricesRead()}, from each provider's public page. ${isYou() ? 'Usage is what you told Build your setup.' : "Balances and usage are a synthetic demo persona's."}${sum.save_per_year > 0 && sum.use_amount ? ' The two headline numbers are never added together.' : ''}`)),
     findings,
     h('div', { class: 'cols' },
       h('section', { 'aria-labelledby': 'moves', class: 'main-col' }, h('h2', { id: 'moves', class: 'h2' }, 'Top moves'),
@@ -887,7 +898,7 @@ screens.duplicates = async () => {
         : h('h1', { class: 'h1' }, 'Nothing you pay for twice'),
       dup.paid.length ? null : h('p', { class: 'lede' }, 'No service reaches you by two routes when one of them costs money.'),
       dup.paid.length === 0 ? null : h('p', { class: 'lede' }, `Each one reaches you by ${routeCount.size === 1 && routeCount.has(2) ? 'two routes' : 'more than one route'}. Keep the free one, drop the paid one.`),
-      h('p', { class: 'fine' }, "Prices from each provider's public page, linked on each card. Usage is the demo persona's.")),
+      h('p', { class: 'fine' }, `Prices from each provider's public page, linked on each card. ${isYou() ? 'Usage is what you told Build your setup.' : "Usage is the demo persona's."}`)),
     cards,
     dup.free_overlaps.length ? h('section', { 'aria-labelledby': 'free', class: 'stack' },
       h('h2', { id: 'free', class: 'h2' }, 'Covered twice, nothing to cancel'), h('div', { class: 'grid2' }, free),
@@ -972,7 +983,7 @@ screens.useit = async () => {
       g0 ? h('h1', { class: 'h1' }, h('span', { class: 'due' }, money(g0.total)), ` lapses ${day(g0.date)}`)
         : h('h1', { class: 'h1' }, 'Nothing lapses in the next 30 days'),
       h('p', { class: 'lede' }, `${g0 ? plural(g0.items[0].days_left, 'day') + ' left. ' : ''}Activate first, then spend what's left. Each item shows where it comes from.`),
-      h('p', { class: 'fine' }, (srcIds.length ? shortSources(srcIds).replace(/^Source: /, 'Amounts from: ') + '. ' : '') + "Balances are the demo persona's."),
+      h('p', { class: 'fine' }, (srcIds.length ? shortSources(srcIds).replace(/^Source: /, 'Amounts from: ') + '. ' : '') + (isYou() ? 'What you used is what you told Build your setup.' : "Balances are the demo persona's.")),
       await calendarButton()),
     g0 && askBtn('Ask Ember why', () => {
       const xs = g0 ? g0.items : [];
@@ -1103,7 +1114,7 @@ const RIPPLE = {
    RIPPLE_KINDS mirrors this. */
 const RIPPLE_KINDS = ['credit_card', 'membership'];
 function rippleItems(hd) {
-  const base = RIPPLE[PERSON] || [];
+  const base = RIPPLE[PERSON] || hd.held.map((x) => x.id);     // your setup: everything you hold or pay for
   return [...base, ...hd.held.filter((x) => RIPPLE_KINDS.includes(x.kind) && !base.includes(x.id)).map((x) => x.id)];
 }
 /* "Apple Music and Apple TV stay, but now only through Apple One Individual, which you pay $204/yr for." */
@@ -1347,7 +1358,7 @@ screens.intake = async () => {
   const live = !STATIC && EMBER && EMBER.llm;
   if (PERSON !== 'alex' && !live) {
     return [head('Add a benefits guide', h('h1', { class: 'h1' }, 'Paste it. Ember finds the overlaps.'),
-      h('p', { class: 'lede' }, `The web demo's sample guide is from Northwind Labs, Alex's synthetic employer, so this screen runs on Alex's graph. ${shortName(me().name)} has no employer in the demo.`)),
+      h('p', { class: 'lede' }, `The web demo's sample guide is from Northwind Labs, Alex's synthetic employer, so this screen runs on Alex's graph. ${isYou() ? 'With a model key (make serve with ANTHROPIC_API_KEY), paste your own guide here.' : `${shortName(me().name)} has no employer in the demo.`}`)),
       h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn', onclick: () => setPerson('alex') }, 'Switch to Alex'))];
   }
   const [sample, before, stakeBefore] = await Promise.all([api('sample_guide'), api('duplicates'), api('expiring', { days: 30 })]);
@@ -1516,7 +1527,7 @@ screens.intake = async () => {
   const ownCard = live ? h('section', { 'aria-labelledby': 'own-label', class: 'card lg intake-card' },
     h('label', { id: 'own-label', for: 'own-guide', class: 'name' }, 'Paste your own'), own,
     h('div', { class: 'actions' }, ownBtn, count),
-    h('p', { class: 'fine' }, `Ember sends the text you paste to Anthropic (${EMBER.model}) to read it, with the ids of ${shortName(me().name)}'s products and employer. Nothing is saved until you click Save to my graph.`)) : null;
+    h('p', { class: 'fine' }, `Ember sends the text you paste to Anthropic (${EMBER.model}) to read it, with the ids of ${whose(me().name)} products and employer. Nothing is saved until you click Save to my graph.`)) : null;
   const sampleCard = PERSON === 'alex' ? h('section', { 'aria-labelledby': 'paste-label', class: 'card lg intake-card' },
     h('label', { id: 'paste-label', for: 'guide', class: 'name' }, 'Your benefits guide'), area, readBtn,
     h('p', { class: 'fine' }, `Demo text from ${sample.file}: Northwind Labs is a synthetic employer.`)) : null;
@@ -1529,6 +1540,197 @@ screens.intake = async () => {
       h('div', { class: 'main-col stack-md' }, sampleCard, ownCard),
       flow),
   ];
+};
+
+/* Build your setup (#/setup; docs/perkgraph-spec.md "Build your setup"). Live only: the static copy shows the screen
+   with "Run locally to build your own". Four parts, each shown once the one before has an answer: 1 pick what you
+   have (setup_catalog: searchable, grouped; a phone plan's add-ons and a pick-one perk asked under the item),
+   2 how often you use each service your picks give you, 3 (optional) how much of each yearly credit you used,
+   4 a preview (setup_person dry_run) and "Save my setup". Saving makes You the person on screen. */
+const FREQ_WORDS = [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['rarely', 'Rarely'], ['never', 'Never']];
+const CREDIT_WORDS = [['none', 'None'], ['some', 'Some'], ['all', 'All']];
+const priceText = (pr) => (!pr ? '' : pr.annual != null ? `${money(pr.annual)}/yr` : pr.monthly != null ? `${money(pr.monthly)}/mo` : '');
+const PRIVACY = ['Your setup stays in graph.rl on this computer (and in private/user_perks.yaml, so make graph keeps it). ',
+  'Nothing is sent anywhere. Ember\'s model chat is separate: it runs only if you start make serve with a key, and only when you ask it something. ',
+  'PerkGraph keeps only which products you have and how often you use them: no account numbers, balances or personal details.'];
+function setupLink() {
+  const has = PEOPLE.some((p) => p.id === YOU);
+  if (has && !isYou()) return h('button', { type: 'button', class: 'btn ghost', onclick: () => setPerson(YOU) }, 'Switch to your setup');
+  return h('a', { class: 'btn ghost', href: '#/setup' }, isYou() ? 'Edit your setup' : 'Use your own setup');
+}
+/* One row of pill-shaped radio buttons (real radios: arrow keys move, a label makes the whole pill a 44px target). */
+function radioRow(name, options, value, onchange, label) {
+  return h('div', { class: 'seg', role: 'radiogroup', 'aria-label': label }, options.map(([v, text]) => {
+    const input = h('input', { type: 'radio', name, value: v, checked: v === value, onchange: () => onchange(v) });
+    return h('label', { class: 'seg-opt' }, input, h('span', null, text));
+  }));
+}
+screens.setup = async () => {
+  const has = PEOPLE.some((p) => p.id === YOU);
+  const header = head('Build your setup', h('h1', { class: 'h1' }, has ? 'Your setup' : 'See every screen for your own setup'),
+    h('p', { class: 'lede' }, 'Pick the cards, phone plan, memberships and subscriptions you have, say how often you use what they give you, and PerkGraph adds you to the graph. Then Home, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple and Your graph are about you.'),
+    h('p', { class: 'notice' }, h('strong', null, 'Private by design. '), ...PRIVACY));
+  if (STATIC) {
+    return [header, h('p', { class: 'notice warn' }, 'Run locally to build your own: clone the repo, run ', h('code', null, 'make serve'),
+      ' and open this screen. This published copy only shows the synthetic demo people.')];
+  }
+  const cat = await api('setup_catalog');
+  const items = new Map(cat.groups.flatMap((g) => g.items.map((i) => [i.id, { ...i, group: g.key }])));
+  const cur = cat.current || {};
+  const picked = new Map();                                    // id -> {add_ons: Set, choices: {}}
+  for (const raw of cur.items || []) {
+    const it = typeof raw === 'string' ? { id: raw } : raw;
+    if (items.has(it.id)) picked.set(it.id, { add_ons: new Set(it.add_ons || []), choices: { ...(it.choices || {}) } });
+  }
+  const uses = { ...(cur.uses || {}) }, credits = { ...(cur.credits || {}) };
+  const nameIn = h('input', { id: 'setup-name', type: 'text', class: 'ember-input setup-input', maxlength: '30', value: cur.name || '', placeholder: 'You',
+    autocomplete: 'off', oninput: () => schedule() });
+
+  // 1. Pick what you have
+  const search = h('input', { id: 'setup-search', type: 'search', class: 'ember-input setup-input setup-search', placeholder: 'Search, e.g. Sapphire, Verizon, Netflix',
+    autocomplete: 'off', oninput: () => filter() });
+  const count = h('p', { class: 'fine', 'aria-live': 'polite' });
+  const groupEls = cat.groups.filter((g) => g.items.length).map((g) => {
+    const rows = g.items.map((it) => {
+      const extra = h('div', { class: 'setup-extra' });
+      const box = h('input', { type: 'checkbox', id: `pick-${it.id}`, checked: picked.has(it.id), onchange: () => {
+        if (box.checked) {
+          if (g.key === 'phone' || g.key === 'employer') {             // one phone plan, one employer
+            for (const other of g.items) if (other.id !== it.id && picked.has(other.id)) {
+              picked.delete(other.id); const b = $(`#pick-${CSS.escape(other.id)}`); if (b) b.checked = false;
+            }
+          }
+          picked.set(it.id, { add_ons: new Set(), choices: {} });
+        } else picked.delete(it.id);
+        drawExtras(); refresh();
+      } });
+      const label = h('label', { for: `pick-${it.id}`, class: 'setup-pick' }, box,
+        h('span', { class: 'setup-pick-name' }, shortName(it.name), it.synthetic ? h('span', { class: 'fine' }, ' · synthetic demo employer') : null),
+        priceText(it.price) ? h('span', { class: 'fine setup-price' }, priceText(it.price)) : null);
+      return { it, el: h('li', { class: 'setup-row', 'data-name': `${it.name} ${it.id}`.toLowerCase() }, label, extra), extra };
+    });
+    return { g, rows, el: h('fieldset', { class: 'setup-group' }, h('legend', { class: 'label' }, g.label), h('ul', { class: 'setup-list' }, rows.map((r) => r.el))) };
+  });
+  function drawExtras() {                                        // add-ons and pick-one choices under a picked item
+    for (const { rows } of groupEls) for (const { it, extra } of rows) {
+      const p = picked.get(it.id);
+      if (!p || (!it.add_ons.length && !it.choices.length)) { extra.replaceChildren(); continue; }
+      extra.replaceChildren(
+        it.add_ons.length ? h('fieldset', { class: 'setup-sub' }, h('legend', { class: 'strong-sm' }, 'Which add-ons did you take?'),
+          it.add_ons.map((a) => {
+            const b = h('input', { type: 'checkbox', id: `addon-${it.id}-${a.id}`, checked: p.add_ons.has(a.id),
+              onchange: () => { if (b.checked) p.add_ons.add(a.id); else p.add_ons.delete(a.id); refresh(); } });
+            return h('label', { for: b.id, class: 'setup-pick sub' }, b, h('span', { class: 'setup-pick-name' }, shortName(a.name)),
+              h('span', { class: 'fine setup-price' }, `${money(a.monthly)}/mo`));
+          })) : null,
+        ...it.choices.map((c) => h('fieldset', { class: 'setup-sub' }, h('legend', { class: 'strong-sm' }, 'Which did you choose?'),
+          radioRow(`choice-${it.id}-${c.group}`, c.options.map((o) => [o, shortName(cat.services[o] || o)]), p.choices[c.group],
+            (v) => { p.choices[c.group] = v; refresh(); }, `${shortName(it.name)}: which did you choose?`))));
+    }
+  }
+  function filter() {
+    const q = search.value.trim().toLowerCase();
+    for (const { rows, el } of groupEls) {
+      let shown = 0;
+      for (const r of rows) { const on = !q || r.el.dataset.name.includes(q) || picked.has(r.it.id); r.el.hidden = !on; shown += on; }
+      el.hidden = !shown;
+    }
+  }
+
+  // 2 and 3: built from the picks
+  const usesBox = h('div', { class: 'stack-sm' }), creditsBox = h('div', { class: 'stack-sm' });
+  const part2 = h('section', { class: 'card lg stack-sm', 'aria-labelledby': 'setup-2' },
+    h('h2', { id: 'setup-2', class: 'h2' }, '2 · How often do you use these?'),
+    h('p', { class: 'body' }, "One row for each service your picks give you. Leave one blank if you're not sure: it counts as not used."), usesBox);
+  const part3 = h('section', { class: 'card lg stack-sm', 'aria-labelledby': 'setup-3' },
+    h('h2', { id: 'setup-3', class: 'h2' }, '3 · Used any of it this year?'),
+    h('p', { class: 'body' }, 'Optional. Yearly credits and stipends only: "Some" counts as about half. Monthly and half-year credits show as "no use logged".'), creditsBox);
+  function givenServices() {
+    const out = new Map();                                       // service id -> the names of what gives it
+    for (const [id, p] of picked) {
+      const it = items.get(id);
+      const add = (s, via) => (out.get(s) || out.set(s, []).get(s)).push(via);
+      it.gives.forEach((s) => add(s, shortName(it.name)));
+      for (const a of p.add_ons) { const t = items.get(a); (t ? t.gives : [a]).forEach((s) => add(s, shortName(it.name))); }
+      Object.values(p.choices).forEach((s) => add(s, shortName(it.name)));
+    }
+    return out;
+  }
+  function yearlyCredits() { return [...picked.keys()].flatMap((id) => items.get(id).credits); }
+
+  // 4. Preview and save
+  const preview = h('div', { class: 'stack-sm', 'aria-live': 'polite' });
+  const save = h('button', { type: 'button', class: 'btn', disabled: true }, has ? 'Save changes' : 'Save my setup');
+  const msg = h('p', { class: 'fine', 'aria-live': 'polite' });
+  const part4 = h('section', { class: 'card lg stack-sm', 'aria-labelledby': 'setup-4' },
+    h('h2', { id: 'setup-4', class: 'h2' }, '4 · Preview, then save'),
+    h('div', { class: 'stack-xs setup-name' }, h('label', { for: 'setup-name', class: 'strong-sm' }, 'A nickname for the person switcher (optional)'), nameIn),
+    preview, h('div', { class: 'actions' }, save, has ? h('button', { type: 'button', class: 'btn ghost', onclick: removeIt }, 'Remove my setup') : null), msg);
+  const body = () => ({ name: nameIn.value.trim() || null,
+    items: [...picked].map(([id, p]) => (p.add_ons.size || Object.keys(p.choices).length ? { id, add_ons: [...p.add_ons], choices: p.choices } : id)),
+    uses: Object.fromEntries(Object.entries(uses).filter(([k, v]) => v && givenServices().has(k))),
+    credits: Object.fromEntries(Object.entries(credits).filter(([k, v]) => v && yearlyCredits().includes(k))) });
+  let timer = null, seq = 0;
+  function schedule() { clearTimeout(timer); timer = setTimeout(runPreview, 250); }
+  async function runPreview() {
+    const n = ++seq;
+    if (!picked.size) { preview.replaceChildren(h('p', { class: 'body' }, 'Pick at least one thing you have.')); save.disabled = true; return; }
+    try {
+      const r = await post('setup_person', { ...body(), dry_run: true });
+      if (n !== seq) return;
+      if (!r.ok) { preview.replaceChildren(h('p', { class: 'notice warn' }, r.errors.join(' '))); save.disabled = true; return; }
+      preview.replaceChildren(h('p', { class: 'strong-lg' }, r.preview),
+        h('ul', { class: 'setup-lines body' }, r.lines.map((l) => h('li', null, cap(plain(l))))));
+      save.disabled = false;
+    } catch (e) { if (n === seq) { preview.replaceChildren(h('p', { class: 'notice warn' }, e.message)); save.disabled = true; } }
+  }
+  save.onclick = async () => {
+    save.disabled = true; msg.textContent = 'Saving to graph.rl…';
+    try {
+      const r = await post('setup_person', body());
+      if (!r.ok) { msg.textContent = r.errors.join(' '); save.disabled = false; return; }
+      msg.textContent = r.warning || 'Saved. Opening your Home…';
+      PEOPLE = []; savePerson(YOU);
+      const u = new URL(location.href); u.searchParams.delete('person'); u.hash = '#/'; history.replaceState(null, '', u);
+      render();
+    } catch (e) { msg.textContent = e.message; save.disabled = false; }
+  };
+  async function removeIt() {
+    if (!confirm('Remove your setup from graph.rl? The demo people stay. You can build it again any time.')) return;
+    try {
+      await post('remove_setup', {});
+      PEOPLE = []; savePerson(API_DEFAULT);
+      const u = new URL(location.href); u.searchParams.delete('person'); history.replaceState(null, '', u);
+      render();
+    } catch (e) { msg.textContent = e.message; }
+  }
+
+  function refresh() {
+    const svc = givenServices(), cr = yearlyCredits();
+    count.textContent = picked.size ? `${plural(picked.size, 'thing')} picked.` : 'Nothing picked yet.';
+    part2.hidden = !svc.size;
+    usesBox.replaceChildren(...[...svc].sort((a, b) => (cat.services[a[0]] || a[0]).localeCompare(cat.services[b[0]] || b[0])).map(([sid, via]) =>
+      h('div', { class: 'setup-use' }, h('div', { class: 'setup-use-name' }, h('span', { class: 'strong-sm' }, shortName(cat.services[sid] || sid)),
+        h('span', { class: 'fine' }, ` · from ${listText([...new Set(via)])}`)),
+      radioRow(`use-${sid}`, FREQ_WORDS, uses[sid], (v) => { uses[sid] = v; schedule(); }, `How often do you use ${shortName(cat.services[sid] || sid)}?`))));
+    part3.hidden = !cr.length || !svc.size && !cr.length;
+    creditsBox.replaceChildren(...cr.map((cid) => {
+      const c = cat.credits[cid];
+      const opts = c.needs_activation ? [['not_activated', 'Not activated yet'], ...CREDIT_WORDS] : CREDIT_WORDS;
+      return h('div', { class: 'setup-use' }, h('div', { class: 'setup-use-name' }, h('span', { class: 'strong-sm' }, shortName(c.name)),
+        h('span', { class: 'fine' }, ` · ${money(c.amount)} a year from ${shortName((items.get(c.from) || {}).name || c.from)}`)),
+        radioRow(`credit-${cid}`, opts, credits[cid], (v) => { credits[cid] = v; schedule(); }, `How much of ${shortName(c.name)} did you use this year?`));
+    }));
+    part4.hidden = !picked.size;
+    schedule();
+  }
+  drawExtras(); refresh();
+  return [header,
+    h('section', { class: 'card lg stack-sm', 'aria-labelledby': 'setup-1' },
+      h('h2', { id: 'setup-1', class: 'h2' }, '1 · Pick what you have'),
+      h('label', { for: 'setup-search', class: 'strong-sm' }, 'Search'), search, count,
+      h('div', { class: 'setup-groups' }, groupEls.map((x) => x.el))),
+    part2, part3, part4];
 };
 
 const GOALS = { save_most: 'Save the most', keep_favorites: 'Keep my favorites', travel: 'Travel-heavy', fewest_products: 'Fewest products' };
@@ -1741,7 +1943,8 @@ const TOUR_MAP = [
     ['ripple', 'What goes, and what stays, if you cancel one thing.']]],
   ["What's about to lapse?", [['useit', 'Credits and stipends that reset soon.'], ['trip', 'Which card to pay with, and what to use before you go.']]],
   ['See the connections', [['graph', 'Every source and what it gives you, drawn as lines.']]],
-  ['Add my own', [['intake', 'Paste a benefits guide. Ember proposes perks; nothing is saved until you say yes.']]],
+  ['Add my own', [['setup', 'Pick your own cards, plan and subscriptions, and see every screen for you.'],
+    ['intake', 'Paste a benefits guide. Ember proposes perks; nothing is saved until you say yes.']]],
 ];
 function afterTour(fn) {
   if (tourDialog || (tourDue ?? !tourDone())) tourWaiters.push(fn); else fn();
@@ -1770,7 +1973,7 @@ function showTour({ force = false, returnTo = null } = {}) {
     else { scrollToWhatIf = true; location.hash = '#/'; }
   }, true);
   const STEPS = [
-    { title: 'Every number has a path', body: [h('p', null, `Each finding traces back through ${name}'s graph: who holds what, what it includes, and where it costs money. Green is the route you keep; red is the one you pay for twice.`), example] },
+    { title: 'Every number has a path', body: [h('p', null, `Each finding traces back through ${whose(name)} graph: who holds what, what it includes, and where it costs money. Green is the route you keep; red is the one you pay for twice.`), example] },
     { title: 'Ask Ember why', body: [h('p', null, 'Ember is the agent behind PerkGraph. "Ask Ember why" on any finding opens the answer with the path and the tool that produced it.'),
       h('div', { class: 'tour-ember' }, h('span', { class: 'orb-xs', 'aria-hidden': 'true' }), h('div', { class: 'bubble-ember' }, emberLine))] },
     { title: 'Try another person, or a what-if', body: [h('p', null, 'Three synthetic demo people, built from real, cited prices. Or see what changes if you add or drop something.'),
@@ -2230,7 +2433,7 @@ screens.graph = async () => {
     : G_FILTERS.filter(([f]) => f !== 'paid');
   const chips = filters.map(([f, label]) => h('button', { type: 'button', class: 'toggle', 'data-f': f, 'aria-pressed': String(f === filter),
     onclick: () => { filter = f; apply(); } }, label));
-  const scroll = h('div', { class: 'g-scroll', tabindex: '0', role: 'group', 'aria-label': `${name}'s graph, drawn. Each item is a button; the list view has the same routes as text.` }, canvas.el);
+  const scroll = h('div', { class: 'g-scroll', tabindex: '0', role: 'group', 'aria-label': `${cap(whose(name))} graph, drawn. Each item is a button; the list view has the same routes as text.` }, canvas.el);
   const fscroll = focus ? h('div', { class: 'g-scroll', tabindex: '0', role: 'group', 'aria-label': `What ${name} pays for twice, drawn. Each item is a button; the list view has the same routes as text.` }, focus.el) : null;
   const listWrap = h('div', { class: 'g-listwrap', hidden: !listOn }, list);
   function showCanvas() {
@@ -2256,7 +2459,7 @@ screens.graph = async () => {
       h('div', { class: 'toggles' }, listBtn)),
     status,
     h('div', { class: 'g-layout' },
-      h('section', { class: 'card lg g-card', 'aria-label': `${name}'s graph` },
+      h('section', { class: 'card lg g-card', 'aria-label': `${cap(whose(name))} graph` },
         h('p', { class: 'fine g-legend' }, h('span', { class: 'lg-keep' }, 'Green: the route to keep'), ' · ', h('span', { class: 'lg-paid' }, 'Brick: the route paid twice'),
           ' · ', h('span', { class: 'lg-due' }, 'Amber ring: use it or lose it'), ' · Dashed: dispatch only, you pay · Dotted: not chosen (you get one of these)'),
         fscroll, scroll, listWrap,

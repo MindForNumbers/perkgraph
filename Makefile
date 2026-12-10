@@ -18,7 +18,7 @@ check:  ## validate data/providers/*.yaml (source_url, as_of, references)
 graph: check  ## build graph.rl from data/providers/*.yaml + data/personas/*.yaml
 	$(PY) importers/import_all.py --out graph.rl
 
-reset:  ## demo starts clean: delete private/user_perks.yaml (your confirmed Intake perks) and rebuild graph.rl
+reset:  ## demo starts clean: delete private/user_perks.yaml (your Intake perks and your setup) and rebuild graph.rl
 	@$(LOCK_CHECK)
 	rm -f private/user_perks.yaml
 	$(MAKE) graph
@@ -41,6 +41,8 @@ PAGES_DIR ?= .gh-pages
 pages:  ## make export, then commit dist/ (+ .nojekyll) to the gh-pages branch via a git worktree. Does not push.
 	@[ ! -e private/user_perks.yaml ] || { echo "private/user_perks.yaml exists: graph.rl may hold your own perks." \
 	  "Run make reset (or move the file away and make graph) before publishing." >&2; exit 1; }
+	@$(LOCK_CHECK)
+	@$(PY) scripts/export_web.py --check-public
 	@[ -z "$$(git status --porcelain)" ] || echo "note: uncommitted changes; publishing the working tree as it is"
 	$(MAKE) export
 	@[ ! -e $(PAGES_DIR) ] || git worktree remove --force $(PAGES_DIR)

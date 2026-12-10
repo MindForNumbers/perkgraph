@@ -608,8 +608,9 @@ def plan_event(conn, event: str | None = None, person: str | None = None, on: da
 
 
 # Summary, my perks, renewals, weekly brief ---------------------------------------------------------------------------
-def _day(d) -> str:
-    return f"{d:%b} {d.day}"
+def _day(d, ref: date | None = None) -> str:
+    """"Dec 31"; with the year when it isn't ref's year ("Dec 31, 2029": a not-activated perk can run years)."""
+    return f"{d:%b} {d.day}" + (f", {d.year}" if ref and d.year != ref.year else "")
 
 
 def summary(conn, person: str | None = None, on: date | None = None) -> dict:
@@ -623,10 +624,10 @@ def summary(conn, person: str | None = None, on: date | None = None) -> dict:
     if b["annual_saving"] or not counted:              # "Save $0/yr" only when there is nothing else to say
         parts.append(f"Save {money(b['annual_saving'])}/yr")
     if counted:
-        parts.append(f"Use {money(e['at_stake_total'])} by {_day(by)}")
+        parts.append(f"Use {money(e['at_stake_total'])} by {_day(by, on or today())}")
     return {"headline": " · ".join(parts), "save_per_year": b["annual_saving"], "goal": b["goal"],
             "save_breakdown": save_breakdown(conn, b, person=person),
-            "use_amount": e["at_stake_total"], "use_by": by,
+            "use_amount": e["at_stake_total"], "use_by": by, "today": on or today(),
             "credits_toward_what_you_pay": credits_toward_paid(conn, person=person, on=on, expiring_now=e),
             "informational": "Not financial advice."}
 

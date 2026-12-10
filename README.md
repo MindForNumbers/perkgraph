@@ -43,7 +43,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # Python 3.
 make check                         # validates data/providers/*.yaml
 make smoke                         # Relate feature smoke tests
 make graph                         # check, then build graph.rl from data/ (fresh build each time)
-make reset                         # delete private/user_perks.yaml and rebuild graph.rl: the demo starts clean
+make reset                         # delete private/user_perks.yaml (Intake perks, your setup) and rebuild graph.rl
 make test                          # one pytest per core question, against graph.rl
 make serve                         # the page at http://127.0.0.1:8765/ and JSON at /api
 make export                        # static copy: API responses to web/data/, web/ copied to dist/ (stop the server first)
@@ -87,6 +87,7 @@ the designs in `docs/design/` are layout references only. Response shapes: `docs
 | Use it or lose it | `#/use-it` (`?days=120`) | expiring?days=30 / ?days=120: used/left per credit or stipend, grouped by deadline, activate first; Add to calendar |
 | Keep or cancel | `#/keep-or-cancel` (`?goal=`, `&item=`) | keep_or_cancel per goal: score, verdict, cost (negative reason points) vs worth (positive ones), each reason with its path |
 | Cancel ripple | `#/cancel-ripple?product=` | cancel_ripple for paid items and every held card and membership (holdings): routes that stay vs are cut, lost / still covered / stops paying (and prices not in the data), a duplicate that flips to its paid route (cancel Sapphire Reserve: Apple Music and TV stay only through the paid Apple One), what the planned trip loses, plus best_setup's replacement and must-keep routes |
+| Build your setup | `#/setup` | live only: setup_catalog, then POST setup_person (dry_run preview, then save) / POST remove_setup. The published copy says "Run locally to build your own" |
 | Hawaii trip | `#/trip` | plan_event?event=hawaii_trip_2027 (pay-with card, use before it resets, credits, conditions, uncovered categories) + am_i_covered for its protection kinds; Add to calendar |
 | Add a benefits guide | `#/add-guide` | sample_guide, then POST propose_perks (Ember's question), propose_perks again on yes, POST confirm_perks only after "Save to my graph". The browser has no model: for the sample text (`data/demo/northwind-benefits.txt`) the extraction is fixed; Ember in Claude Code reads any guide |
 | Your graph | `#/graph` | graph_view (the person's own nodes and edges, max 80), highlights from duplicates and expiring?days=30: paid-twice routes green (keep) / brick (paid), credits and stipends at stake ringed amber, roadside dispatch-only edges dashed; opens on a Paid-twice focus (only those routes), then Show everything, Use it or lose it, Protections; a side note per node (routes, source, as_of, Ask Ember why) and a List view with the same routes as text (the default on phones) |
@@ -143,6 +144,25 @@ their own) and shows the Cypher
 behind every finding card through `GET /api/query_text?file=<query>` (a "Cypher" toggle: the file, the params that card
 used, MATCH lines highlighted, and the `relate` CLI line to run it yourself): read-only adapters in `server/api.py`.
 
+### Build your setup (live only)
+
+`make serve`, open `#/setup` (sidebar "Build your setup", or Home's "Use your own setup"). Tick what you have (cards,
+phone plan and the add-ons you took, memberships and the pick you chose, streaming and subscriptions at their listed
+prices, the synthetic Northwind employer), say how often you use each service they give you, optionally how much of
+each yearly credit you used, preview, then "Save my setup". PerkGraph adds you as `(:Person {id: 'you'})`, every edge
+`source='user'`, in one transaction. Then You is in the person switcher (the default), and every screen is about you.
+Saving again replaces your setup; "Remove my setup" deletes it. Curated data and the demo people are never touched.
+
+It stays on this computer: in `graph.rl` and `private/user_perks.yaml` (gitignored, under `setup:`, so `make graph`
+keeps it). Nothing is sent anywhere; Ember's model chat is separate and only runs with a key. Only which products you
+have and how often you use them: no account numbers, balances or personal details (the optional name is a nickname).
+`make export` leaves out every non-synthetic person, and `make pages` refuses while graph.rl holds any `source='user'`
+data. `make reset` removes it. The setup endpoints are POST only and are page tools, not MCP tools, so Ember can't
+create or change a setup.
+
+Verify: `make test` (`tests/test_setup.py`), or
+`curl -s -X POST -d '{"items":["chase_sapphire_reserve",{"id":"verizon_unlimited_plus","add_ons":["apple_one_individual"]}],"dry_run":true}' http://127.0.0.1:8765/api/setup_person`.
+
 ## How PerkGraph uses Relate, and why
 
 Overlaps sit *between* providers: a duplicate is two different paths from you to the same service. That's a graph
@@ -178,7 +198,8 @@ credits and `Protection`s that apply. Every screen shows the path (node ids from
 - `queries/*.cypher`: one Cypher file per core question.
 - `graph.rl`: the built store, committed. `make graph` rebuilds it from scratch into a temp `.rl` file and swaps it in.
   The committed one is built from `data/` only (curated providers + the synthetic persona), never from `private/`.
-- `private/user_perks.yaml`: your own confirmed perks, local only (gitignored). `make pages` refuses while it exists.
+- `private/user_perks.yaml`: your own confirmed perks (`confirmed:`) and your setup (`setup:`), local only (gitignored).
+  `make pages` refuses while it exists.
 - `web/data/` and `dist/`: generated by `make export` (gitignored); `make pages` publishes `dist/` to `gh-pages`.
 
 ## Data freshness

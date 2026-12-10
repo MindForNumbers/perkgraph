@@ -157,7 +157,18 @@ def test_http_json(db):
         assert raw("/api/summary")[0] == 200 and raw("/api")[1] == "application/json"
         assert get("/summary")["use_by"] == "2026-12-31"
         assert get("/what_if?remove=apple_one_individual")["used_services_lost"] == ["iCloud+ 50GB"]
-        assert get("/log_usage?item=local_gym_membership")["strength"] == 6
+        post = lambda path, body: json.load(urllib.request.urlopen(urllib.request.Request(           # noqa: E731
+            base + path, data=json.dumps(body).encode(), method="POST"), timeout=30))
+        for write in api.WRITES:                      # writes are POST only: a link or a GET can't change graph.rl
+            with pytest.raises(urllib.error.HTTPError) as e:
+                urllib.request.urlopen(base + f"/{write}", timeout=30)
+            assert e.value.code == 405, write
+        assert post("/log_usage", {"item": "local_gym_membership"})["strength"] == 6
+        # Build your setup over HTTP: then 'you' answers every read
+        assert post("/setup_person", {"items": ["chase_sapphire_reserve"]})["ok"]
+        assert get("/people")["people"][0]["id"] == "you"
+        assert get("/duplicates?person=you")["paid"] == [] and "save_per_year" in get("/summary?person=you")
+        assert post("/remove_setup", {})["removed"]
         assert get("/plan_event?kind=move&start=2027-02-01&categories=travel")["created"]["categories"] == ["travel"]
         req = urllib.request.Request(base + "/run_cypher", data=json.dumps({"query": "MATCH (n) RETURN n"}).encode(),
                                      method="POST")
