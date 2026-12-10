@@ -39,7 +39,7 @@ GETS: list[tuple[str, dict]] = [
     ("nodes", {}), ("summary", {}), ("duplicates", {}), ("weekly_brief", {}), ("my_perks", {}), ("best_setup", {}),
     ("expiring", {"days": 30}), ("expiring", {"days": 120}), ("plan_event", {}),
     ("query_text", {"file": "q1_duplicates"}), ("sample_guide", {}), ("renewals", {"days": 365}), ("people", {}),
-    ("whatif_examples", {}),     # Home's three what-if cases, computed by what_if (web/data/whatif_examples.json)
+    ("whatif_examples", {}), ("graph_view", {}),     # Home's three what-if cases, computed by what_if (web/data/whatif_examples.json)
     *[("best_setup", {"goal": g}) for g in GOALS],
     *[("keep_or_cancel", {"goal": g}) for g in GOALS],
 ]

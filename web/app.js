@@ -276,6 +276,7 @@ const ROUTE_WORD = { keep: 'keep', paid: 'paid', cut: 'would be cut', due: 'dead
 const SCREENS = [
   { hash: '#/', key: 'home', label: 'Home', title: 'Home' },
   { hash: '#/plan', key: 'summary', label: 'Full plan', title: 'Full plan' },
+  { hash: '#/graph', key: 'graph', label: 'Your graph', title: 'Your graph' },
   { hash: '#/duplicates', key: 'duplicates', label: 'Paid twice', title: 'Paid twice' },
   { hash: '#/use-it', key: 'useit', label: 'Use it or lose it', title: 'Use it or lose it' },
   { hash: '#/keep-or-cancel', key: 'keep', label: 'Keep or cancel', title: 'Keep or cancel' },
@@ -547,19 +548,10 @@ screens.home = async () => {
   const g = dupGroups(dup).sort((a, b) => b.waste - a.waste)[0];
   if (g) {
     const r = g.redundant;
-    const { routes, target } = dupRoutes(g, {
-      keepLabel: (k) => k.annual_cost ? `KEEP · ${money(k.annual_cost)}/YR` : `KEEP · INCLUDED WITH ${nm(k.item).toUpperCase()}`,
-      cutLabel: () => `PAID · ${money(r.annual_cost / 12)}/MO` });
-    routes[routes.length - 1].kind = 'paid';
-    const keeps = [...new Map(g.keep.map((k) => [k.item, k])).values()];
-    const svc = listText(g.services.map((d) => shortName(d.name)));
-    const cardIds = [g.item, ...keeps.map((k) => k.item), ...(r.via_product ? [r.via_product] : [])];
-    ids.push(...cardIds);
+    const d = dupAsk(g);
+    ids.push(...d.ids);
     idea = ideaCard('The same thing, two ways', `That second route costs ${money(r.annual_cost, { round: true })}/yr`,
-      renderRoute(routes, target), sourceLine(cardIds),
-      askBtn('Ask Ember why', () => ({ q: `Why do I get ${svc} two ways?`, tool: 'duplicates()', target, routes,
-        a: [`You get ${svc} ${numberWord(keeps.length + 1)} ways: ${listText(keeps.map((k) => k.annual_cost ? `via ${nm(k.item)} (${money(k.annual_cost)}/yr)` : `included with ${nm(k.item)}`))}, and again ${paidRouteText(g)}. That's ${money(g.waste)}/yr paid twice.`,
-          'Paid twice shows every overlap; Cancel ripple shows what dropping it would lose.'] })));
+      renderRoute(d.routes, d.target), sourceLine(d.ids), askBtn('Ask Ember why', d.ask));
   } else if (lapsing.length) {
     const i = [...lapsing].sort((a, b) => b.remaining - a.remaining)[0];
     ids.push(i.id, i.from_id);
@@ -592,7 +584,22 @@ screens.home = async () => {
 function ideaCard(title, sub, route, src, ask) {
   return h('section', { class: 'card lg idea', 'aria-labelledby': 'idea-title' },
     h('div', null, h('h2', { id: 'idea-title', class: 'h2 card-title' }, title), h('p', { class: 'body' }, sub)),
-    route, src, ask);
+    route, src, h('div', { class: 'idea-foot' }, ask, h('a', { class: 'fine graph-link', href: '#/graph' }, 'See the whole graph →')));
+}
+/* A paid-twice group (dupGroups) as Home's idea and Ember's answer: keep vs paid routes, the ids they cite, and the
+   ask (Home's idea card and Your graph give the same answer). */
+function dupAsk(g) {
+  const r = g.redundant;
+  const { routes, target } = dupRoutes(g, {
+    keepLabel: (k) => k.annual_cost ? `KEEP · ${money(k.annual_cost)}/YR` : `KEEP · INCLUDED WITH ${nm(k.item).toUpperCase()}`,
+    cutLabel: () => `PAID · ${money(r.annual_cost / 12)}/MO` });
+  routes[routes.length - 1].kind = 'paid';
+  const keeps = [...new Map(g.keep.map((k) => [k.item, k])).values()];
+  const svc = listText(g.services.map((d) => shortName(d.name)));
+  const ids = [g.item, ...keeps.map((k) => k.item), ...(r.via_product ? [r.via_product] : [])];
+  return { routes, target, ids, ask: () => ({ q: `Why do I get ${svc} two ways?`, tool: 'duplicates()', target, routes,
+    a: [`You get ${svc} ${numberWord(keeps.length + 1)} ways: ${listText(keeps.map((k) => k.annual_cost ? `via ${nm(k.item)} (${money(k.annual_cost)}/yr)` : `included with ${nm(k.item)}`))}, and again ${paidRouteText(g)}. That's ${money(g.waste)}/yr paid twice.`,
+      'Paid twice shows every overlap; Cancel ripple shows what dropping it would lose.'] }) };
 }
 
 /* What if…: Home's three examples (whatif_examples: each computed by what_if(), exported for the static copy) and, live
@@ -1600,6 +1607,303 @@ function expiringMove(i) {
     routes, target: shortName(i.name), src: sourceLine(ids), ask });
   return out;
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+/* Your graph (#/graph): graph_view (the person's own nodes and edges) in fixed columns, left to right: the person →
+   sources → what they give, grouped by kind. Highlights come from duplicates and expiring(days=30), the same results
+   Paid twice and Use it or lose it show: nothing is recomputed here. Vanilla SVG; works on the static copy. */
+const G_SOURCES = ['card', 'plan', 'membership', 'employer', 'library', 'subscription'];
+const G_GROUPS = [
+  { label: 'Services', kinds: ['service'] }, { label: 'Protections', kinds: ['protection'] },
+  { label: 'Credits & stipends', kinds: ['credit', 'stipend'] }, { label: 'Discounts', kinds: ['discount'] },
+];
+const G_AT_STAKE = new Set(['not_activated', 'unused', 'partly_used']);      // core.AT_STAKE: what at_stake_total sums
+const G_FILTERS = [['all', 'All'], ['paid', 'Paid twice'], ['useit', 'Use it or lose it'], ['protection', 'Protections']];
+const G_ROW = 34, G_HEAD = 40, G_SRC_GAP = 42, G_X1 = 104, G_X2 = 450;
+const ekey = (a, b) => `${a}>${b}`;
+const G_VERB = { HAS: 'you have it', PAYS_FOR: 'you pay for it', WORKS_AT: 'your employer', MEMBER_OF: 'you are a member',
+  INCLUDES: 'includes', CONTAINS: 'contains', PROVIDES: 'provides' };
+
+function graphLayout(gv) {
+  const byId = new Map(gv.nodes.map((n) => [n.id, n]));
+  const isSrc = (n) => G_SOURCES.includes(n.kind);
+  const byName = (a, b) => shortName(a.name).localeCompare(shortName(b.name));
+  let srcs = gv.nodes.filter(isSrc).sort((a, b) => G_SOURCES.indexOf(a.kind) - G_SOURCES.indexOf(b.kind) || byName(a, b));
+  const pos = {};
+  let groups = [], bottom = 0;
+  // Two passes: order what sources give by the mean position of their sources, then move each source to the middle of
+  // what it gives (sources that give nothing on screen go last), then once more with that order.
+  for (let pass = 0; pass < 2; pass++) {
+    const idx = new Map(srcs.map((s, i) => [s.id, i]));
+    const bary = (n) => {
+      const ps = gv.edges.filter((e) => e.to === n.id && idx.has(e.from)).map((e) => idx.get(e.from));
+      return ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : -1;
+    };
+    let y = 0;
+    groups = G_GROUPS.map((g) => ({ ...g, nodes: gv.nodes.filter((n) => g.kinds.includes(n.kind)).sort((a, b) => bary(a) - bary(b) || byName(a, b)) }))
+      .filter((g) => g.nodes.length);
+    for (const g of groups) {
+      g.y = y; y += G_HEAD;
+      for (const n of g.nodes) { pos[n.id] = { col: 2, y: y + G_ROW / 2 }; y += G_ROW; }
+      y += 10;
+    }
+    bottom = y;
+    const want = new Map(srcs.map((s) => {
+      const ys = gv.edges.filter((e) => e.from === s.id && pos[e.to]).map((e) => pos[e.to].y);
+      return [s.id, ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : Infinity];
+    }));
+    srcs = [...srcs].sort((a, b) => want.get(a.id) - want.get(b.id));
+    if (pass === 1) {
+      let prev = -Infinity;
+      for (const s of srcs) {
+        const w = want.get(s.id);
+        const y1 = Number.isFinite(w) ? Math.max(w, prev + G_SRC_GAP, G_ROW) : Math.max(prev + G_SRC_GAP, G_ROW);
+        pos[s.id] = { col: 1, y: y1 }; prev = y1;
+      }
+      bottom = Math.max(bottom, prev + G_ROW);
+    }
+  }
+  const person = gv.nodes.find((n) => n.kind === 'person');
+  const ys = srcs.map((s) => pos[s.id].y);
+  pos[person.id] = { col: 0, y: ys.length ? (ys[0] + ys[ys.length - 1]) / 2 : G_ROW };
+  return { pos, groups, height: Math.max(bottom, G_ROW * 2), person: person.id, byId };
+}
+
+/* What each highlight marks, read off the API results: edge kinds (keep | paid | due | dispatch | notchosen), text
+   badges per node (colour is never the only label), the amber ring, and the nodes each filter keeps. */
+function graphHighlights(gv, dup, e30) {
+  const byId = new Map(gv.nodes.map((n) => [n.id, n]));
+  const person = gv.person;
+  const edge = new Map(), badges = new Map(), ring = new Set(), asks = new Map(), due = new Map();
+  const sets = { paid: new Set(), useit: new Set([person]), protection: new Set([person]) };
+  const badge = (id, text, cls) => {
+    const xs = badges.get(id) || badges.set(id, []).get(id);
+    if (!xs.some((b) => b.text === text)) xs.push({ text, cls });
+  };
+  const mark = (route, kind) => route.forEach((id, i) => {
+    if (i && (kind === 'paid' || !edge.has(ekey(route[i - 1], id)))) edge.set(ekey(route[i - 1], id), kind);
+  });
+  for (const g of dupGroups(dup)) {
+    const d = dupAsk(g);
+    for (const s of g.services) {
+      badge(s.id, 'paid twice', 'bad');
+      asks.set(s.id, d.ask);
+      for (const k of [s.keep]) { mark(k.route, 'keep'); k.route.forEach((x) => sets.paid.add(x)); if (k.item !== s.id) badge(k.item, 'keep', 'save'); }
+      for (const r of s.redundant) { mark(r.route, 'paid'); r.route.forEach((x) => sets.paid.add(x)); }
+    }
+    if (!g.services.some((s) => s.id === g.item)) badge(g.item, `paid twice · ${money(g.waste, { round: true })}/yr`, 'bad');
+    asks.set(g.item, d.ask);
+  }
+  for (const i of e30.items) {
+    if (!G_AT_STAKE.has(i.status) || !byId.has(i.id)) continue;
+    ring.add(i.id); due.set(i.id, i);
+    mark(i.route, 'due');
+    i.route.forEach((x) => sets.useit.add(x));
+    badge(i.id, i.status === 'not_activated' ? (i.remaining ? `activate · ${money(i.remaining, { round: true })}` : 'activate') : `${money(i.remaining, { round: true })} by ${day(i.deadline)}`, 'due');
+    asks.set(i.id, expiringMove(i).ask);
+  }
+  for (const n of gv.nodes) {
+    if (n.kind === 'protection') {
+      sets.protection.add(n.id);
+      gv.edges.filter((e) => e.to === n.id).forEach((e) => sets.protection.add(e.from));
+    }
+    if (n.coverage === 'dispatch_only') {
+      badge(n.id, 'dispatch only', 'muted');
+      gv.edges.filter((e) => e.to === n.id).forEach((e) => edge.set(ekey(e.from, e.to), 'dispatch'));
+    }
+    if (!n.held) badge(n.id, 'not chosen', 'muted');
+  }
+  for (const e of gv.edges) if (e.chosen === false) edge.set(ekey(e.from, e.to), 'notchosen');
+  return { edge, badges, ring, asks, due, sets, person };
+}
+
+/* Every route from the person to a node in graph_view, as lists of edges (1 or 2 hops). */
+function graphRoutes(gv, id) {
+  const person = gv.person;
+  if (id === person) return [];
+  return gv.edges.filter((e) => e.to === id).flatMap((e) => e.from === person ? [[e]]
+    : gv.edges.filter((p) => p.to === e.from && p.from === person).map((p) => [p, e]));
+}
+function graphRouteLabel(edges, hl) {
+  // The edge into the node says what the route is (a first hop is shared by everything its source gives).
+  const last = edges[edges.length - 1], k = hl.edge.get(ekey(last.from, last.to));
+  const cost = edges.reduce((t, e) => t + (e.cost || 0), 0);
+  const via = edges.find((e) => e.via_product);
+  const billed = via ? ` · BILLED THROUGH ${nm(via.via_product).toUpperCase()}` : '';
+  if (k === 'paid') return { kind: 'paid', label: `PAID TWICE · ${money(cost)}/YR${billed}` };
+  if (k === 'keep') return { kind: 'keep', label: `KEEP · ${cost ? money(cost) + '/YR' : 'INCLUDED'}${billed}` };
+  if (k === 'due') {
+    const i = hl.due.get(last.to);
+    if (!i) return { kind: 'plain', label: cost ? `${money(cost)}/YR${billed}` : null };   // a source's first hop
+    return { kind: 'due', label: i.status === 'not_activated' ? `NOT ACTIVATED${i.deadline ? ' · BY ' + day(i.deadline).toUpperCase() : ''}`
+      : `LAPSES ${day(i.deadline).toUpperCase()} · ${money(i.remaining)}` };
+  }
+  if (k === 'dispatch') return { kind: 'cut', label: 'DISPATCH ONLY · YOU PAY THE PROVIDER' };
+  if (k === 'notchosen') return { kind: 'plain', label: 'NOT CHOSEN (PICK ONE)' };
+  return { kind: 'plain', label: cost ? `${money(cost)}/YR${billed}` : null };
+}
+
+function graphCanvas(gv, L, hl, pick) {
+  const lines = svg('svg', { class: 'g-lines', 'aria-hidden': 'true', focusable: 'false' });
+  const pills = new Map();
+  const X = [0, G_X1, G_X2];
+  for (const n of gv.nodes) {
+    const p = L.pos[n.id];
+    if (!p) continue;
+    const bs = hl.badges.get(n.id) || [];
+    pills.set(n.id, h('button', { type: 'button', 'data-id': n.id, 'aria-pressed': 'false', title: fullName(n.id),
+      class: `gnode gnode-${n.kind}${hl.ring.has(n.id) ? ' ring' : ''}${n.held ? '' : ' not-held'}`,
+      style: `left:${X[p.col]}px;top:${p.y}px`, onclick: () => pick(n.id) },
+      h('span', { class: 'gname' }, n.kind === 'person' ? shortName(n.name) : nm(n.id)),
+      bs.map((b) => h('span', { class: `gbadge gbadge-${b.cls}` }, b.text)),
+      h('span', { class: 'sr-only' }, `, ${n.kind === 'person' ? 'you' : n.kind}`)));
+  }
+  const heads = L.groups.map((g) => h('span', { class: 'g-head label sm', style: `left:${G_X2}px;top:${g.y + 14}px` }, g.label));
+  const canvas = h('div', { class: 'g-canvas', style: `height:${L.height}px` }, lines, heads, [...pills.values()]);
+  const paths = [];
+  // Edges need the pills' widths, so they are drawn once the canvas is laid out (and again when fonts load).
+  function draw() {
+    if (!canvas.isConnected || !canvas.offsetWidth) return;
+    lines.replaceChildren();
+    paths.length = 0;
+    let right = 0;
+    for (const b of pills.values()) right = Math.max(right, b.offsetLeft + b.offsetWidth);
+    canvas.style.width = `${right + 8}px`;
+    lines.setAttribute('width', right + 8); lines.setAttribute('height', L.height);
+    const order = { undefined: 0, notchosen: 0, dispatch: 1, due: 2, keep: 3, paid: 4 };
+    [...gv.edges].sort((a, b) => order[hl.edge.get(ekey(a.from, a.to))] - order[hl.edge.get(ekey(b.from, b.to))]).forEach((e) => {
+      const a = pills.get(e.from), b = pills.get(e.to);
+      if (!a || !b) return;
+      const x1 = a.offsetLeft + a.offsetWidth, y1 = L.pos[e.from].y, x2 = b.offsetLeft, y2 = L.pos[e.to].y, mx = (x1 + x2) / 2;
+      const kind = hl.edge.get(ekey(e.from, e.to)) || 'plain';
+      const g = svg('g', { class: `ge ge-${kind}`, 'data-from': e.from, 'data-to': e.to });
+      const d = `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+      if (kind === 'dispatch') {
+        const t = svg('title', {}); t.textContent = `dispatch only: ${nm(e.from)} sends help, you pay the provider`;
+        g.append(t, svg('path', { d, class: 'ge-hit' }));
+      }
+      g.append(svg('path', { d, class: 'ge-line' }));
+      lines.append(g); paths.push(g);
+    });
+    if (out.after) out.after();
+  }
+  const out = { el: canvas, pills, paths, draw, after: null };
+  new ResizeObserver(() => draw()).observe(canvas);
+  if (document.fonts) document.fonts.ready.then(draw);
+  return out;
+}
+
+function graphList(gv, L, hl, pick) {
+  const person = gv.person;
+  const out = (from) => gv.edges.filter((e) => e.from === from);
+  const item = (e, kids) => {
+    const n = L.byId.get(e.to);
+    const bs = hl.badges.get(e.to) || [];
+    // badges carry paid twice / use by / dispatch only / not chosen; the route label adds only what you pay
+    const r = graphRouteLabel(e.from === person ? [e] : graphRoutes(gv, e.to).find((x) => x[x.length - 1] === e) || [e], hl);
+    const label = r.kind === 'plain' && !(n.held === false) ? r.label : null;
+    return h('li', { 'data-id': e.to },
+      h('button', { type: 'button', class: 'link-btn g-list-name', onclick: () => pick(e.to) }, n.kind === 'person' ? shortName(n.name) : nm(e.to)),
+      h('span', { class: 'fine' }, ` · ${n.kind}${e.from === person ? `, ${G_VERB[e.type]}` : ''}${label ? ' · ' + label.toLowerCase() : ''}${bs.length ? ' · ' + bs.map((b) => b.text).join(' · ') : ''}`),
+      kids && kids.length ? h('ul', null, kids) : null);
+  };
+  return h('ul', { class: 'g-list' }, h('li', { 'data-id': person },
+    h('button', { type: 'button', class: 'link-btn g-list-name', onclick: () => pick(person) }, shortName(L.byId.get(person).name)),
+    h('ul', null, out(person).map((e) => item(e, out(e.to).map((c) => item(c)))))));
+}
+
+function graphNote(gv, L, hl, id) {
+  const n = L.byId.get(id);
+  const who = shortName(L.byId.get(gv.person).name);
+  const routes = graphRoutes(gv, id);
+  const ids = [id, ...routes.flat().flatMap((e) => [e.from, e.to, e.via_product]).filter(Boolean)];
+  const gives = gv.edges.filter((e) => e.from === id);
+  const bs = hl.badges.get(id) || [];
+  const ask = hl.asks.get(id);
+  return [
+    h('span', { class: 'label sm' }, n.kind === 'person' ? 'You' : n.kind),
+    h('h2', { class: 'h2', id: 'g-note-title', tabindex: '-1' }, n.kind === 'person' ? who : fullName(id)),
+    bs.length ? h('p', { class: 'g-note-badges' }, bs.map((b) => h('span', { class: `gbadge gbadge-${b.cls}` }, b.text))) : null,
+    routes.length ? h('section', { class: 'ember-path', 'aria-label': 'What reaches it' },
+      h('h3', { class: 'label sm' }, routes.length > 1 ? `${plural(routes.length, 'route')} reach it` : 'What reaches it'),
+      routes.map((r) => {
+        const { kind, label } = graphRouteLabel(r, hl);
+        return h('div', { class: 'stack-xs' }, label ? h('span', { class: `rtag-inline rtag-${kind}` }, label) : null,
+          h('ol', { class: `path-list trail-${kind}` }, [who, ...r.map((e) => fullName(e.to))].map((x) => h('li', null, x))));
+      })) : null,
+    gives.length ? h('p', { class: 'body' }, h('strong', null, `Gives ${plural(gives.length, 'thing')}: `),
+      listText(gives.map((e) => nm(e.to)))) : null,
+    sourceLine(ids),
+    ask ? askBtn('Ask Ember why', ask) : null,
+  ];
+}
+
+screens.graph = async () => {
+  const [gv, dup, e30] = await Promise.all([api('graph_view'), api('duplicates'), api('expiring', { days: 30 })]);
+  const L = graphLayout(gv);
+  const hl = graphHighlights(gv, dup, e30);
+  const name = shortName(me().name);
+  const note = h('aside', { class: 'card g-note', 'aria-live': 'polite', 'aria-label': 'Selected item' },
+    h('p', { class: 'body' }, 'Pick anything in the graph (or the list) to see every route that reaches it and where the data comes from.'));
+  let selected = null, filter = 'all', listOn = false;
+  const pick = (id) => {
+    selected = id;
+    for (const [k, b] of canvas.pills) b.setAttribute('aria-pressed', String(k === id));
+    note.replaceChildren(...[graphNote(gv, L, hl, id)].flat(Infinity).filter(Boolean));
+    if (note.getBoundingClientRect().top < 0 || note.getBoundingClientRect().top > innerHeight) note.scrollIntoView({ block: 'nearest' });
+  };
+  const canvas = graphCanvas(gv, L, hl, pick);
+  const list = graphList(gv, L, hl, pick);
+  const status = h('p', { class: 'fine', 'aria-live': 'polite' });
+  const STATUS_TEXT = {
+    all: `${plural(gv.nodes.length - 1, 'thing')} in ${name}'s graph.`,
+    paid: dup.paid.length ? `${plural(dup.paid.length, 'service')} paid twice: the green route is the one to keep, the brick one costs ${money(dup.annual_waste_total, { round: true })}/yr.` : `Nothing ${name} pays for twice.`,
+    useit: hl.ring.size ? `${plural(hl.ring.size, 'item')} to use or activate in the next 30 days: ${money(e30.at_stake_total, { round: true })} at stake.` : 'Nothing lapses in the next 30 days.',
+    protection: `${plural(gv.nodes.filter((n) => n.kind === 'protection').length, 'protection')}. Dashed: dispatch only, you pay the provider.`,
+  };
+  function fadeEdges() {
+    const keep = filter === 'all' ? null : hl.sets[filter];
+    for (const g of canvas.paths) g.classList.toggle('faded', !!keep && !(keep.has(g.dataset.from) && keep.has(g.dataset.to)));
+  }
+  canvas.after = fadeEdges;
+  function apply() {
+    const keep = filter === 'all' ? null : hl.sets[filter];
+    const on = (id) => !keep || keep.has(id);
+    for (const [k, b] of canvas.pills) b.classList.toggle('faded', !on(k));
+    fadeEdges();
+    for (const li of list.querySelectorAll('li[data-id]')) li.hidden = !on(li.dataset.id);
+    status.textContent = STATUS_TEXT[filter];
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.f === filter)));
+  }
+  const chips = G_FILTERS.map(([f, label]) => h('button', { type: 'button', class: 'toggle', 'data-f': f, 'aria-pressed': String(f === 'all'),
+    onclick: () => { filter = f; apply(); } }, label));
+  const scroll = h('div', { class: 'g-scroll', tabindex: '0', role: 'group', 'aria-label': `${name}'s graph, drawn. Each item is a button; the list view has the same routes as text.` }, canvas.el);
+  const listWrap = h('div', { class: 'g-listwrap', hidden: true }, list);
+  const listBtn = h('button', { type: 'button', class: 'toggle', 'aria-pressed': 'false', onclick: () => {
+    listOn = !listOn; listBtn.setAttribute('aria-pressed', String(listOn));
+    scroll.hidden = listOn; listWrap.hidden = !listOn;
+    if (!listOn) canvas.draw();
+  } }, 'List view');
+  setTimeout(apply, 0);
+  const dropped = Object.entries(gv.dropped || {}).filter(([, v]) => v);
+  return [
+    head('Your graph',
+      h('h1', { class: 'h1' }, `Everything ${name} gets, and where it comes from`),
+      h('p', { class: 'lede' }, `${plural(gv.nodes.filter((n) => G_SOURCES.includes(n.kind)).length, 'source')} on the left, what they give on the right. Every line is a relationship in graph.rl.`)),
+    h('div', { class: 'g-bar' },
+      h('div', { class: 'toggles', role: 'group', 'aria-label': 'Show' }, chips),
+      h('div', { class: 'toggles' }, listBtn)),
+    status,
+    h('div', { class: 'g-layout' },
+      h('section', { class: 'card lg g-card', 'aria-label': `${name}'s graph` },
+        h('p', { class: 'fine g-legend' }, h('span', { class: 'lg-keep' }, 'Green: the route to keep'), ' · ', h('span', { class: 'lg-paid' }, 'Brick: the route paid twice'),
+          ' · ', h('span', { class: 'lg-due' }, 'Amber ring: use it or lose it'), ' · Dashed: dispatch only (you pay) · Dotted: not chosen'),
+        scroll, listWrap,
+        dropped.length ? h('p', { class: 'fine' }, `Not drawn, to keep it readable: ${listText(dropped.map(([k, v]) => `${v} ${{ not_held: 'not-chosen items', discounts: 'discounts', over_cap: 'more items' }[k]}`))}.`) : null,
+        h('p', { class: 'fine' }, 'Drawn from graph_view(); highlights from duplicates() and expiring(days=30) on graph.rl, the same results as Paid twice and Use it or lose it.')),
+      note),
+  ];
+};
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Router

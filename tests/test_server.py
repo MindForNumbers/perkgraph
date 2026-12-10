@@ -17,7 +17,7 @@ from server import api, core
 
 ROOT = core.ROOT
 TOOLS = {"my_perks", "summary", "duplicates", "expiring", "cancel_ripple", "best_setup", "am_i_covered",
-         "product_value", "keep_or_cancel", "what_if", "plan_event", "weekly_brief", "run_cypher",
+         "product_value", "keep_or_cancel", "what_if", "plan_event", "weekly_brief", "run_cypher", "graph_view",
          "propose_perks", "confirm_perks", "log_usage"}
 GYM = [{"type": "Service", "name": "Neighborhood gym membership", "from": "northwind_labs",
         "id": "local_gym_membership"},

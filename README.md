@@ -16,7 +16,7 @@ Anthropic key: see [Ember with a model](#ember-with-a-model-optional)).
 ```bash
 git clone https://github.com/MindForNumbers/perkgraph.git && cd perkgraph
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # make uses .venv automatically
-make test     # 60 tests: one or more per core question, against the committed graph.rl (no key needed)
+make test     # 81 tests: one or more per core question, against the committed graph.rl (no key needed)
 make serve    # open http://127.0.0.1:8765/ (Ctrl-C to stop; it holds graph.rl while it runs)
 ```
 
@@ -89,12 +89,14 @@ the designs in `docs/design/` are layout references only. Response shapes: `docs
 | Cancel ripple | `#/cancel-ripple?product=` | cancel_ripple: routes that stay vs are cut, lost / still covered / stops paying (and prices not in the data), plus best_setup's replacement and must-keep routes |
 | Hawaii trip | `#/trip` | plan_event?event=hawaii_trip_2027 (pay-with card, use before it resets, credits, conditions, uncovered categories) + am_i_covered for its protection kinds; Add to calendar |
 | Add a benefits guide | `#/add-guide` | sample_guide, then POST propose_perks (Ember's question), propose_perks again on yes, POST confirm_perks only after "Save to my graph". The browser has no model: for the sample text (`data/demo/northwind-benefits.txt`) the extraction is fixed; Ember in Claude Code reads any guide |
+| Your graph | `#/graph` | graph_view (the person's own nodes and edges, max 80), highlights from duplicates and expiring?days=30: paid-twice routes green (keep) / brick (paid), credits and stipends at stake ringed amber, roadside dispatch-only edges dashed; filter chips, a side note per node (routes, source, as_of, Ask Ember why) and a List view with the same routes as text |
 | Paid twice | `#/duplicates` | duplicates (both routes, waste/yr), cancel_ripple (what the paid route also gives you), best_setup (which free route must stay) |
 
 Home (`#/`) is short: the headline ("Save $648/yr. Use $2,230 by Dec 31.", the same numbers as the full plan), one
 idea (the person's top paid-twice item as a keep-vs-paid route; with none, as for Taylor, their largest credit about to
 reset), three doors (Paid twice, Use it or lose it, Plan a trip; the trip door is hidden when the person has no trip),
-What if… and "See your full plan" (`#/plan`, the former Summary).
+What if… and "See your full plan" (`#/plan`, the former Summary). The idea card links to Your graph (`#/graph`):
+the whole graph drawn in plain SVG (no libraries), which works on the static copy too.
 
 What if… on Home: three fixed cases, each computed by `what_if()` (`GET /api/whatif_examples`, exported to
 `web/data/whatif_examples.json`, never hand-typed): Alex drops Verizon Unlimited Plus, Alex adds the Amex Platinum,
@@ -216,7 +218,7 @@ through a queue to it. While it runs, nothing else (not even the `relate` CLI) c
 
 Tools: `summary`, `my_perks`, `duplicates`, `expiring`, `cancel_ripple`, `best_setup`, `am_i_covered`, `product_value`,
 `keep_or_cancel`, `what_if`, `plan_event` (an event id, or kind/start/end/place/categories to create one),
-`weekly_brief`, `log_usage` (a service: strength +1, last used; a credit/stipend: amount used this period), `run_cypher`
+`weekly_brief`, `graph_view` (the person's own graph as nodes and edges), `log_usage` (a service: strength +1, last used; a credit/stipend: amount used this period), `run_cypher`
 (read-only: labeled nodes, LIMIT 100, always rolled back), and Intake as `propose_perks` (preview, writes nothing) +
 `confirm_perks` (writes with `source='user'`). The server gives the agent its rules as MCP instructions: answer only from
 tool results and cite each path, confirm Intake only after a yes, never claim to cancel, buy or send anything, and
@@ -252,7 +254,7 @@ PerkGraph's read-only tools on `graph.rl`, and each answer shows which tools it 
   amounts can be in those tool results.
 - **What the model can do:** only read: summary, my_perks, duplicates, expiring, cancel_ripple, best_setup,
   am_i_covered, product_value, keep_or_cancel, what_if, what_if_summary, plan_event (an existing event only),
-  weekly_brief and run_cypher (always rolled back). log_usage and creating events stay in Claude Code over MCP; Intake
+  weekly_brief, graph_view and run_cypher (always rolled back). log_usage and creating events stay in Claude Code over MCP; Intake
   from the page is the separate, propose-only reader below.
   At most 6 tool rounds and 1,024 output tokens per answer, the last 10 messages, 60 s per question; the server binds
   to 127.0.0.1 only.

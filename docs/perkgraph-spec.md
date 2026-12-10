@@ -425,6 +425,29 @@ naming their person when none are theirs; tiles Cost per year (net_cost change; 
 You'd lose (services_lost with USES.freq) / New overlaps (duplicates_added). Live only: "Try your own" (`holdings`:
 what the person HAS or PAYS_FOR, plus products they don't hold; `what_if_summary`); static: "Run locally to try your own".
 Rules unchanged; never writes.
+Your graph (`#/graph`, Dec 9; sidebar link after Full plan; Home's idea card links to it: "See the whole graph →"):
+the person's own graph as one picture. Data: `api.graph_view(person)` → `{person, nodes: [{id, label, name, kind,
+held, coverage?}], edges: [{from, to, type, cost?, via_product?, choice_group?, chosen?}], dropped: {discounts, not_held, over_cap}}`,
+read-only, in the REGISTRY, the MCP tools and Ember's read tools, exported per person by `make export`. Nodes: the
+Person; sources = what they HAS (cards, plans, memberships), PAYS_FOR (bundles, and services paid directly that no other
+source gives), WORKS_AT (employer), MEMBER_OF (library); what those INCLUDES / CONTAINS / PROVIDES (services,
+protections, credits, stipends, discounts). A service paid directly that another source also gives sits with what
+they give, reached by a PAYS_FOR edge from the person (Peacock: direct + via Walmart+). A pick-one INCLUDES
+(choice_group) counts only for the CHOSE pick: the others are `held: false` ("not chosen"). `cost` = PAYS_FOR monthly
+× 12 ($/yr); `via_product` names the product an add-on is billed through. At most 80 nodes: not-held items go first,
+then discounts, then the rest beyond the cap (`dropped` counts them). `kind`: person | card | plan | membership |
+employer | library | subscription | service | protection | credit | stipend | discount.
+Layout (vanilla JS + SVG, no libraries; works on the static copy): fixed columns left to right, person → sources
+(cards, plans, memberships, employer, library, subscriptions) → what they give, grouped Services / Protections /
+Credits & stipends / Discounts, each group ordered by its sources' positions; curved edges; Route-style pills (buttons,
+keyboard focus). Highlights come from the same API results as the other screens, never recomputed: Paid twice
+(`duplicates.paid`: each keep route green, each paid route brick, both bold; the service says "paid twice", the paid
+source "paid $N/yr"), Use it or lose it (`expiring?days=30` items with an at-stake status: amber ring + "use by <date>"),
+roadside `coverage: dispatch_only` edges dashed with "dispatch only" on the pill and in the edge's title. Filter chips
+All · Paid twice · Use it or lose it · Protections fade everything else to 15%. Clicking a node opens a side note:
+name, each route that reaches it as text (as in "The path behind this"), source + as_of (`nodes`), and "Ask Ember why"
+for a paid-twice or lapsing item (the same answer as Home / Use it or lose it). "List view" shows the same routes as a
+nested list. Colour is never the only label; narrow screens scroll the picture sideways inside its card.
 Screens (priority):
 - MUST (built): Full plan (`#/plan`, formerly Summary: "Save $648/yr · Use $2,230 by Dec 31": best setup saving · at stake, two numbers never summed), Duplicates (each with both paths + annual cost),
   Use it or lose it (deadline timeline), Cancel ripple (pick a product → lost vs still-covered),
@@ -432,7 +455,7 @@ Screens (priority):
   checklist), Ember side panel (orb → answer with its path and sources).
 - SHOULD: What-if (before/after), Weekly brief, Your perks (grouped by source),
   "Am I covered?" checker, Your perk year (Wrapped).
-- COULD: Stacks feed (example stacks, match %, "Try on my graph"), Product value vs fee chart, graph visualization.
+- COULD: Stacks feed (example stacks, match %, "Try on my graph"), Product value vs fee chart. (Graph visualization: built Dec 9 as Your graph.)
 
 ## Demo persona & story (2-min video)
 Two more synthetic people (Dec 7), only from curated products, each with a real finding: Jordan, a student

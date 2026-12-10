@@ -114,6 +114,8 @@ READ_TOOLS: dict[str, tuple[str, dict, list[str], Callable[[dict], dict]]] = {
                    "activate, which card per category, gaps. `event` = a LifeEvent id; omit for the person's first "
                    "planned event. Cannot create events here.",
                    {"event": _s("an existing LifeEvent id")}, [], lambda a: {"event": a.get("event")}),
+    "graph_view": ("The person's own graph: nodes (person, sources, what they give) and edges (type, cost $/yr, "
+                   "via_product). For 'show me my graph' or what reaches what.", {}, [], lambda a: {}),
     "weekly_brief": ("Watcher brief: activate, use by, renewals, money found.", {}, [], lambda a: {}),
     "run_cypher": ("Read-only Cypher against the graph (always rolled back). Label every node pattern, bound "
                    "variable-length paths (e.g. *1..4); LIMIT 100 is added if missing. $person is the person's id. "

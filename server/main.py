@@ -318,6 +318,13 @@ def make_mcp(worker: Worker):
         return await worker.acall("log_usage", item=item, amount=amount, date=date)
 
     @mcp.tool()
+    async def graph_view() -> dict:
+        """My own graph as nodes and edges: me, my sources (cards, plans, memberships, employer, library, direct
+        subscriptions) and what they include/contain/provide (services, protections, credits, stipends, discounts).
+        Edges carry type, cost ($/yr) for what I pay, via_product for add-ons. Max 80 nodes. Read-only."""
+        return await worker.acall("graph_view")
+
+    @mcp.tool()
     async def weekly_brief() -> dict:
         """Watcher brief: activate, use by, renewals, money found; window set by the person's nudge_style."""
         return await worker.acall("weekly_brief")

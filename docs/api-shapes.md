@@ -11,6 +11,7 @@ writes (source='user').
 | --- | --- |
 | Nav badges | `duplicates` (annual_waste_total), `expiring?days=30` (at_stake_total), `plan_event?event=hawaii_trip_2027` (start) |
 | Home | `summary`, `duplicates`, `expiring?days=30`, `plan_event`, `weekly_brief`, `whatif_examples`; live only `holdings`, `what_if_summary?add=&remove=` |
+| Your graph (`#/graph`) | `graph_view`, `duplicates`, `expiring?days=30`, `nodes` (source_url, as_of in the side note) |
 | Full plan (`#/plan`) | `summary`, `duplicates`, `expiring?days=30`, `expiring?days=120`, `best_setup`, `weekly_brief`, `plan_event`, `my_perks` (count of sources), `nodes` |
 | Paid twice | `duplicates`, `nodes` (names, `source_url`, `as_of`), `query_text?file=q1_duplicates` |
 | Use it or lose it | `expiring?days=30`, `expiring?days=120`, `nodes`; Add to calendar also `renewals?days=365`, `plan_event` |
@@ -502,3 +503,28 @@ writes: string ("nothing yet")
 next: string ("show the preview to the user; call confirm_perks(proposal_id")
 ```
 
+
+### `GET /api/graph_view`
+
+Read-only (`server/api.py` graph_view): the person's own graph for Your graph (`#/graph`). At most 80 nodes: not-held
+items are dropped first, then discounts, then the rest; `dropped` counts each.
+
+```yaml
+person: string ("alex")
+nodes:
+  - id: string ("chase_sapphire_reserve")
+    label: string ("Product")            # Person | Product | Bundle | Service | Provider | Protection | Credit | Stipend | Discount
+    name: string ("Chase Sapphire Reserve")
+    kind: string ("card")                # person | card | plan | membership | employer | library | subscription |
+                                         # service | protection | credit | stipend | discount
+    held: boolean (true)                 # false: a pick-one option the person didn't CHOSE ("not chosen")
+    coverage: string ("dispatch_only")   # Protection only, when set: primary | secondary | covered | dispatch_only
+edges:
+  - from: string ("alex")
+    to: string ("apple_one_individual")
+    type: string ("PAYS_FOR")            # HAS | PAYS_FOR | WORKS_AT | MEMBER_OF | INCLUDES | CONTAINS | PROVIDES
+    cost: number (204)                   # PAYS_FOR only: monthly x 12, $/yr
+    via_product: string ("verizon_unlimited_plus")   # an add-on billed through a product
+    choice_group: string ("walmart_streaming")       # pick-one INCLUDES only, with chosen: boolean
+dropped: {not_held: 0, discounts: 0, over_cap: 0}
+```

@@ -11,7 +11,8 @@ from server import api, ember_llm, main
 
 WRITES = {"confirm_perks", "log_usage", "propose_perks"}
 READS = {"summary", "my_perks", "duplicates", "expiring", "cancel_ripple", "best_setup", "am_i_covered",
-         "product_value", "keep_or_cancel", "what_if", "what_if_summary", "plan_event", "weekly_brief", "run_cypher"}
+         "product_value", "keep_or_cancel", "what_if", "what_if_summary", "plan_event", "weekly_brief", "run_cypher",
+         "graph_view"}
 
 
 def text(t):

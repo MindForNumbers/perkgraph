@@ -634,6 +634,78 @@ def holdings(conn, person: str | None = None) -> dict:
     return {"held": held, "addable": addable}
 
 
+GRAPH_MAX_NODES = 80
+SOURCE_KIND = {"credit_card": "card", "phone_plan": "plan", "health_plan": "plan", "library_card": "library",
+               "employer": "employer", "library": "library"}
+GIVES_KIND = {"Service": "service", "Protection": "protection", "Credit": "credit", "Stipend": "stipend",
+              "Discount": "discount"}
+
+
+def graph_view(conn, person: str | None = None) -> dict:
+    """The person's own graph, for "Your graph" (#/graph): {person, nodes: [{id, label, name, kind, held, coverage?}],
+    edges: [{from, to, type, cost? ($/yr), via_product?, choice_group?, chosen?}], dropped: {not_held, discounts,
+    over_cap}}. Sources: what they HAS / PAYS_FOR / WORKS_AT / MEMBER_OF; then what those INCLUDES / CONTAINS /
+    PROVIDES. A pick-one INCLUDES counts only for the CHOSE pick (others held: false). A service paid directly that a
+    source also gives is drawn with what sources give, reached by the PAYS_FOR edge. At most GRAPH_MAX_NODES nodes:
+    not-held items are dropped first, then discounts, then the rest. No findings here: the page highlights from
+    duplicates / expiring. Read-only."""
+    who = person or core.me()
+    me = next(iter(conn.execute("MATCH (p:Person {id: $p}) RETURN p.id AS id, p.name AS name LIMIT 1", {"p": who})))
+    src = [dict(r) for r in conn.execute(
+        "MATCH (:Person {id: $p})-[r:HAS|PAYS_FOR|WORKS_AT|MEMBER_OF]->(x:Product|Bundle|Service|Provider) "
+        "RETURN type(r) AS type, x.id AS id, labels(x)[0] AS label, x.name AS name, x.kind AS kind, "
+        "r.monthly AS monthly, r.via_product AS via_product ORDER BY id LIMIT 200", {"p": who})]
+    gives = [dict(r) for r in conn.execute(
+        "MATCH (me:Person {id: $p})-[:HAS|PAYS_FOR|WORKS_AT|MEMBER_OF]->(x:Product|Bundle|Provider)"
+        "-[i:INCLUDES|CONTAINS|PROVIDES]->(y:Service|Protection|Credit|Stipend|Discount) "
+        "RETURN DISTINCT x.id AS src, type(i) AS type, i.choice_group AS choice_group, y.id AS id, "
+        "labels(y)[0] AS label, y.name AS name, y.coverage AS coverage, "
+        "i.choice_group IS NULL OR EXISTS { MATCH (me)-[c:CHOSE]->(z:Service) "
+        "WHERE c.choice_group = i.choice_group AND z.id = y.id } AS chosen "
+        "ORDER BY id, src LIMIT 500", {"p": who})]
+    given = {g["id"] for g in gives}
+    nodes: dict[str, dict] = {who: {"id": who, "label": "Person", "name": me["name"], "kind": "person", "held": True}}
+    edges = []
+    for s in src:
+        if s["label"] == "Service" and s["id"] in given:
+            kind = "service"                                   # paid directly and given by a source: drawn as given
+        elif s["label"] in ("Bundle", "Service"):
+            kind = "subscription"
+        else:
+            kind = SOURCE_KIND.get(s["kind"], "membership")
+        nodes.setdefault(s["id"], {"id": s["id"], "label": s["label"], "name": s["name"], "kind": kind, "held": True})
+        e = {"from": who, "to": s["id"], "type": s["type"]}
+        if s["monthly"] is not None:
+            e["cost"] = round(s["monthly"] * 12, 2)
+        if s["via_product"]:
+            e["via_product"] = s["via_product"]
+        edges.append(e)
+    for g in gives:
+        n = nodes.setdefault(g["id"], {"id": g["id"], "label": g["label"], "name": g["name"],
+                                       "kind": GIVES_KIND[g["label"]], "held": False})
+        n["held"] = n["held"] or g["chosen"]
+        if g["coverage"]:
+            n["coverage"] = g["coverage"]
+        e = {"from": g["src"], "to": g["id"], "type": g["type"]}
+        if g["choice_group"]:
+            e.update(choice_group=g["choice_group"], chosen=g["chosen"])
+        edges.append(e)
+    dropped = {"not_held": 0, "discounts": 0, "over_cap": 0}
+    for why, test in (("not_held", lambda n: not n["held"]), ("discounts", lambda n: n["kind"] == "discount")):
+        if len(nodes) > GRAPH_MAX_NODES:
+            out = [k for k, n in nodes.items() if test(n)]
+            dropped[why] = len(out)
+            for k in out:
+                del nodes[k]
+    if len(nodes) > GRAPH_MAX_NODES:                           # what sources give goes last, sources stay
+        order = sorted(nodes, key=lambda k: nodes[k]["kind"] in GIVES_KIND.values())
+        for k in order[GRAPH_MAX_NODES:]:
+            del nodes[k]
+            dropped["over_cap"] += 1
+    edges = [e for e in edges if e["from"] in nodes and e["to"] in nodes]
+    return {"person": who, "nodes": list(nodes.values()), "edges": edges, "dropped": dropped}
+
+
 class UnknownPerson(ValueError):
     pass
 
@@ -703,6 +775,9 @@ REGISTRY = {
     "people": (people, "Page adapter: the people in the graph (all synthetic demo personas), the default first."),
     "nodes": (nodes, "Page adapter: name, label, source_url, as_of of every node id that routes refer to, and the "
                      "ADD_ON edge (price, source_url, as_of) of each add-on the person pays for through a product."),
+    "graph_view": (graph_view, "The person's own graph (Your graph, #/graph): nodes {id, label, name, kind, held, "
+                               "coverage?} and edges {from, to, type, cost?, via_product?, choice_group?, chosen?}; "
+                               "sources, then what they include/contain/provide; max 80 nodes. Read-only."),
     "sample_guide": (sample_guide, "Page adapter: the demo benefits guide text (data/demo/northwind-benefits.txt)."),
     "query_text": (query_text, "Page adapter: the Cypher file behind a finding (queries/<file>.cypher)."),
 }
