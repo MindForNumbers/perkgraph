@@ -64,7 +64,9 @@ main { flex: 1 0 auto; padding: 36px 40px 40px; display: flex; flex-direction: c
 .what a, .body a { font-weight: 700; }
 .label { font-size: 13px; font-weight: 700; letter-spacing: 0.6px; color: var(--muted); text-transform: uppercase; }
 .save { color: var(--save); }
-.worse { color: var(--bad); }              /* a number that got worse (brick) */
+.worse { color: var(--bad); }              /* a number that got worse, or money paid twice (brick) */
+.split { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--text2); max-width: 760px; }  /* how the Save number splits */
+.finding .split { margin: 0; font-size: 13px; }
 .due { color: var(--due); }
 .bad { color: var(--bad); }
 .unit { font-size: 18px; color: var(--muted); }

@@ -361,6 +361,18 @@ Implemented Dec 5 (`server/main.py`, `server/api.py`): `python -m server --http 
 The MCP server passes Ember's rules as `MCPServer(instructions=...)` (`server/main.py` INSTRUCTIONS): answer only from
 tool results and cite each finding's path; Intake always calls propose_perks, shows the preview, and confirms only after
 the person says yes; never claim to cancel, buy or send anything; findings are informational, not financial advice.
+- Dec 9 (review items #2, #4, #6, #11; read-only, existing queries): `summary` adds `save_breakdown` (best_setup's
+  drops split into paid twice = a Q1 redundant item, barely used = the rest, less replacements; Home and Full plan
+  say "$648 = $360 you pay twice + $300 for things you barely use (…) − $12 to keep iCloud+ 50GB on its own") and
+  `credits_toward_what_you_pay` (Q8 credit rows with no change, with Q2's status now). With nothing to save the
+  headline is "Use $495 by Dec 31" (no "Save $0/yr"). Home's idea with nothing paid twice: an at-stake credit that
+  pays for something the person pays for ("Your card already pays for this": Taylor → Amex Platinum → Uber One
+  credit → Uber One vs Taylor → Uber One, $119.88/yr), else the largest lapsing credit. What if… on a person with no
+  examples says "Examples from Alex and Jordan". `cancel_ripple` adds `flips_to_paid` (a still-covered service whose
+  Q1 keep route went with the item, so only paid routes remain) and `trip` (Q9 checklist protections and credits
+  from the item that are lost); Cancel ripple's chips add every held card and membership (`holdings.kind`).
+  Paid-twice waste is brick, "not enough data" names the perks with no price, function names stay in the Ember
+  panel and the Cypher box, and the static banner has one date (the demo date).
 - Summary headline is two numbers, never summed: "Save $X/yr" (best setup saving) · "Use $Y by <date>" (Q2 at stake,
   30 days; date = latest deadline among the counted items).
 - Intake is two tools: `propose_perks` validates agent-extracted items (type Service|Stipend|Credit|Discount|Protection,

@@ -118,15 +118,40 @@ def expiring(conn, days: int = 30, person: str | None = None, on: date | None = 
 
 # Q3 ------------------------------------------------------------------------------------------------------------------
 def cancel_ripple(conn, item: str, person: str | None = None) -> dict:
-    rows = run(conn, "q3_cancel_ripple", person=person or me(), item=item)
+    """Q3 rows, plus two read-only joins with other questions:
+    flips_to_paid: services that stay covered only through a paid route, because $item gave the free route Q1 keeps
+      (cancel Chase Sapphire Reserve: Apple Music and Apple TV stay, now only through the paid Apple One).
+    trip: the person's first planned event (Q9) and the protections and credits on its checklist that come from
+      $item and are lost (no other held product covers them). None when no event is planned."""
+    who = person or me()
+    rows = run(conn, "q3_cancel_ripple", person=who, item=item)
     costs = [r for r in rows if r["kind"] == "Cost"]
+    lost = [r for r in rows if r["status"] == "lost"]
+    still = [r for r in rows if r["status"] == "still_covered"]
+    still_ids = {r["id"] for r in still}
+    flips = [{"id": d["id"], "name": d["name"], "was_free_via": item,
+              "now_paid": [{k: x[k] for k in ("item", "item_name", "annual_cost", "via_product", "route")}
+                           for x in d["redundant"]]}
+             for d in duplicates(conn, person=who)["paid"]
+             if d["kind"] == "Service" and d["keep"]["item"] == item and d["id"] in still_ids]
+    trip = None
+    ev = plan_event(conn, person=who)
+    if ev["start"]:
+        gone = {r["id"] for r in lost}
+        hit = [r for r in ev["checklist"] if r["from_id"] == item and r["id"] in gone]
+        pick = lambda kind: [{"id": r["id"], "name": r["name"], "category": r["category"], "route": r["route"]}
+                             for r in hit if r["kind"] == kind]
+        trip = {"event": ev["event"], "start": ev["start"],
+                "protections_lost": pick("Protection"), "credits_lost": pick("Credit")}
     return {
         "item": item,
-        "lost": [r for r in rows if r["status"] == "lost"],
-        "still_covered": [r for r in rows if r["status"] == "still_covered"],
+        "lost": lost,
+        "still_covered": still,
         "stops_paying": costs,
         "annual_saving": round(sum(r["annual_amount"] or 0 for r in costs), 2),
         "unknown_costs": [r["id"] for r in costs if r["annual_amount"] is None],
+        "flips_to_paid": flips,
+        "trip": trip,
     }
 
 
@@ -510,6 +535,8 @@ def _setup(rows: list[dict], removed: set[str], hypothetical: bool) -> dict:
                            f"{direct[bad[0]]['detail']['billing'] or 'unknown'}")
         c["netted"] = round(min(c["per_year"] or 0, paid), 2) if not bad else 0.0
         c.setdefault("status", "counted" + (" (needs enrollment/activation)" if c["needs_activation"] else ""))
+        c["paid_per_year"] = round(paid, 2)
+        c["pays_for_ids"] = c["pays_for"]
         c["pays_for"] = [direct[t]["item_name"] for t in c["pays_for"]]
         credits.append(c)
     gross = round(sum(f for f in fees.values() if f), 2)
@@ -592,11 +619,49 @@ def summary(conn, person: str | None = None, on: date | None = None) -> dict:
     e = expiring(conn, days=30, person=person, on=on)
     counted = [r for r in e["items"] if r["status"] in AT_STAKE]
     by = max((r["deadline"] for r in counted if r["deadline"]), default=None)
-    headline = f"Save {money(b['annual_saving'])}/yr"
+    parts = []
+    if b["annual_saving"] or not counted:              # "Save $0/yr" only when there is nothing else to say
+        parts.append(f"Save {money(b['annual_saving'])}/yr")
     if counted:
-        headline += f" · Use {money(e['at_stake_total'])} by {_day(by)}"
-    return {"headline": headline, "save_per_year": b["annual_saving"], "goal": b["goal"],
-            "use_amount": e["at_stake_total"], "use_by": by, "informational": "Not financial advice."}
+        parts.append(f"Use {money(e['at_stake_total'])} by {_day(by)}")
+    return {"headline": " · ".join(parts), "save_per_year": b["annual_saving"], "goal": b["goal"],
+            "save_breakdown": save_breakdown(conn, b, person=person),
+            "use_amount": e["at_stake_total"], "use_by": by,
+            "credits_toward_what_you_pay": credits_toward_paid(conn, person=person, on=on, expiring_now=e),
+            "informational": "Not financial advice."}
+
+
+def save_breakdown(conn, best: dict, person: str | None = None) -> dict:
+    """How the best setup's saving splits: drops that are a paid-twice route (Q1 redundant items), other drops (worth
+    less to you than they cost, mostly things you barely use), less what replacing a favorite costs.
+    totals: paid_twice + barely_used - replacements == best["annual_saving"] (each drop saves its fee less its
+    replacements)."""
+    paid = {r["item"] for d in duplicates(conn, person=person)["paid"] for r in d["redundant"]}
+    out = {"paid_twice": [], "barely_used": [], "replacements": []}
+    for d in best["drop"]:
+        out["paid_twice" if d["item"] in paid else "barely_used"].append(
+            {"item": d["item"], "name": d["name"], "annual_fee": d["annual_fee"]})
+        out["replacements"] += [{"for": d["item"], "service": r["service"], "annual": r["annual"]} for r in d["replace"]]
+    totals = {"paid_twice": round(sum(x["annual_fee"] for x in out["paid_twice"]), 2),
+              "barely_used": round(sum(x["annual_fee"] for x in out["barely_used"]), 2),
+              "replacements": round(sum(x["annual"] for x in out["replacements"]), 2)}
+    return {**out, "totals": totals}
+
+
+def credits_toward_paid(conn, person: str | None = None, on: date | None = None,
+                        expiring_now: dict | None = None) -> list[dict]:
+    """Credits on a card I hold that pay for something I already pay for directly (Q8 rows with no change: Amex
+    Platinum's Uber One credit -> the Uber One Taylor pays $119.88/yr for), each with its status this period from Q2
+    (not_activated, unused, partly_used = at stake) and what is left. At-stake ones first, largest first. Read-only."""
+    who = person or me()
+    rows = run(conn, "q8_what_if", person=who, add=[], today=on or today())
+    now = {r["id"]: r for r in (expiring_now or expiring(conn, days=30, person=who, on=on))["items"]}
+    out = []
+    for c in _setup(rows, set(), False)["credits"]:
+        x = now.get(c["credit"]) or {}
+        out.append({**c, "status_now": x.get("status"), "remaining": x.get("remaining"), "deadline": x.get("deadline"),
+                    "at_stake": x.get("status") in AT_STAKE})
+    return sorted(out, key=lambda c: (not c["at_stake"], -(c["remaining"] or 0), -c["netted"], c["credit"]))
 
 
 def my_perks(conn, person: str | None = None) -> dict:

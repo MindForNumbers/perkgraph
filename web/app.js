@@ -112,7 +112,7 @@ function goStatic() {
   STATIC = true;
   document.body.classList.add('static');
   fetch('data/meta.json').then((r) => r.json()).then((m) => {
-    $('#static-note').textContent = `Static copy: every figure was exported from graph.rl through the PerkGraph API on ${day(m.exported_at.slice(0, 10), { year: true })} (demo today: ${day(m.today, { year: true })}). Saving is off; run make serve for the live app.`;
+    $('#static-note').textContent = `Static copy for the demo date ${day(m.today, { year: true })}: every figure was read from graph.rl through the PerkGraph API. Saving is off; run make serve for the live app.`;
   }).catch(() => {});
 }
 async function api(name, params) {
@@ -538,6 +538,65 @@ function dupRoutes(g, { cutLabel, keepLabel } = {}) {
   };
 }
 
+/* The headline's two numbers (summary), never summed. With nothing to save it is only "Use $495 by Dec 31": no green
+   $0. Home ends each part with a full stop; Full plan joins them with a dot. */
+function headlineParts(sum, { home = false } = {}) {
+  const save = sum.save_per_year > 0 || !sum.use_amount
+    ? ['Save ', h('span', { class: 'save' }, money(sum.save_per_year, { round: true }) + '/yr'), home ? '.' : ''] : null;
+  const use = sum.use_amount
+    ? [save ? (home ? ' Use ' : ' · Use ') : 'Use ', h('span', { class: 'due' }, money(sum.use_amount, { round: true })),
+       ` by ${day(sum.use_by)}${home ? '.' : ''}`] : null;
+  return [save, use];
+}
+/* How the "Save" number splits (summary.save_breakdown, from best_setup's drops): "$648 = $360 you pay twice + $300
+   for things you barely use (…) − $12 to keep iCloud+ 50GB on its own." Links (Home only) go to Paid twice and
+   Keep or cancel. Rounded parts are shown only when they add up to the rounded total; otherwise to the cent. */
+function saveSplit(sum, { links = false, tag = 'p' } = {}) {
+  const b = sum.save_breakdown;
+  if (!b || !(sum.save_per_year > 0)) return null;
+  const t = b.totals;
+  const r = (v) => Math.round(v);
+  const round = r(t.paid_twice) + r(t.barely_used) - r(t.replacements) === r(sum.save_per_year);
+  const m = (v) => money(v, { round });
+  const link = (href, text) => (links ? h('a', { href }, text) : text);
+  const names = (xs) => listText(xs.map((x) => shortName(x.name)));
+  const parts = [                                                // each part: [link, plain tail]
+    t.paid_twice ? [link('#/duplicates', `${m(t.paid_twice)} you pay twice`), ''] : null,
+    t.barely_used ? [link('#/keep-or-cancel', `${m(t.barely_used)} for things you barely use`), ` (${names(b.barely_used)})`] : null,
+  ].filter(Boolean);
+  if (parts.length === 1 && !t.replacements) {                    // one part: say what it is, not "$156 = $156"
+    return h(tag, { class: 'split' }, `All ${m(sum.save_per_year)} is `, t.paid_twice
+      ? [link('#/duplicates', 'something you pay for twice'), ` (${names(b.paid_twice)}).`]
+      : [link('#/keep-or-cancel', 'things you barely use'), ` (${names(b.barely_used)}).`]);
+  }
+  const kids = [`${m(sum.save_per_year)} = `];
+  parts.forEach((x, k) => kids.push(k ? ' + ' : '', ...x));
+  if (t.replacements) kids.push(` − ${m(t.replacements)} to keep ${listText(b.replacements.map((x) => shortName(x.service)))} on its own`);
+  kids.push('.');
+  return h(tag, { class: 'split' }, kids);
+}
+/* Home's idea with nothing paid twice: a card credit that pays for something the person already pays for
+   (summary.credits_toward_what_you_pay, at-stake first): Taylor → Amex Platinum → Uber One credit → Uber One, next to
+   Taylor → Uber One (paid directly). */
+function creditIdea(sum) {
+  const c = (sum.credits_toward_what_you_pay || []).find((x) => x.at_stake && x.pays_for_ids.length);
+  if (!c) return null;
+  const target = c.pays_for_ids.map(nm).join(', ');
+  const name = shortName(me().name);
+  const state = c.status_now === 'not_activated' ? (c.needs_activation ? "isn't enrolled yet" : "hasn't been used yet") : `has ${money(c.remaining)} left`;
+  const routes = [
+    { kind: 'due', label: `${c.status_now === 'not_activated' ? 'NOT ENROLLED · ' : ''}${money(c.per_year)}/YR CREDIT`, via: [nm(c.from_id), shortName(c.name)], ids: c.route },
+    { kind: 'paid', label: `YOU PAY · ${money(c.paid_per_year)}/YR`, via: [], ids: [me().id, c.pays_for_ids[0]] },
+  ];
+  const ids = [c.credit, c.from_id, ...c.pays_for_ids];
+  const sub = `Your ${nm(c.from_id)}'s ${shortName(c.name)} (${money(c.per_year)}/yr) covers the ${target} you pay ${money(c.paid_per_year)}/yr for. It ${state}.`;
+  return { ids, el: ideaCard('Your card already pays for this', sub, renderRoute(routes, target), sourceLine(ids),
+    askBtn('Ask Ember why', () => ({ q: `Does my ${nm(c.from_id)} pay for ${target}?`, tool: 'summary()', target, routes,
+      a: [`Yes: ${nm(c.from_id)} includes the ${shortName(c.name)}, ${money(c.per_year)}/yr, and it applies to ${target}, which ${name} pays for directly at ${money(c.paid_per_year)}/yr.`,
+        `It ${state}${c.deadline ? `, and this period's ${money(c.remaining)} lapses ${day(c.deadline)}` : ''}.${c.conditions ? ' ' + plain(c.conditions) : ''}`,
+        'Enrolling is something you do with the card issuer: PerkGraph never enrolls, cancels or buys anything.'] }))) };
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Screens
 const screens = {};
@@ -550,7 +609,7 @@ screens.home = async () => {
   const lapsing = e30.items.filter((i) => i.status !== 'no_usage_logged' && i.deadline);
   const ids = [];
   // The idea: the top paid-twice item (keep vs paid route); with none, the largest credit about to reset.
-  let idea = null;
+  let idea = null, credit = null;
   const g = dupGroups(dup).sort((a, b) => b.waste - a.waste)[0];
   if (g) {
     const r = g.redundant;
@@ -558,6 +617,9 @@ screens.home = async () => {
     ids.push(...d.ids);
     idea = ideaCard('The same thing, two ways', `That second route costs ${money(r.annual_cost, { round: true })}/yr`,
       renderRoute(d.routes, d.target), sourceLine(d.ids), askBtn('Ask Ember why', d.ask));
+  } else if ((credit = creditIdea(sum))) {
+    ids.push(...credit.ids);
+    idea = credit.el;
   } else if (lapsing.length) {
     const i = [...lapsing].sort((a, b) => b.remaining - a.remaining)[0];
     ids.push(i.id, i.from_id);
@@ -572,8 +634,8 @@ screens.home = async () => {
   return h('div', { class: 'home' },
     h('header', { class: 'screen-head' },
       h('div', { class: 'eyebrow' }, `${name} · Synthetic demo person · ${day(wb.today, { year: true })}`),
-      h('h1', { class: 'h1 home-h1' }, 'Save ', h('span', { class: 'save' }, money(sum.save_per_year, { round: true }) + '/yr'), '.',
-        sum.use_amount ? [' Use ', h('span', { class: 'due' }, money(sum.use_amount, { round: true })), ` by ${day(sum.use_by)}.`] : null),
+      h('h1', { class: 'h1 home-h1' }, headlineParts(sum, { home: true })),
+      saveSplit(sum, { links: true }),
       h('p', { class: 'lede' }, `Everything ${name} is entitled to, in one private graph. Every number has a path that proves it.`)),
     idea,
     h('nav', { class: 'doors', 'aria-label': 'Findings' },
@@ -637,6 +699,7 @@ function whatIfSection(ex) {
   // for them (Taylor), all three, each naming its person.
   const mine = ex.examples.filter((e) => e.person === PERSON);
   const list = mine.length ? mine : ex.examples;
+  const exampleOwner = !mine.length && list.length;
   const label = (e) => (mine.length ? whatIfAction(e).replace(/^./, (c) => c.toUpperCase()) : whatIfLabel(e));
   const tiles = h('div', { class: 'wi-tiles', 'aria-live': 'polite' });
   const buttons = list.map((e, k) => h('button', { type: 'button', class: 'toggle', 'aria-pressed': String(k === 0),
@@ -645,8 +708,9 @@ function whatIfSection(ex) {
   if (list.length) tiles.replaceChildren(...whatIfTiles(list[0]));
   const section = h('section', { id: 'whatif', class: 'stack whatif', 'aria-labelledby': 'whatif-h' },
     h('h2', { id: 'whatif-h', class: 'h2' }, 'What if…'),
+    exampleOwner ? h('p', { class: 'body' }, `Examples from ${listText([...new Set(list.map((e) => nm(e.person)))])}. ${shortName(me().name)} has none yet.`) : null,
     h('div', { class: 'toggles', role: 'group', 'aria-label': 'What-if examples' }, buttons),
-    tiles, h('p', { class: 'fine' }, 'Computed by what_if() on graph.rl.'),
+    tiles, h('p', { class: 'fine' }, `Computed from ${exampleOwner ? 'their' : 'your'} graph. Nothing is saved.`),
     STATIC ? h('p', { class: 'notice' }, 'Run locally to try your own (', h('code', null, 'make serve'), ').') : tryOwn());
   if (scrollToWhatIf) { scrollToWhatIf = false; setTimeout(() => section.scrollIntoView({ block: 'start' }), 0); }
   return section;
@@ -664,11 +728,11 @@ function tryOwn() {
   async function run() {
     const add = addSel.value || null, remove = remSel.value || null;
     if (!add && !remove) { tiles.replaceChildren(); note.textContent = 'Pick one or both.'; return; }
-    note.textContent = 'Asking what_if()…';
+    note.textContent = 'Checking your graph…';
     try {
       const e = await api('what_if_summary', { add, remove });
       tiles.replaceChildren(...whatIfTiles(e));
-      note.textContent = `${whatIfLabel(e)}: computed by what_if() on graph.rl. Nothing is saved.`;
+      note.textContent = `${whatIfLabel(e)}: computed from the graph. Nothing is saved.`;
     } catch (err) { note.textContent = `The API refused: ${err.message}`; }
   }
   addSel.addEventListener('change', run); remSel.addEventListener('change', run);
@@ -715,6 +779,7 @@ screens.summary = async () => {
       h('span', { class: 'body' }, best.drop.length
         ? `Drop ${plural(best.drop.length, 'thing')}.` + (kept ? ' ' + keepLine(nm(kept.item), kept.why) : '')
         : ['Nothing to drop.', ...best.kept_to_avoid_losing.map((k) => ' ' + keepLine(nm(k.item), k.why))].join('')),
+      best.goal === sum.goal ? saveSplit(sum, { tag: 'span' }) : null,
       h('span', { class: 'fine' }, `Goal: ${GOALS[best.goal] || best.goal}.${best.drop.length ? ' The sum of the drops.' : ''}`)));
 
   // Top moves: the two biggest drops of the best setup, the biggest activation and the biggest balance left.
@@ -737,10 +802,9 @@ screens.summary = async () => {
   const q1 = await api('query_text', { file: 'q1_duplicates' });
   return [
     head(`Full plan · ${day(wb.today, { year: true })}`,
-      h('h1', { class: 'h1 big' }, 'Save ', h('span', { class: 'save' }, money(sum.save_per_year, { round: true }) + '/yr'),
-        sum.use_amount ? [' · Use ', h('span', { class: 'due' }, money(sum.use_amount, { round: true })), ` by ${day(sum.use_by)}`] : null),
+      h('h1', { class: 'h1 big' }, headlineParts(sum)),
       h('p', { class: 'lede' }, `From ${plural(perks.by_source.length, 'source')} of perks in your graph. Every number below has a path in your graph that proves it.`),
-      h('p', { class: 'fine' }, `${pricesRead()}, from each provider's public page. Balances and usage are a synthetic demo persona's. The two headline numbers are never added together.`)),
+      h('p', { class: 'fine' }, `${pricesRead()}, from each provider's public page. Balances and usage are a synthetic demo persona's.${sum.save_per_year > 0 && sum.use_amount ? ' The two headline numbers are never added together.' : ''}`)),
     findings,
     h('div', { class: 'cols' },
       h('section', { 'aria-labelledby': 'moves', class: 'main-col' }, h('h2', { id: 'moves', class: 'h2' }, 'Top moves'),
@@ -775,7 +839,7 @@ screens.duplicates = async () => {
     const renews = guard && wb.renewals.find((x) => x.id === guard.item);
     return h('article', { class: 'card lg' },
       h('div', { class: 'card-row' }, h('h2', { class: 'h2 card-title' }, listText(svcNames)),
-        h('span', { class: 'amount big-amount save' }, `${money(g.waste)}/yr wasted`)),
+        h('span', { class: 'amount big-amount worse' }, `${money(g.waste)}/yr wasted`)),
       renderRoute(routes, target),
       h('div', { class: 'two-notes' },
         h('span', { class: 'note-keep' }, keeps.map((k) => k.annual_cost ? `Via ${nm(k.item)} (${money(k.annual_cost)}/yr).` : `Included with ${nm(k.item)}.`).join(' ')),
@@ -798,7 +862,7 @@ screens.duplicates = async () => {
     renderRoute([d.keep, ...d.redundant].map((x) => ({ kind: 'plain', via: x.route.slice(1, -1).map(nm), ids: x.route })), shortName(d.name), { compact: true })));
   return [
     head('Paid twice',
-      dup.paid.length ? h('h1', { class: 'h1' }, `You pay twice for ${plural(dup.paid.length, 'service')}: `, h('span', { class: 'save' }, `${money(dup.annual_waste_total, { round: true })}/yr`))
+      dup.paid.length ? h('h1', { class: 'h1' }, `You pay twice for ${plural(dup.paid.length, 'service')}: `, h('span', { class: 'worse' }, `${money(dup.annual_waste_total, { round: true })}/yr`))
         : h('h1', { class: 'h1' }, 'Nothing you pay for twice'),
       dup.paid.length ? null : h('p', { class: 'lede' }, 'No service reaches you by two routes when one of them costs money.'),
       dup.paid.length === 0 ? null : h('p', { class: 'lede' }, `Each one reaches you by ${routeCount.size === 1 && routeCount.has(2) ? 'two routes' : 'more than one route'}. Keep the free one, drop the paid one.`),
@@ -921,6 +985,18 @@ function cwBars(it, big) {
   return h('span', { class: 'cw' + (big ? ' big' : ''), role: 'img', 'aria-label': `Costs ${money(cost)}, worth ${money(worth)} to you` },
     row('Costs', cost, 'cw-cost'), row('Worth', worth, 'cw-worth'));
 }
+/* What "not enough data" is missing: the perks you use with no value in the data ("value not listed" reasons) and
+   protections only this item really covers ("no price in the data"). Each can only raise the score. */
+function missingPrices(it) {
+  const perks = it.reasons.filter((r) => r.points === 0 && /value not listed/.test(r.text))
+    .map((r) => plain(r.text).replace(/^\$0 /, '').split(':')[0]);
+  const cover = it.reasons.map((r) => /^Your only (.+?) coverage that pays/.exec(r.text)).filter(Boolean).map((m) => `your only ${m[1]} coverage that pays`);
+  return [...perks, ...cover];
+}
+function missingText(it) {
+  const xs = missingPrices(it);
+  return xs.length ? `Not enough data: there's no price in the data for ${listText(xs)}, so the score can only go up.` : null;
+}
 const verdictPill = (v) => h('span', { class: `verdict v-${v.replace(/ /g, '-')}` }, v);
 screens.keep = async () => {
   const goalIds = Object.keys(GOALS);
@@ -942,7 +1018,8 @@ screens.keep = async () => {
         if (matchMedia('(max-width: 760px)').matches) { const t = why.querySelector('h2'); t.setAttribute('tabindex', '-1'); t.focus(); t.scrollIntoView({ block: 'start' }); } } },
       h('span', { class: 'koc-main' }, h('span', { class: 'koc-name' }, shortName(it.name)),
         h('span', { class: 'fine' }, `${money(it.fee)}/yr` + (it.owner && it.owner !== it.item ? ` · via ${nm(it.owner)}` : '')),
-        cwBars(it)),
+        cwBars(it),
+        it.verdict === 'not enough data' && missingPrices(it).length ? h('span', { class: 'fine' }, `No price for ${listText(missingPrices(it))}`) : null),
       h('span', { class: 'koc-score' }, signed(it.score)), verdictPill(it.verdict))));
     showWhy(); sync();
     $('#status').textContent = `Scores for ${GOALS[goal]}`;
@@ -956,6 +1033,7 @@ screens.keep = async () => {
       h('h2', { id: 'why', class: 'h2 card-title' }, shortName(it.name)),
       h('div', { class: 'why-score' }, h('span', { class: 'score-big' }, signed(it.score)), verdictPill(it.verdict)),
       cwBars(it, true),
+      it.verdict === 'not enough data' && missingText(it) ? h('p', { class: 'body' }, missingText(it)) : null,
       sourceLine(ids, { extra: 'usage from your graph' }),
       askBtn('Ask Ember why', () => {
         const { cost, worth } = costWorth(it);
@@ -963,7 +1041,8 @@ screens.keep = async () => {
         return { q: `Why is ${shortName(it.name)} "${it.verdict}"?`, tool: `keep_or_cancel(goal="${goal}")`, target: shortName(it.name),
           a: [`With the goal ${GOALS[goal]}, it scores ${signed(it.score)}: ${money(cost)} it costs against ${money(worth)} it's worth to you.`,
             plus.length ? `What counts: ${plus.map((r) => plain(r.text)).join('; ')}.` : 'Nothing it gives you adds value here.',
-            zero.length ? `Adds nothing: ${zero.map((r) => plain(r.text).replace(/^\$0 /, '')).join('; ')}.` : null],
+            zero.length ? `Adds nothing: ${zero.map((r) => plain(r.text).replace(/^\$0 /, '')).join('; ')}.` : null,
+            it.verdict === 'not enough data' ? missingText(it) : null].filter(Boolean),
           routes: it.reasons.filter((r) => r.route.length > 1).slice(0, 4).map((r) => ({ kind: r.points > 0 ? 'keep' : r.points < 0 ? 'paid' : 'plain',
             label: r.points ? `${signed(r.points)}` : '$0', via: r.route.slice(1, -1).map(nm), target: nm(r.route[r.route.length - 1]) })),
           ids: ids };
@@ -987,17 +1066,41 @@ const RIPPLE = {
   jordan: ['disney_hulu_ads', 'spotify_premium_student'],
   taylor: ['amex_platinum', 'capital_one_venture_x', 'uber_one', 'clear_plus'],
 };
+/* Plus every card and membership the person holds (holdings: kind), after the items above. scripts/export_web.py
+   RIPPLE_KINDS mirrors this. */
+const RIPPLE_KINDS = ['credit_card', 'membership'];
+function rippleItems(hd) {
+  const base = RIPPLE[PERSON] || [];
+  return [...base, ...hd.held.filter((x) => RIPPLE_KINDS.includes(x.kind) && !base.includes(x.id)).map((x) => x.id)];
+}
+/* "Apple Music and Apple TV stay, but now only through Apple One Individual, which you pay $204/yr for." */
+function flipText(rip) {
+  const groups = new Map();                                        // services with the same paid routes: one sentence
+  for (const f of rip.flips_to_paid || []) {
+    const paid = listText(f.now_paid.map((x) => `${nm(x.item)}${x.via_product ? ` (billed through ${nm(x.via_product)})` : ''}, which you pay ${money(x.annual_cost)}/yr for`));
+    (groups.get(paid) || groups.set(paid, []).get(paid)).push(f);
+  }
+  return [...groups].map(([paid, fs]) => ({ ids: fs.map((f) => f.id),
+    text: `${listText(fs.map((f) => shortName(f.name)))} ${fs.length > 1 ? 'stay' : 'stays'}, but now only through ${paid}` }));
+}
 function rippleRoutes(rip) {
   // still-covered services that share the same routes (minus the service itself) are drawn as one graph
   const sig = (x) => JSON.stringify([x.remaining_routes.map((r) => r.slice(0, -1)), x.lost_routes.map((r) => r.slice(0, -1))]);
   const groups = new Map();
   for (const x of rip.still_covered) (groups.get(sig(x)) || groups.set(sig(x), []).get(sig(x))).push(x);
   const fee = rip.stops_paying.find((x) => x.id === rip.item);
-  const cutLabel = fee && fee.annual_amount ? `CANCELLED · ${money(fee.annual_amount / 12)}/MO` : 'CANCELLED';
+  const yearly = (N[rip.item] || {}).annual_fee != null;           // a card's or membership's fee is yearly
+  const cutLabel = fee && fee.annual_amount ? `CANCELLED · ${yearly ? money(fee.annual_amount) + '/YR' : money(fee.annual_amount / 12) + '/MO'}` : 'CANCELLED';
   const out = [...groups.values()].map((xs) => {
     const x = xs[0];
+    const flip = (rip.flips_to_paid || []).find((f) => f.id === x.id);
+    const paidVia = (r) => flip && flip.now_paid.find((p) => p.item === r[1]);
     return { target: xs.map((y) => shortName(y.name)).join(', '), routes: [
-      ...x.remaining_routes.map((r) => r.length === 2
+      ...x.remaining_routes.map((r) => paidVia(r)
+        ? { kind: 'paid', label: `STAYS · NOW ONLY THIS PAID ROUTE · ${money(paidVia(r).annual_cost)}/YR`,
+            via: [...(paidVia(r).via_product ? [paidVia(r).via_product] : []), ...r.slice(1, -1)].map(nm),
+            ids: [...r, ...(paidVia(r).via_product ? [paidVia(r).via_product] : [])] }
+        : r.length === 2
         ? { kind: 'paid', label: 'STAYS · YOU PAY FOR IT DIRECTLY', via: [], ids: r }
         : { kind: 'keep', label: `STAYS · VIA ${r.slice(1, -1).map(nm).join(' → ').toUpperCase()}`, via: r.slice(1, -1).map(nm), ids: r }),
       ...x.lost_routes.map((r) => ({ kind: 'cut', label: r.length === 2 || r[1] === rip.item ? cutLabel : `CANCELLED WITH ${nm(rip.item).toUpperCase()}`,
@@ -1013,9 +1116,9 @@ function rippleRoutes(rip) {
   return out;
 }
 screens.ripple = async () => {
-  const RIPPLE_ITEMS = RIPPLE[PERSON] || [];
+  const [best, hd] = await Promise.all([api('best_setup'), api('holdings')]);
+  const RIPPLE_ITEMS = rippleItems(hd);
   let item = RIPPLE_ITEMS.includes(hashParams().get('product')) ? hashParams().get('product') : RIPPLE_ITEMS[0];
-  const best = await api('best_setup');
   const title = h('h1', { class: 'h1' });
   const body = h('div', { class: 'stack-lg' });
   const buttons = RIPPLE_ITEMS.map((id) => h('button', { type: 'button', class: 'toggle', 'aria-pressed': String(id === item),
@@ -1030,6 +1133,13 @@ screens.ripple = async () => {
     const guards = rip.still_covered.flatMap((x) => x.remaining_routes.flatMap((r) => r.slice(1, -1)))
       .map((id) => best.kept_to_avoid_losing.find((k) => k.item === id)).filter(Boolean);
     const usedLost = rip.lost.filter((x) => x.you_use);
+    const flips = flipText(rip);
+    const trip = rip.trip && (rip.trip.protections_lost.length || rip.trip.credits_lost.length) ? rip.trip : null;
+    const tripName = trip ? eventLabel(N[trip.event]) : '';
+    const tripText = trip ? [
+      trip.protections_lost.length ? `loses ${listText(trip.protections_lost.map((x) => shortName(x.name)))}` : null,
+      trip.credits_lost.length ? `${trip.protections_lost.length ? 'and ' : 'loses '}${plural(trip.credits_lost.length, 'credit')} that apply to it (${listText(trip.credits_lost.map((x) => shortName(x.name)))})` : null,
+    ].filter(Boolean).join(', ') : '';
     const tips = [
       kept && (/^your only /.test(kept.why) ? `Best setup keeps ${nm(item)}. It's ${plain(kept.why)}.` : `Best setup keeps ${nm(item)}: ${keepWhy(kept.why)}.`),
       usedLost.length && `You use ${listText(usedLost.map((x) => `${shortName(x.name)} ${x.you_use}`))}, and ${usedLost.length > 1 ? 'they go' : 'it goes'} with ${nm(item)}.`,
@@ -1038,14 +1148,23 @@ screens.ripple = async () => {
       !drop && !kept && best.drop.length && `Best setup (${GOALS[best.goal]}) drops ${listText(best.drop.map((d) => shortName(d.name)))} instead.`,
     ].filter(Boolean);
     const lostCard = (x) => h('div', { class: 'tile tile-lost' }, h('span', { class: 'tile-name' }, shortName(x.name)),
-      h('span', { class: 'body' }, (x.you_use ? `You use it ${x.you_use}${x.last_used ? `, last on ${day(x.last_used)}` : ''}.` : 'Not used.')
-        + ` Via ${x.lost_routes[0].slice(1, -1).map(nm).join(' → ')}.`));
-    const keptCard = (x) => h('div', { class: 'tile tile-kept' }, h('span', { class: 'tile-name' }, shortName(x.name)),
-      h('span', { class: 'body' }, x.remaining_routes.map((r) => [shortName(me().name), ...r.slice(1).map(nm)].join(' → ')).join('; ')));
+      h('span', { class: 'body' }, x.kind === 'Service'
+        ? (x.you_use ? `You use it ${x.you_use}${x.last_used ? `, last on ${day(x.last_used)}` : ''}.` : 'Not used.') + ` Via ${x.lost_routes[0].slice(1, -1).map(nm).join(' → ')}.`
+        : `A ${x.kind.toLowerCase()} from ${x.lost_routes[0].slice(1, -1).map(nm).join(' → ')}.`));
+    const keptCard = (x) => {
+      const f = (rip.flips_to_paid || []).find((y) => y.id === x.id);
+      return h('div', { class: 'tile tile-kept' }, h('span', { class: 'tile-name' }, shortName(x.name)),
+        h('span', { class: 'body' }, x.remaining_routes.map((r) => [shortName(me().name), ...r.slice(1).map(nm)].join(' → ')).join('; ')),
+        f ? h('span', { class: 'body worse' }, `Now only the paid route: ${listText(f.now_paid.map((p) => `${nm(p.item)} ${money(p.annual_cost)}/yr`))}. The free route went with ${nm(item)}.`) : null);
+    };
     const unknown = rip.unknown_costs.map(nm);
     body.replaceChildren(...[
       ...rippleRoutes(rip).map((g, k) => h('section', { 'aria-labelledby': `rt${k}`, class: 'card lg' },
         h('h2', { id: `rt${k}`, class: 'label' }, `Routes to ${g.target}`), renderRoute(g.routes, g.target))),
+      flips.length ? h('p', { class: 'notice warn' }, h('strong', null, 'The duplicate flips. '),
+        `${flips.map((f) => f.text).join('. ')}. Cancelling ${nm(item)} keeps the paid route and drops the free one.`) : null,
+      trip ? h('p', { class: 'notice warn' }, h('strong', null, `Your ${tripName} (${day(trip.start)}) `), tripText, '. ',
+        h('a', { href: '#/trip' }, `See the ${tripName}`)) : null,
       h('div', { class: 'ripple-cols' },
         h('section', { 'aria-labelledby': 'lost', class: 'card lg' }, h('h2', { id: 'lost', class: 'label lbl-lost' }, "You'd lose"),
           rip.lost.length ? rip.lost.map(lostCard) : h('p', { class: 'body' }, 'Nothing. Everything stays covered another way.')),
@@ -1063,7 +1182,9 @@ screens.ripple = async () => {
           a: [`You stop paying ${money(rip.annual_saving)}/yr${unknown.length ? ` (plus ${listText(unknown)}, whose price isn't in the data)` : ''}.`
               + (rip.still_covered.length ? ` ${listText(rip.still_covered.map((x) => shortName(x.name)))} stay${rip.still_covered.length === 1 ? 's' : ''} covered another way.` : ''),
             rip.lost.length ? `You'd lose ${listText(rip.lost.map((x) => shortName(x.name) + (x.you_use ? ` (you use it ${x.you_use})` : '')))}.` : 'Nothing you use goes away.',
-            ...tips] };
+            ...flips.map((f) => `${f.text}: the duplicate flips to the paid route.`),
+            trip ? `Your ${tripName} ${tripText}.` : null,
+            ...tips].filter(Boolean) };
       }),
     ].filter(Boolean));
     $('#status').textContent = `Showing what cancelling ${nm(item)} would change`;
@@ -1071,7 +1192,7 @@ screens.ripple = async () => {
   await fill();
   return [
     head('Cancel ripple', title,
-      h('p', { class: 'lede' }, 'Pick something you pay for. PerkGraph follows every route through it and shows what goes, what stays covered another way, and what you stop paying. Nothing is cancelled here.')),
+      h('p', { class: 'lede' }, 'Pick something you pay for or hold, cards and memberships included. PerkGraph follows every route through it and shows what goes, what stays covered another way, and what you stop paying. Nothing is cancelled here.')),
     h('div', { class: 'toggles', role: 'group', 'aria-label': 'Cancel' }, buttons),
     body,
   ];
@@ -1906,7 +2027,7 @@ screens.graph = async () => {
           ' · ', h('span', { class: 'lg-due' }, 'Amber ring: use it or lose it'), ' · Dashed: dispatch only (you pay) · Dotted: not chosen'),
         scroll, listWrap,
         dropped.length ? h('p', { class: 'fine' }, `Not drawn, to keep it readable: ${listText(dropped.map(([k, v]) => `${v} ${{ not_held: 'not-chosen items', discounts: 'discounts', over_cap: 'more items' }[k]}`))}.`) : null,
-        h('p', { class: 'fine' }, 'Drawn from graph_view(); highlights from duplicates() and expiring(days=30) on graph.rl, the same results as Paid twice and Use it or lose it.')),
+        h('p', { class: 'fine' }, 'Drawn from your graph. The highlights are the same results as Paid twice and Use it or lose it.')),
       note),
   ];
 };

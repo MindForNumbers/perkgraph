@@ -16,7 +16,7 @@ Anthropic key: see [Ember with a model](#ember-with-a-model-optional)).
 ```bash
 git clone https://github.com/MindForNumbers/perkgraph.git && cd perkgraph
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # make uses .venv automatically
-make test     # 81 tests: one or more per core question, against the committed graph.rl (no key needed)
+make test     # 86 tests: one or more per core question, against the committed graph.rl (no key needed)
 make serve    # open http://127.0.0.1:8765/ (Ctrl-C to stop; it holds graph.rl while it runs)
 ```
 
@@ -86,15 +86,17 @@ the designs in `docs/design/` are layout references only. Response shapes: `docs
 | Full plan | `#/plan` (old `#/summary` links redirect) | summary, duplicates, expiring, best_setup, weekly_brief, plan_event, my_perks |
 | Use it or lose it | `#/use-it` (`?days=120`) | expiring?days=30 / ?days=120: used/left per credit or stipend, grouped by deadline, activate first; Add to calendar |
 | Keep or cancel | `#/keep-or-cancel` (`?goal=`, `&item=`) | keep_or_cancel per goal: score, verdict, cost (negative reason points) vs worth (positive ones), each reason with its path |
-| Cancel ripple | `#/cancel-ripple?product=` | cancel_ripple: routes that stay vs are cut, lost / still covered / stops paying (and prices not in the data), plus best_setup's replacement and must-keep routes |
+| Cancel ripple | `#/cancel-ripple?product=` | cancel_ripple for paid items and every held card and membership (holdings): routes that stay vs are cut, lost / still covered / stops paying (and prices not in the data), a duplicate that flips to its paid route (cancel Sapphire Reserve: Apple Music and TV stay only through the paid Apple One), what the planned trip loses, plus best_setup's replacement and must-keep routes |
 | Hawaii trip | `#/trip` | plan_event?event=hawaii_trip_2027 (pay-with card, use before it resets, credits, conditions, uncovered categories) + am_i_covered for its protection kinds; Add to calendar |
 | Add a benefits guide | `#/add-guide` | sample_guide, then POST propose_perks (Ember's question), propose_perks again on yes, POST confirm_perks only after "Save to my graph". The browser has no model: for the sample text (`data/demo/northwind-benefits.txt`) the extraction is fixed; Ember in Claude Code reads any guide |
 | Your graph | `#/graph` | graph_view (the person's own nodes and edges, max 80), highlights from duplicates and expiring?days=30: paid-twice routes green (keep) / brick (paid), credits and stipends at stake ringed amber, roadside dispatch-only edges dashed; filter chips, a side note per node (routes, source, as_of, Ask Ember why) and a List view with the same routes as text |
 | Paid twice | `#/duplicates` | duplicates (both routes, waste/yr), cancel_ripple (what the paid route also gives you), best_setup (which free route must stay) |
 
-Home (`#/`) is short: the headline ("Save $648/yr. Use $2,230 by Dec 31.", the same numbers as the full plan), one
-idea (the person's top paid-twice item as a keep-vs-paid route; with none, as for Taylor, their largest credit about to
-reset), three doors (Paid twice, Use it or lose it, Plan a trip; the trip door is hidden when the person has no trip),
+Home (`#/`) is short: the headline ("Save $648/yr. Use $2,230 by Dec 31.", the same numbers as the full plan; "Use
+$495 by Dec 31." when there is nothing to save) with one line that splits the saving ("$648 = $360 you pay twice + $300
+for things you barely use (…) − $12 to keep iCloud+ 50GB on its own"), one idea (the person's top paid-twice item as a
+keep-vs-paid route; with none, a card credit that pays for something they already pay for, as for Taylor's Uber One;
+else their largest credit about to reset), three doors (Paid twice, Use it or lose it, Plan a trip; the trip door is hidden when the person has no trip),
 What if… and "See your full plan" (`#/plan`, the former Summary). The idea card links to Your graph (`#/graph`):
 the whole graph drawn in plain SVG (no libraries), which works on the static copy too.
 

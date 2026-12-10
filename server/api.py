@@ -622,11 +622,13 @@ def whatif_examples(conn) -> dict:
 
 
 def holdings(conn, person: str | None = None) -> dict:
-    """For "Try your own": what the person holds or pays for (removable) and the products they don't hold (addable)."""
+    """For "Try your own" and Cancel ripple's chips: what the person holds or pays for (removable; `kind` is the
+    product's kind: credit_card, membership, phone_plan, ...) and the products they don't hold (addable)."""
     who = person or core.me()
     held = [dict(r) for r in conn.execute(
         "MATCH (:Person {id: $p})-[:HAS|PAYS_FOR]->(x:Product|Bundle|Service) "
-        "RETURN DISTINCT x.id AS id, x.name AS name, labels(x)[0] AS label ORDER BY name LIMIT 100", {"p": who})]
+        "RETURN DISTINCT x.id AS id, x.name AS name, labels(x)[0] AS label, x.kind AS kind ORDER BY name LIMIT 100",
+        {"p": who})]
     ids = {x["id"] for x in held}
     addable = [dict(r) for r in conn.execute(
         "MATCH (x:Product) WHERE x.synthetic IS NULL OR x.synthetic = false "

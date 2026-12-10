@@ -28,18 +28,19 @@ RIPPLE_ITEMS = {                                              # web/app.js RIPPL
     "jordan": ["disney_hulu_ads", "spotify_premium_student"],
     "taylor": ["amex_platinum", "capital_one_venture_x", "uber_one", "clear_plus"],
 }
+RIPPLE_KINDS = {"credit_card", "membership"}                  # web/app.js RIPPLE_KINDS: held cards and memberships too
 PROTECTION_KINDS = ["rental_car", "phone", "travel", "purchase", "extended_warranty", "roadside"]
 NO_PERSON = {"people", "query_text", "sample_guide", "whatif_examples"}           # web/app.js NO_PERSON
 
-# Live only (Home's "Try your own"): never exported; the static copy shows "Run locally to try your own."
-LIVE_ONLY = {"holdings", "what_if_summary"}
+# Live only (Home's "Try your own" results): never exported; the static copy shows "Run locally to try your own."
+LIVE_ONLY = {"what_if_summary"}
 
 # Every GET the screens make for one person: (name, params)
 GETS: list[tuple[str, dict]] = [
     ("nodes", {}), ("summary", {}), ("duplicates", {}), ("weekly_brief", {}), ("my_perks", {}), ("best_setup", {}),
     ("expiring", {"days": 30}), ("expiring", {"days": 120}), ("plan_event", {}),
     ("query_text", {"file": "q1_duplicates"}), ("sample_guide", {}), ("renewals", {"days": 365}), ("people", {}),
-    ("whatif_examples", {}), ("graph_view", {}),     # Home's three what-if cases, computed by what_if (web/data/whatif_examples.json)
+    ("whatif_examples", {}), ("graph_view", {}), ("holdings", {}),   # holdings: Cancel ripple's chips     # Home's three what-if cases, computed by what_if (web/data/whatif_examples.json)
     *[("best_setup", {"goal": g}) for g in GOALS],
     *[("keep_or_cancel", {"goal": g}) for g in GOALS],
 ]
@@ -76,7 +77,8 @@ def main() -> int:
                 for name, params in GETS:
                     get(name, **params)
                 dup_items = {r["item"] for d in api.call(conn, "duplicates", **P)["paid"] for r in d["redundant"]}
-                for item in sorted(set(RIPPLE_ITEMS.get(who, [])) | dup_items):
+                held = {x["id"] for x in api.call(conn, "holdings", **P)["held"] if x["kind"] in RIPPLE_KINDS}
+                for item in sorted(set(RIPPLE_ITEMS.get(who, [])) | dup_items | held):
                     get("cancel_ripple", product=item)
                 # am_i_covered for each protection kind among the trip's categories (as the trip screen asks)
                 ev = api.call(conn, "plan_event", **P)

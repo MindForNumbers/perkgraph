@@ -16,7 +16,7 @@ writes (source='user').
 | Paid twice | `duplicates`, `nodes` (names, `source_url`, `as_of`), `query_text?file=q1_duplicates` |
 | Use it or lose it | `expiring?days=30`, `expiring?days=120`, `nodes`; Add to calendar also `renewals?days=365`, `plan_event` |
 | Keep or cancel | `keep_or_cancel?goal=<save_most, keep_favorites, travel, fewest_products>`, `nodes` |
-| Cancel ripple | `cancel_ripple?product=<apple_one_individual, verizon_unlimited_plus, peacock_premium, walmart_plus>`, `nodes` |
+| Cancel ripple | `holdings` (chips: the person's paid items plus every held card and membership), `cancel_ripple?product=<each chip>`, `best_setup`, `nodes` |
 | Hawaii trip | `plan_event?event=hawaii_trip_2027`, `am_i_covered?kind=rental_car`, `am_i_covered?kind=travel`, `nodes` (place, end); Add to calendar as above |
 | Add a benefits guide | `sample_guide`, POST `propose_perks`, POST `confirm_perks` |
 
@@ -42,8 +42,9 @@ writes (source='user').
   label, unknown_ids, cost_per_year: {change (net_cost.change), gross_change (annual_cost.change), credits: [{name,
   netted, route}], unpriced: [changed ids with no price]}, lose: [{name, freq, last_used, used}], new_overlaps: [{id,
   name, keep, redundant, annual_waste}], what_if: <core.what_if output, unchanged>}`. Read-only.
-- `GET /api/holdings` returns `{held: [{id, name, label}] (HAS or PAYS_FOR), addable: [{id, name}] (products not
-  held)}` for "Try your own". Live only, like `what_if_summary`.
+- `GET /api/holdings` returns `{held: [{id, name, label, kind}] (HAS or PAYS_FOR; kind = the product's kind:
+  credit_card, membership, phone_plan, ...; null for bundles and services), addable: [{id, name}] (products not
+  held)}` for "Try your own" (live only) and Cancel ripple's chips (exported, Dec 9).
 - `GET /api/renewals?days=365` returns `{items: [{id, name, renews_on, days_left, billing, annual_fee, route}]}`:
   `core.renewals` (queries/renewals.cypher, the same rows `weekly_brief` uses) for a whole year, for Add to calendar.
 
@@ -56,6 +57,16 @@ goal: string ("save_most")
 use_amount: number (2230)
 use_by: string ("2026-12-31")
 informational: string ("Not financial advice.")
+# Dec 9. With nothing to save the headline is only "Use $495 by Dec 31" (Taylor); "Save $0/yr" only when nothing is at stake either.
+save_breakdown:            # how save_per_year splits; paid_twice + barely_used - replacements == save_per_year
+  paid_twice: [{item, name, annual_fee}]     # best_setup drops that are a redundant route in duplicates.paid
+  barely_used: [{item, name, annual_fee}]    # the other drops (worth less to you than they cost)
+  replacements: [{for, service, annual}]     # best_setup's "replace with iCloud+ 50GB at $11.88/yr"
+  totals: {paid_twice: 359.88, barely_used: 299.88, replacements: 11.88}
+credits_toward_what_you_pay:   # card credits that APPLIES_TO something the person pays for directly (q8 rows, no change)
+  - credit, name, from, from_id, per_year, paid_per_year, netted, pays_for (names), pays_for_ids, route,
+    conditions, needs_activation, status (what_if's netting status), status_now (q2: not_activated|unused|...),
+    remaining, deadline, at_stake        # at-stake first, largest first. Taylor: amex_plat_uber_one -> uber_one, $120 vs $119.88
 ```
 
 ### `GET /api/duplicates`
@@ -212,7 +223,20 @@ annual_saving: number (647.88)
 unpriced_items: []
 ```
 
-### `GET /api/cancel_ripple?product=verizon_unlimited_plus (also apple_one_individual, peacock_premium, walmart_plus)`
+### `GET /api/cancel_ripple?product=verizon_unlimited_plus (also any product the person holds or bundle/service they pay for)`
+
+Dec 9, added at the end of the response (read-only joins with Q1 and Q9):
+
+```yaml
+flips_to_paid:             # still covered only through a paid route, because the cancelled item gave Q1's free keep route
+  - {id: "apple_music", name, was_free_via: "chase_sapphire_reserve",
+     now_paid: [{item: "apple_one_individual", item_name, annual_cost: 204.0, via_product: "verizon_unlimited_plus", route}]}
+trip:                      # null when no event is planned
+  event: "hawaii_trip_2027"
+  start: "2027-03-12"
+  protections_lost: [{id: "csr_rental_car", name, category, route}]   # on the event's checklist, from this item, lost
+  credits_lost: [{id, name, category, route}]
+```
 
 ```yaml
 item: string ("verizon_unlimited_plus")
