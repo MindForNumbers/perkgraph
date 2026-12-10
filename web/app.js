@@ -225,7 +225,7 @@ function svg(tag, attrs) {
 function renderRoute(routes, target, { compact = false, from } = {}) {
   from = from || shortName(me().name);
   routes = routes && routes.length ? routes : [{ kind: 'plain', via: [] }];
-  const rowH = compact ? 48 : 80, n = routes.length, H = 16 + n * rowH, yc = H / 2, X0 = 3, XT = 97;
+  const rowH = compact ? 48 : 80, n = routes.length, H = 16 + n * rowH, yc = H / 2, X0 = 3, XT = 97, B0 = 16, B1 = 84;
   const colsFor = (k) => k <= 1 ? [47] : k === 2 ? [33, 61] : Array.from({ length: k }, (_, j) => 26 + j * (42 / (k - 1)));
   // wide enough that chips in one column never collide: rough text width per column
   const m = Math.max(0, ...routes.map((r) => r.via.length));
@@ -240,10 +240,9 @@ function renderRoute(routes, target, { compact = false, from } = {}) {
     const k = ROUTE_LINE[r.kind] ? r.kind : 'plain', st = ROUTE_LINE[k];
     const yi = n === 1 ? yc : 8 + i * rowH + (compact ? rowH / 2 : 48);
     const xs = colsFor(r.via.length);
-    const pts = [[X0, yc]];
-    if (!r.via.length) pts.push([22, yi], [72, yi]);
-    r.via.forEach((v, j) => pts.push([xs[j], yi]));
-    pts.push([XT, yc]);
+    // Every route bends over the same x-span (start → its row by B0, its row → the target from B1) and runs level
+    // through its chips in between: curves nest by distance from the middle, so no two cross and none turns back.
+    const pts = [[X0, yc], [B0, yi], ...r.via.map((v, j) => [xs[j], yi]), [B1, yi], [XT, yc]];
     let d = `M ${pts[0][0] * 10} ${pts[0][1]}`;
     for (let j = 1; j < pts.length; j++) d += seg(pts[j - 1], pts[j]);
     lines.append(svg('path', { d, fill: 'none', stroke: st.stroke, 'stroke-width': st.width, 'stroke-dasharray': st.dash,
@@ -261,8 +260,10 @@ function renderRoute(routes, target, { compact = false, from } = {}) {
     const k = ROUTE_LINE[r.kind] ? r.kind : 'plain';
     return h('div', { class: `trail trail-${k}` },
       r.label ? h('span', { class: `rtag-inline rtag-${k}` }, r.label) : null,
-      h('div', { class: 'trail-nodes' }, [from, ...r.via, r.target || target].map((x, i, a) => [
-        h('span', { class: 'tchip' + (i === a.length - 1 ? ' tchip-target' : '') }, x), i < a.length - 1 ? h('span', { class: 'tarrow' }, '→') : null])));
+      h('div', { class: 'trail-nodes' }, [from, ...r.via, r.target || target].map((x, i, a) => {
+        const chip = h('span', { class: 'tchip' + (i === a.length - 1 ? ' tchip-target' : '') }, x);
+        return i ? h('span', { class: 'tstep' }, h('span', { class: 'tarrow' }, '→'), chip) : chip;   // an arrow wraps with its chip
+      })));
   }));
   const el = h('div', { class: 'route' + (compact ? ' compact' : ''), 'data-min': minW },
     h('div', { class: 'route-scroll' }, canvas), trail,
@@ -278,16 +279,16 @@ const ROUTE_WORD = { keep: 'keep', paid: 'paid', cut: 'would be cut', due: 'dead
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Nav
-const SCREENS = [
-  { hash: '#/', key: 'home', label: 'Home', title: 'Home' },
-  { hash: '#/plan', key: 'summary', label: 'Full plan', title: 'Full plan' },
-  { hash: '#/graph', key: 'graph', label: 'Your graph', title: 'Your graph' },
-  { hash: '#/duplicates', key: 'duplicates', label: 'Paid twice', title: 'Paid twice' },
-  { hash: '#/use-it', key: 'useit', label: 'Use it or lose it', title: 'Use it or lose it' },
-  { hash: '#/keep-or-cancel', key: 'keep', label: 'Keep or cancel', title: 'Keep or cancel' },
-  { hash: '#/cancel-ripple', key: 'ripple', label: 'Cancel ripple', title: 'Cancel ripple' },
-  { hash: '#/trip', key: 'trip', label: 'Trip', title: 'Trip' },
-  { hash: '#/add-guide', key: 'intake', label: 'Add a benefits guide', title: 'Add a benefits guide' },
+const SCREENS = [                              // q: the one question each screen answers (its header and the tour map)
+  { hash: '#/', key: 'home', label: 'Home', title: 'Home', q: 'What should I do first?' },
+  { hash: '#/plan', key: 'summary', label: 'Full plan', title: 'Full plan', q: 'What should I do, and by when?' },
+  { hash: '#/graph', key: 'graph', label: 'Your graph', title: 'Your graph', q: 'How does everything I have connect?' },
+  { hash: '#/duplicates', key: 'duplicates', label: 'Paid twice', title: 'Paid twice', q: 'What am I paying for twice?' },
+  { hash: '#/use-it', key: 'useit', label: 'Use it or lose it', title: 'Use it or lose it', q: 'What will I lose if I don\'t use it soon?' },
+  { hash: '#/keep-or-cancel', key: 'keep', label: 'Keep or cancel', title: 'Keep or cancel', q: 'Is each thing worth what I pay for it?' },
+  { hash: '#/cancel-ripple', key: 'ripple', label: 'Cancel ripple', title: 'Cancel ripple', q: 'What would I lose if I cancelled something?' },
+  { hash: '#/trip', key: 'trip', label: 'Trip', title: 'Trip', q: 'What do I already have for this trip?' },
+  { hash: '#/add-guide', key: 'intake', label: 'Add a benefits guide', title: 'Add a benefits guide', q: 'What would a new benefits guide add, or repeat?' },
 ];
 const badges = {};
 function eventLabel(ev) {
@@ -491,8 +492,28 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeEmber
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Shared bits
+/* A screen's header: the eyebrow (screen name, maybe a date), then the question the screen answers, then its h1. */
 function head(eyebrow, title, ...rest) {
-  return h('header', { class: 'screen-head' }, h('div', { class: 'eyebrow' }, eyebrow), title, ...rest);
+  const s = SCREENS.find((x) => x.hash === hashPath());
+  return h('header', { class: 'screen-head' }, h('div', { class: 'eyebrow' }, eyebrow),
+    s && s.q ? h('p', { class: 'question' }, s.q) : null, title, ...rest);
+}
+/* A one-line "how to read this" on the first visit to a screen (Your graph, Cancel ripple); ✕ hides it for good
+   (localStorage pg_hints_done, a JSON set; blocked storage means for this page load). */
+const HINTS_KEY = 'pg_hints_done';
+const hintsHere = {};
+function hintSeen(key) {
+  try { return hintsHere[key] || !!JSON.parse(localStorage.getItem(HINTS_KEY) || '{}')[key]; } catch { return !!hintsHere[key]; }
+}
+function firstHint(key, ...text) {
+  if (hintSeen(key)) return null;
+  const el = h('p', { class: 'hint', role: 'note' }, h('strong', null, 'How to read it: '), ...text,
+    h('button', { type: 'button', class: 'hint-close', 'aria-label': 'Hide this tip', onclick: () => {
+      hintsHere[key] = true;
+      try { localStorage.setItem(HINTS_KEY, JSON.stringify({ ...JSON.parse(localStorage.getItem(HINTS_KEY) || '{}'), [key]: 1 })); } catch { /* this page load only */ }
+      const h1 = $('#main h1'); el.remove(); if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus(); }
+    } }, '✕'));
+  return el;
 }
 const big = (v, unit) => h('span', { class: 'big-num' }, v, unit ? h('span', { class: 'unit' }, unit) : null);
 
@@ -633,16 +654,16 @@ screens.home = async () => {
     h('span', { class: 'label' }, label), h('span', { class: 'door-big' }, big), h('span', { class: 'body' }, text),
     h('span', { class: 'door-go', 'aria-hidden': 'true' }, '→'));
   return h('div', { class: 'home' },
-    h('header', { class: 'screen-head' },
-      h('div', { class: 'eyebrow' }, `${name} · Synthetic demo person · ${day(wb.today, { year: true })}`),
+    head(`${name} · Synthetic demo person · ${day(wb.today, { year: true })}`,
       h('h1', { class: 'h1 home-h1' }, headlineParts(sum, { home: true })),
       saveSplit(sum, { links: true }),
-      h('p', { class: 'lede' }, `Everything ${name} is entitled to, in one private graph. Every number has a path that proves it.`)),
+      h('p', { class: 'lede' }, `Everything you're entitled to, in one private graph. Every number has a path that proves it. You're seeing ${name}, a synthetic demo person.`),
+      tourLink()),
     idea,
     h('nav', { class: 'doors', 'aria-label': 'Findings' },
-      door('#/duplicates', 'Paid twice', `${money(dup.annual_waste_total, { round: true })}/yr`,
+      door('#/duplicates', 'Paid twice', dup.annual_waste_total ? `${money(dup.annual_waste_total, { round: true })}/yr` : 'None',
         dup.paid.length ? `${plural(dup.paid.length, 'service')} you pay for twice.` : 'Nothing you pay for twice.'),
-      door('#/use-it', 'Use it or lose it', money(e30.at_stake_total, { round: true }),
+      door('#/use-it', 'Use it or lose it', e30.at_stake_total ? money(e30.at_stake_total, { round: true }) : 'None',
         lapsing.length ? `${plural(lapsing.length, 'credit or stipend', 'credits and stipends')} lapse by ${day(sum.use_by)}.` : 'Nothing lapses in the next 30 days.'),
       ev.start ? door('#/trip', 'Plan a trip', eventLabel(N[ev.event]), `${ev.checklist.length ? `${plural(ev.checklist.length, 'perk')} from your graph apply` : 'No perk in your graph covers it yet'}. Leaves ${day(ev.start)}.`) : null),
     whatIfSection(ex),
@@ -686,11 +707,11 @@ function whatIfTiles(e) {
     c.change === 0 ? '$0/yr' : `${c.change > 0 ? '+' : '−'}${money(Math.abs(c.change), { round: true })}/yr`,
     [credit ? `${money(c.gross_change, { round: true })} in fees, less ${money(credit, { round: true })} of ${listText(c.credits.map((x) => shortName(x.name)))} toward what you pay.` : null,
      c.unpriced.length ? `Not counting ${listText(c.unpriced.map(nm))}: its price isn't in the data.` : null].filter(Boolean).join(' ')];
-  const tile = (label, big, items, empty) => h('div', { class: 'wi-tile' }, h('span', { class: 'label' }, label),
-    big ? h('span', { class: 'wi-big' }, big) : null,
+  const tile = (label, big, items, empty, tone = '') => h('div', { class: 'wi-tile' }, h('span', { class: 'label' }, label),
+    big ? h('span', { class: `wi-big ${tone}` }, big) : null,
     items.length ? h('ul', { class: 'wi-list' }, items.map((x) => h('li', null, x))) : h('span', { class: 'body' }, empty));
   return [
-    tile('Cost per year', cost[0], cost[1] ? [cost[1]] : [], ''),
+    tile('Cost per year', cost[0], cost[1] ? [cost[1]] : [], '', c.change < 0 ? 'save' : c.change > 0 ? 'worse' : ''),
     tile("You'd lose", null, e.lose.map((l) => [h('strong', null, shortName(l.name)), l.freq && l.freq !== 'never' ? ` · you use it ${l.freq}` : ' · not used']), 'Nothing you have now.'),
     tile('New overlaps', null, e.new_overlaps.map((o) => [h('strong', null, shortName(o.name)), ` · via ${listText([o.keep, ...o.redundant].map(nm))}${o.annual_waste ? `, ${money(o.annual_waste)}/yr paid twice` : ', both included'}`]), 'None.'),
   ];
@@ -766,17 +787,17 @@ screens.summary = async () => {
   const kept = best.kept_to_avoid_losing[0];
   const findings = h('section', { 'aria-label': 'Findings', class: 'findings' },
     h('a', { class: 'finding', href: '#/duplicates' },
-      h('span', { class: 'label' }, 'Paid twice'), big(money(dup.annual_waste_total, { round: true }), '/yr'),
+      h('span', { class: 'label' }, 'Paid twice'), dup.annual_waste_total ? big(money(dup.annual_waste_total, { round: true }), '/yr') : big('None'),
       h('span', { class: 'body' }, dupText || 'Nothing you pay for twice.'),
       dupIds.length ? h('span', { class: 'fine' }, shortSources(dupIds)) : null),
     h('a', { class: 'finding', href: '#/use-it' },
-      h('span', { class: 'label' }, 'Use it or lose it'), big(money(e30.at_stake_total, { round: true })),
+      h('span', { class: 'label' }, 'Use it or lose it'), e30.at_stake_total ? big(money(e30.at_stake_total, { round: true })) : big('None'),
       h('span', { class: 'body' }, (lapsing.length ? `${plural(lapsing.length, 'credit or stipend', 'credits and stipends')} lapse by ${day(sum.use_by)}. `
         + `${plural(daysBetween(wb.today, sum.use_by), 'day')} left.` : 'Nothing lapses in the next 30 days.')
         + (needAct.length ? ` ${needAct.length === 1 ? 'One still needs' : cap(numberWord(needAct.length)) + ' still need'} activating.` : '')),
       lapseIds.length ? h('span', { class: 'fine' }, shortSources(lapseIds)) : null),
     h('a', { class: 'finding', href: '#/keep-or-cancel' },
-      h('span', { class: 'label' }, 'Best setup'), big(money(best.annual_saving, { round: true }), '/yr'),
+      h('span', { class: 'label' }, 'Best setup'), best.annual_saving ? big(money(best.annual_saving, { round: true }), '/yr') : big('Keep all'),
       h('span', { class: 'body' }, best.drop.length
         ? `Drop ${plural(best.drop.length, 'thing')}.` + (kept ? ' ' + keepLine(nm(kept.item), kept.why) : '')
         : ['Nothing to drop.', ...best.kept_to_avoid_losing.map((k) => ' ' + keepLine(nm(k.item), k.why))].join('')),
@@ -1039,7 +1060,7 @@ screens.keep = async () => {
     placeWhy();
     if (!it) return why.replaceChildren();
     const ids = [...new Set(it.reasons.flatMap((r) => r.route))];
-    why.replaceChildren(
+    why.replaceChildren(...[                                   // replaceChildren writes null as the text "null"
       h('div', { class: 'label' }, `Why · ${GOALS[goal]}`),
       h('h2', { id: 'why', class: 'h2 card-title' }, shortName(it.name)),
       h('div', { class: 'why-score' }, h('span', { class: 'score-big' }, signed(it.score)), verdictPill(it.verdict)),
@@ -1061,7 +1082,7 @@ screens.keep = async () => {
       h('ul', { class: 'reasons' }, it.reasons.map((r) => h('li', null, h('span', { class: 'reason' }, plain(r.text)),
         h('span', { class: 'fine' }, [shortName(me().name), ...r.route.slice(1).map(nm)].join(' → '))))),
       h('p', { class: 'fine' }, "Close call = within $25 or 5% of the fee: you pay about what it's worth to you. Informational, not financial advice."),
-      cypherBox({ file: 'q7_keep_or_cancel' }));
+      cypherBox({ file: 'q7_keep_or_cancel' })].filter(Boolean));
   }
   await fill();
   return [
@@ -1207,7 +1228,9 @@ screens.ripple = async () => {
   return [
     head('Cancel ripple', title,
       h('p', { class: 'lede' }, 'Pick something you pay for or hold, cards and memberships included. PerkGraph follows every route through it and shows what goes, what stays covered another way, and what you stop paying. Nothing is cancelled here.')),
-    h('div', { class: 'toggles', role: 'group', 'aria-label': 'Cancel' }, buttons),
+    firstHint('ripple', 'each card draws the routes to what you\'d be affected by. A ', h('span', { class: 'lg-paid' }, 'dashed brick'), ' line goes with what you cancel, a ',
+      h('span', { class: 'lg-keep' }, 'green'), ' one still covers you for free, and a ', h('span', { class: 'lg-paid' }, 'solid brick'), ' one is what you\'d still pay for. Pick another chip to try it.'),
+    h('div', { class: 'toggles', role: 'group', 'aria-label': 'What to cancel' }, buttons),
     body,
   ];
 };
@@ -1278,7 +1301,7 @@ screens.trip = async () => {
     ...ev.checklist.filter((c) => c.kind === 'Credit' && c.now && !c.now.deadline).map((c) => ({ when: 'When booking', sort: '9',
       title: `Use ${the(shortName(c.name))}`, body: `${money(c.now.remaining)} ${PERIOD_WORD[c.at_event?.period] || PERIOD_WORD[node(c.id).period] ? 'per ' + (PERIOD_WORD[node(c.id).period] || '') : ''} from ${shortName(c.from_name)}${node(c.id).cap_per_year ? `, up to ${money(node(c.id).cap_per_year)} a year` : ''}.`, amount: money(c.now.remaining) })),
     ...ev.checklist.filter((c) => c.kind === 'Protection' && (prot.get(c.id) || {}).requires).map((c) => ({ when: 'When you pay', sort: '9z',
-      title: prot.get(c.id).requires, body: `${shortName(c.name)}${prot.get(c.id).coverage ? `, ${prot.get(c.id).coverage}` : ''}, up to ${money(c.amount)}.`, amount: money(c.amount) })),
+      title: prot.get(c.id).requires, body: `${shortName(c.name)}${prot.get(c.id).coverage ? `, ${prot.get(c.id).coverage}` : ''}.`, amount: `Up to ${money(c.amount)}` })),
   ].sort((a, b) => a.sort.localeCompare(b.sort));
 
   // Covered on this trip: protections and services, then credits as they'll stand at the trip
@@ -1431,7 +1454,7 @@ screens.intake = async () => {
       h('ul', { class: 'proposed-items' }, items.map((it) => h('li', null,
         h('strong', null, it.name), ` · ${it.type.toLowerCase()} from ${nm(it.from)}`,
         it.amount ? ` · ${money(it.amount)}${it.period ? ' ' + (PERIOD_WORD[it.period] ? 'per ' + PERIOD_WORD[it.period] : it.period) : ''}` : '',
-        it.coverage ? ` · ${it.coverage === 'dispatch_only' ? 'dispatch only, you pay' : it.coverage}` : '',
+        it.coverage ? ` · ${it.coverage === 'dispatch_only' ? 'dispatch only, you pay whoever comes' : it.coverage}` : '',
         h('p', { class: 'fine quote' }, `"${it.quote}"`)))),
       h('p', { class: 'body' }, plainSummary(p, items)),
       have.length ? h('p', { class: 'fine' }, `Already in your graph, not added again: ${have.map((x) => x.name).join(', ')}.`) : null,
@@ -1590,8 +1613,9 @@ function cypherBox(...specs) {
       if (m) requestAnimationFrame(() => { pre.scrollTop = Math.max(0, m.offsetTop - 28); });
     }
   }
-  const files = specs.map((x) => x.file).join(' + ');
-  const box = h('details', { class: 'behind cypher' }, h('summary', null, 'Cypher', h('span', { class: 'fine' }, ` · ${files}`)), body);
+  const n = new Set(specs.map((x) => x.file)).size;         // the file names are inside; the toggle says what it is
+  const box = h('details', { class: 'behind cypher' }, h('summary', null, 'Cypher',
+    h('span', { class: 'fine' }, ` · the ${n > 1 ? `${numberWord(n)} graph queries` : 'graph query'} behind this`)), body);
   box.addEventListener('toggle', () => { if (box.open) load().catch((e) => { body.textContent = `Couldn't load the query: ${e.message}`; }); });
   return box;
 }
@@ -1681,21 +1705,44 @@ function emberFab() {
   return h('div', { class: 'ember-fab' }, bubble, orb);
 }
 
-/* Onboarding tour: three steps, once per browser (localStorage pg_tour_done, in try/catch: blocked storage means once
-   per page load). "How it works" in the sidebar reopens it. A modal <dialog>: the page behind is inert, Tab cycles
+/* Onboarding tour: four steps, once per browser (localStorage pg_tour_done, in try/catch: blocked storage means once
+   per page load): '1' when finished, 'skipped' when closed early. Until it's finished, Home shows "New here? Take the
+   1-minute tour" (tourLink). "How it works" in the sidebar reopens it. A modal <dialog>: the page behind is inert, Tab cycles
    inside the card, Esc skips, and focus returns to where it was (the page heading, or "How it works"). The Ember
    nudge waits for it to close (afterTour). */
 const TOUR_KEY = 'pg_tour_done';
 let tourDoneHere = false, tourDialog = null, scrollToWhatIf = false;
 let tourDue = null;                                         // first load, before showTour decides: null = not yet
 const tourWaiters = [];
+let tourFinishedHere = false;
 function tourDone() {
   try { return tourDoneHere || localStorage.getItem(TOUR_KEY) != null; } catch { return tourDoneHere; }
 }
-function markTour() {
-  tourDoneHere = true;
-  try { localStorage.setItem(TOUR_KEY, '1'); } catch { /* remembered for this page load only */ }
+function tourFinished() {
+  try { return tourFinishedHere || localStorage.getItem(TOUR_KEY) === '1'; } catch { return tourFinishedHere; }
 }
+function markTour(finished) {
+  tourDoneHere = true;
+  if (finished) tourFinishedHere = true;
+  try { if (finished || localStorage.getItem(TOUR_KEY) !== '1') localStorage.setItem(TOUR_KEY, finished ? '1' : 'skipped'); }
+  catch { /* remembered for this page load only */ }
+  if (finished) document.querySelectorAll('.tour-link').forEach((x) => x.remove());
+}
+/* Home's "New here? Take the 1-minute tour", until the tour has been finished once. */
+function tourLink() {
+  if (tourFinished()) return null;
+  return h('p', { class: 'tour-link' }, h('button', { type: 'button', class: 'link-btn how-btn',
+    onclick: (e) => showTour({ force: true, returnTo: e.currentTarget }) }, 'New here? Take the 1-minute tour'));
+}
+/* The tour's last step: the sidebar grouped by the question each screen answers, one line each. */
+const TOUR_MAP = [
+  ['What do I do now?', [['home', 'Your top finding, and where to look first.'], ['summary', 'Every move and deadline, in date order.']]],
+  ['Where am I wasting money?', [['duplicates', 'Things you get two ways, one of them paid.'], ['keep', 'What each thing costs, against what it\'s worth to you.'],
+    ['ripple', 'What goes, and what stays, if you cancel one thing.']]],
+  ["What's about to lapse?", [['useit', 'Credits and stipends that reset soon.'], ['trip', 'Which card to pay with, and what to use before you go.']]],
+  ['See the connections', [['graph', 'Every source and what it gives you, drawn as lines.']]],
+  ['Add my own', [['intake', 'Paste a benefits guide. Ember proposes perks; nothing is saved until you say yes.']]],
+];
 function afterTour(fn) {
   if (tourDialog || (tourDue ?? !tourDone())) tourWaiters.push(fn); else fn();
 }
@@ -1707,9 +1754,9 @@ function showTour({ force = false, returnTo = null } = {}) {
   let step = 0, done = false;
   const example = h('div', { class: 'tour-example' });
   const emberLine = h('p', null, "Ask me why any number is what it is. I answer only from your graph, with the path behind it.");
-  const finish = (then) => {                                // once, however it closes
+  const finish = (then, finished = step === STEPS.length - 1) => {   // once, however it closes
     if (done) return;
-    done = true; markTour();
+    done = true; markTour(finished);
     if (dlg.open) dlg.close();
     dlg.remove(); tourDialog = null;
     tourWaiters.splice(0).forEach((fn) => fn());
@@ -1721,15 +1768,23 @@ function showTour({ force = false, returnTo = null } = {}) {
   const whatIf = () => finish(() => {
     if (hashPath() === '#/') { const w = $('#whatif'); if (w) w.scrollIntoView({ block: 'start' }); }
     else { scrollToWhatIf = true; location.hash = '#/'; }
-  });
+  }, true);
   const STEPS = [
     { title: 'Every number has a path', body: [h('p', null, `Each finding traces back through ${name}'s graph: who holds what, what it includes, and where it costs money. Green is the route you keep; red is the one you pay for twice.`), example] },
     { title: 'Ask Ember why', body: [h('p', null, 'Ember is the agent behind PerkGraph. "Ask Ember why" on any finding opens the answer with the path and the tool that produced it.'),
       h('div', { class: 'tour-ember' }, h('span', { class: 'orb-xs', 'aria-hidden': 'true' }), h('div', { class: 'bubble-ember' }, emberLine))] },
     { title: 'Try another person, or a what-if', body: [h('p', null, 'Three synthetic demo people, built from real, cited prices. Or see what changes if you add or drop something.'),
       h('div', { class: 'tour-chips' }, PEOPLE.map((p) => h('button', { type: 'button', class: 'chip-btn', 'aria-pressed': String(p.id === PERSON),
-        onclick: () => finish(() => setPerson(p.id)) }, shortName(p.name))),
+        onclick: () => finish(() => setPerson(p.id), true) }, shortName(p.name))),
         h('button', { type: 'button', class: 'chip-btn chip-whatif', onclick: whatIf }, 'What if…'))] },
+    { title: 'Find your way', body: [h('p', null, 'The sidebar, by the question each screen answers.'),
+      h('div', { class: 'tour-map' }, TOUR_MAP.map(([q, items]) => {
+        const rows = items.map(([key, line]) => [SCREENS.find((x) => x.key === key), line]).filter(([sc]) => sc && !sc.hidden);
+        return rows.length ? h('section', { class: 'tour-map-group' }, h('h3', { class: 'label sm' }, q),
+          h('ul', null, rows.map(([sc, line]) => h('li', null, h('a', { href: sc.hash, class: 'tour-map-link',
+            onclick: (e) => { e.preventDefault(); finish(() => { location.hash = sc.hash; }, true); } },
+            h('span', { class: 'strong-sm' }, sc.label), h('span', { class: 'fine' }, line)))))) : null;
+      }))] },
   ];
   const count = h('span', { class: 'eyebrow' });
   const title = h('h2', { id: 'tour-title', class: 'h2 tour-title' });
@@ -1842,49 +1897,100 @@ const ekey = (a, b) => `${a}>${b}`;
 const G_VERB = { HAS: 'you have it', PAYS_FOR: 'you pay for it', WORKS_AT: 'your employer', MEMBER_OF: 'you are a member',
   INCLUDES: 'includes', CONTAINS: 'contains', PROVIDES: 'provides' };
 
+/* Two layers to order: the left one (sources, plus one pass-through slot "v:<id>" for each thing the person pays for
+   directly, so that line runs between two sources) and the right one (what they give, in fixed groups). Barycenter
+   sweeps both ways, at least 6 and until the order stops changing, then adjacent swaps; the order with the fewest
+   crossings wins. Items within a group with the same sources stay together (stable sort from name order). */
+function graphOrder(left, groups, links) {
+  const ups = new Map(), downs = new Map();
+  for (const [l, r] of links) {
+    (downs.get(l) || downs.set(l, []).get(l)).push(r);
+    (ups.get(r) || ups.set(r, []).get(r)).push(l);
+  }
+  const index = (xs) => new Map(xs.map((x, i) => [x, i]));
+  const crossings = (L, R) => {
+    const li = index(L), ri = index(R.flat());
+    const ls = links.map(([l, r]) => [li.get(l), ri.get(r)]);
+    let c = 0;
+    for (let i = 0; i < ls.length; i++) for (let j = i + 1; j < ls.length; j++)
+      if ((ls[i][0] - ls[j][0]) * (ls[i][1] - ls[j][1]) < 0) c++;
+    return c;
+  };
+  const mean = (xs, idx) => (xs && xs.length ? xs.reduce((t, x) => t + idx.get(x), 0) / xs.length : Infinity);
+  const stableBy = (xs, key) => xs.map((x, i) => [x, key(x), i]).sort((a, b) => (a[1] - b[1]) || (a[2] - b[2])).map((a) => a[0]);
+  let L = [...left], R = groups.map((g) => [...g]);
+  let best = { L, R, c: crossings(L, R) };
+  for (let pass = 0, prev = ''; pass < 40; pass++) {
+    const li = index(L);
+    R = R.map((g) => stableBy(g, (r) => mean(ups.get(r), li)));
+    const ri = index(R.flat());
+    L = stableBy(L, (l) => mean(downs.get(l), ri));
+    const c = crossings(L, R);
+    if (c < best.c) best = { L, R, c };
+    const sig = L.join() + '|' + R.flat().join();
+    if (pass >= 5 && sig === prev) break;
+    prev = sig;
+  }
+  ({ L, R } = best);
+  for (let round = 0, better = true; better && round < 8; round++) {   // adjacent swaps while they help
+    better = false;
+    const trySwap = (xs, i, rebuild) => {
+      [xs[i], xs[i + 1]] = [xs[i + 1], xs[i]];
+      const c = crossings(...rebuild());
+      if (c < best.c) { best.c = c; better = true; } else [xs[i], xs[i + 1]] = [xs[i + 1], xs[i]];
+    };
+    for (let i = 0; i + 1 < L.length; i++) trySwap(L, i, () => [L, R]);
+    for (const g of R) for (let i = 0; i + 1 < g.length; i++) trySwap(g, i, () => [L, R]);
+  }
+  return { left: L, right: R, crossings: best.c };
+}
 function graphLayout(gv) {
   const byId = new Map(gv.nodes.map((n) => [n.id, n]));
   const isSrc = (n) => G_SOURCES.includes(n.kind);
   const byName = (a, b) => shortName(a.name).localeCompare(shortName(b.name));
-  let srcs = gv.nodes.filter(isSrc).sort((a, b) => G_SOURCES.indexOf(a.kind) - G_SOURCES.indexOf(b.kind) || byName(a, b));
-  const pos = {};
-  let groups = [], bottom = 0;
-  // Two passes: order what sources give by the mean position of their sources, then move each source to the middle of
-  // what it gives (sources that give nothing on screen go last), then once more with that order.
-  for (let pass = 0; pass < 2; pass++) {
-    const idx = new Map(srcs.map((s, i) => [s.id, i]));
-    const bary = (n) => {
-      const ps = gv.edges.filter((e) => e.to === n.id && idx.has(e.from)).map((e) => idx.get(e.from));
-      return ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : -1;
-    };
-    let y = 0;
-    groups = G_GROUPS.map((g) => ({ ...g, nodes: gv.nodes.filter((n) => g.kinds.includes(n.kind)).sort((a, b) => bary(a) - bary(b) || byName(a, b)) }))
-      .filter((g) => g.nodes.length);
-    for (const g of groups) {
-      g.y = y; y += G_HEAD;
-      for (const n of g.nodes) { pos[n.id] = { col: 2, y: y + G_ROW / 2 }; y += G_ROW; }
-      y += 10;
-    }
-    bottom = y;
-    const want = new Map(srcs.map((s) => {
-      const ys = gv.edges.filter((e) => e.from === s.id && pos[e.to]).map((e) => pos[e.to].y);
-      return [s.id, ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : Infinity];
-    }));
-    srcs = [...srcs].sort((a, b) => want.get(a.id) - want.get(b.id));
-    if (pass === 1) {
-      let prev = -Infinity;
-      for (const s of srcs) {
-        const w = want.get(s.id);
-        const y1 = Number.isFinite(w) ? Math.max(w, prev + G_SRC_GAP, G_ROW) : Math.max(prev + G_SRC_GAP, G_ROW);
-        pos[s.id] = { col: 1, y: y1 }; prev = y1;
-      }
-      bottom = Math.max(bottom, prev + G_ROW);
-    }
-  }
   const person = gv.nodes.find((n) => n.kind === 'person');
-  const ys = srcs.map((s) => pos[s.id].y);
+  const srcs = gv.nodes.filter(isSrc).sort((a, b) => G_SOURCES.indexOf(a.kind) - G_SOURCES.indexOf(b.kind) || byName(a, b));
+  const srcIds = new Set(srcs.map((s) => s.id));
+  let groups = G_GROUPS.map((g) => ({ ...g, nodes: gv.nodes.filter((n) => g.kinds.includes(n.kind)).sort(byName) })).filter((g) => g.nodes.length);
+  const right = new Set(groups.flatMap((g) => g.nodes.map((n) => n.id)));
+  const direct = gv.edges.filter((e) => e.from === person.id && right.has(e.to)).map((e) => e.to);
+  const links = [...gv.edges.filter((e) => srcIds.has(e.from) && right.has(e.to)).map((e) => [e.from, e.to]),
+    ...direct.map((id) => ['v:' + id, id])];
+  // The groups keep their headings but not a fixed order: every order of them is tried (4! = 24 at most) and the one
+  // with the fewest crossings is drawn; ties keep Services, Protections, Credits, Discounts.
+  const perms = (xs) => (xs.length <= 1 ? [xs] : xs.flatMap((x, i) => perms([...xs.slice(0, i), ...xs.slice(i + 1)]).map((p) => [x, ...p])));
+  let ord = null;
+  for (const p of perms(groups.map((_, k) => k))) {
+    const o = graphOrder([...srcs.map((s) => s.id), ...direct.map((id) => 'v:' + id)], p.map((k) => groups[k].nodes.map((n) => n.id)), links);
+    if (!ord || o.crossings < ord.crossings) ord = { ...o, perm: p };
+  }
+  groups = ord.perm.map((k, j) => ({ ...groups[k], nodes: ord.right[j].map((id) => byId.get(id)) }));
+  const pos = {};
+  let y = 0;
+  for (const g of groups) {
+    g.y = y; y += G_HEAD;
+    for (const n of g.nodes) { pos[n.id] = { col: 2, y: y + G_ROW / 2 }; y += G_ROW; }
+    y += 10;
+  }
+  let bottom = y;
+  // Left layer at the mean height of what each gives, in order, never closer than a pill's gap (a pass-through line
+  // keeps 24px from a pill's centre, so it clears the pill); sources that give nothing on screen go last.
+  const want = (l) => {
+    const ys = links.filter(([a]) => a === l).map(([, r]) => pos[r].y);
+    return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : Infinity;
+  };
+  const gap = (a, b) => (a.startsWith('v:') && b.startsWith('v:') ? 12 : a.startsWith('v:') || b.startsWith('v:') ? 24 : G_SRC_GAP);
+  let prev = null, py = -Infinity;
+  for (const l of ord.left) {
+    const w = want(l), floor = prev ? py + gap(prev, l) : G_ROW;
+    py = Number.isFinite(w) ? Math.max(w, floor) : floor;
+    pos[l] = { col: 1, y: py, pass: l.startsWith('v:') };
+    prev = l;
+  }
+  bottom = Math.max(bottom, py + G_ROW);
+  const ys = ord.left.filter((l) => !l.startsWith('v:')).map((l) => pos[l].y);
   pos[person.id] = { col: 0, y: ys.length ? (ys[0] + ys[ys.length - 1]) / 2 : G_ROW };
-  return { pos, groups, height: Math.max(bottom, G_ROW * 2), person: person.id, byId };
+  return { pos, groups, height: Math.max(bottom, G_ROW * 2), person: person.id, byId, crossings: ord.crossings };
 }
 
 /* What each highlight marks, read off the API results: edge kinds (keep | paid | due | dispatch | notchosen), text
@@ -1926,7 +2032,7 @@ function graphHighlights(gv, dup, e30) {
       gv.edges.filter((e) => e.to === n.id).forEach((e) => sets.protection.add(e.from));
     }
     if (n.coverage === 'dispatch_only') {
-      badge(n.id, 'dispatch only', 'muted');
+      badge(n.id, 'dispatch only · you pay', 'muted');
       gv.edges.filter((e) => e.to === n.id).forEach((e) => edge.set(ekey(e.from, e.to), 'dispatch'));
     }
     if (!n.held) badge(n.id, 'not chosen', 'muted');
@@ -1956,8 +2062,8 @@ function graphRouteLabel(edges, hl) {
     return { kind: 'due', label: i.status === 'not_activated' ? `NOT ACTIVATED${i.deadline ? ' · BY ' + day(i.deadline).toUpperCase() : ''}`
       : `LAPSES ${day(i.deadline).toUpperCase()} · ${money(i.remaining)}` };
   }
-  if (k === 'dispatch') return { kind: 'cut', label: 'DISPATCH ONLY · YOU PAY THE PROVIDER' };
-  if (k === 'notchosen') return { kind: 'plain', label: 'NOT CHOSEN (PICK ONE)' };
+  if (k === 'dispatch') return { kind: 'cut', label: 'DISPATCH ONLY · YOU PAY WHOEVER COMES' };
+  if (k === 'notchosen') return { kind: 'plain', label: 'NOT CHOSEN · YOU GET ONE OF THESE' };
   return { kind: 'plain', label: cost ? `${money(cost)}/YR${billed}` : null };
 }
 
@@ -1984,31 +2090,37 @@ function graphCanvas(gv, L, hl, pick) {
     if (!canvas.isConnected || !canvas.offsetWidth) return;
     lines.replaceChildren();
     paths.length = 0;
+    // The right column starts a fixed run after the widest source pill, so every curve into it has room to bend.
+    let srcRight0 = G_X1;
+    for (const [id, b] of pills) if (L.pos[id] && L.pos[id].col === 1) srcRight0 = Math.max(srcRight0, b.offsetLeft + b.offsetWidth);
+    const x2col = Math.max(G_X2, srcRight0 + 150);
+    for (const [id, b] of pills) if (L.pos[id] && L.pos[id].col === 2) b.style.left = `${x2col}px`;
+    for (const hd of heads) hd.style.left = `${x2col}px`;
     let right = 0;
     for (const b of pills.values()) right = Math.max(right, b.offsetLeft + b.offsetWidth);
     canvas.style.width = `${right + 8}px`;
     lines.setAttribute('width', right + 8); lines.setAttribute('height', L.height);
     const order = { undefined: 0, notchosen: 0, dispatch: 1, due: 2, keep: 3, paid: 4 };
-    const srcYs = gv.nodes.filter((n) => L.pos[n.id] && L.pos[n.id].col === 1).map((n) => L.pos[n.id].y).sort((a, b) => a - b);
     let srcRight = G_X1;
     for (const [id, b] of pills) if (L.pos[id] && L.pos[id].col === 1) srcRight = Math.max(srcRight, b.offsetLeft + b.offsetWidth);
-    const gaps = srcYs.length ? [srcYs[0] - G_ROW * 0.75, ...srcYs.slice(1).map((y, i) => (y + srcYs[i]) / 2), srcYs[srcYs.length - 1] + G_ROW * 0.75] : [0];
-    const gapNear = (y) => gaps.reduce((best, g) => (Math.abs(g - y) < Math.abs(best - y) ? g : best), gaps[0]);
+    const xb = srcRight + 14;              // every line into the right column leaves from here, never from under a pill
     [...gv.edges].sort((a, b) => order[hl.edge.get(ekey(a.from, a.to))] - order[hl.edge.get(ekey(b.from, b.to))]).forEach((e) => {
       const a = pills.get(e.from), b = pills.get(e.to);
       if (!a || !b) return;
       const x1 = a.offsetLeft + a.offsetWidth, y1 = L.pos[e.from].y, x2 = b.offsetLeft, y2 = L.pos[e.to].y, mx = (x1 + x2) / 2;
       const kind = hl.edge.get(ekey(e.from, e.to)) || 'plain';
       const g = svg('g', { class: `ge ge-${kind}`, 'data-from': e.from, 'data-to': e.to });
+      const into = (x, y) => ` C ${(x + x2) / 2} ${y}, ${(x + x2) / 2} ${y2}, ${x2} ${y2}`;
       let d = `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
-      if (L.pos[e.from].col === 0 && L.pos[e.to].col === 2) {
-        // you → a service you pay for directly: pass through the gap between source pills nearest the service, so
-        // the line never runs behind a source and reads as coming from it
-        const gy = gapNear(y2), xa = G_X1 - 30, xb = srcRight + 24;
-        d = `M ${x1} ${y1} C ${(x1 + xa) / 2} ${y1}, ${(x1 + xa) / 2} ${gy}, ${xa} ${gy} L ${xb} ${gy} C ${(xb + x2) / 2} ${gy}, ${(xb + x2) / 2} ${y2}, ${x2} ${y2}`;
+      if (L.pos[e.from].col === 1 && L.pos[e.to].col === 2) d = `M ${x1} ${y1} L ${xb} ${y1}` + into(xb, y1);
+      const slot = L.pos['v:' + e.to];
+      if (L.pos[e.from].col === 0 && L.pos[e.to].col === 2 && slot) {
+        // you → a service you pay for directly: through its own slot between the source pills, then on like the rest
+        const gy = slot.y, xa = G_X1 - 30;
+        d = `M ${x1} ${y1} C ${(x1 + xa) / 2} ${y1}, ${(x1 + xa) / 2} ${gy}, ${xa} ${gy} L ${xb} ${gy}` + into(xb, gy);
       }
       if (kind === 'dispatch') {
-        const t = svg('title', {}); t.textContent = `dispatch only: ${nm(e.from)} sends help, you pay the provider`;
+        const t = svg('title', {}); t.textContent = `Dispatch only: ${nm(e.from)} sends help, and you pay whoever comes`;
         g.append(t, svg('path', { d, class: 'ge-hit' }));
       }
       g.append(svg('path', { d, class: 'ge-line' }));
@@ -2092,11 +2204,11 @@ screens.graph = async () => {
   const list = graphList(gv, L, hl, pick);
   const status = h('p', { class: 'fine', 'aria-live': 'polite' });
   const STATUS_TEXT = {
-    all: `${plural(gv.nodes.length - 1, 'thing')} in ${name}'s graph.`,
-    paid: dup.paid.length ? `${plural(dup.paid.length, 'service')} paid twice: the green route is the one to keep, the brick one costs ${money(dup.annual_waste_total, { round: true })}/yr.` : `Nothing ${name} pays for twice.`,
-    focus: dup.paid.length ? `Only what ${name} pays for twice: ${plural(dup.paid.length, 'service')}, each reached by two routes. Green is the one to keep; the brick one costs ${money(dup.annual_waste_total, { round: true })}/yr. Show everything for the rest of ${name}'s ${gv.nodes.length - 1} things.` : '',
+    all: `${plural(gv.nodes.length - 1, 'thing')} in your graph.`,
+    paid: dup.paid.length ? `${plural(dup.paid.length, 'service')} you pay for twice: the green route is the one to keep, the brick one costs ${money(dup.annual_waste_total, { round: true })}/yr.` : 'Nothing you pay for twice.',
+    focus: dup.paid.length ? `Only what you pay for twice: ${plural(dup.paid.length, 'service')}, each reached by two routes. Green is the one to keep; the brick one costs ${money(dup.annual_waste_total, { round: true })}/yr. Show everything for the other ${gv.nodes.length - 1 - (fgv ? fgv.nodes.length - 1 : 0)} things.` : '',
     useit: hl.ring.size ? `${plural(hl.ring.size, 'item')} to use or activate in the next 30 days: ${money(e30.at_stake_total, { round: true })} at stake.` : 'Nothing lapses in the next 30 days.',
-    protection: `${plural(gv.nodes.filter((n) => n.kind === 'protection').length, 'protection')}. Dashed: dispatch only, you pay the provider.`,
+    protection: `${plural(gv.nodes.filter((n) => n.kind === 'protection').length, 'protection')}. Dashed: dispatch only, so you pay whoever comes.`,
   };
   const setOf = (f) => (f === 'all' ? null : hl.sets[f === 'focus' ? 'paid' : f]);
   function fadeEdges() {
@@ -2135,8 +2247,10 @@ screens.graph = async () => {
   const dropped = Object.entries(gv.dropped || {}).filter(([, v]) => v);
   return [
     head('Your graph',
-      h('h1', { class: 'h1' }, `Everything ${name} gets, and where it comes from`),
-      h('p', { class: 'lede' }, `${plural(gv.nodes.filter((n) => G_SOURCES.includes(n.kind)).length, 'source')} on the left, what they give on the right. Every line is a relationship in graph.rl.`)),
+      h('h1', { class: 'h1' }, 'Everything you get, and where it comes from'),
+      h('p', { class: 'lede' }, `Your ${plural(gv.nodes.filter((n) => G_SOURCES.includes(n.kind)).length, 'source')} on the left, what they give you on the right. Every line is a link stored in your graph.`)),
+    firstHint('graph', h('span', { class: 'lg-keep' }, 'green'), ' is the route to keep, ', h('span', { class: 'lg-paid' }, 'brick'),
+      ' is the one you pay twice for, an ', h('span', { class: 'lg-due' }, 'amber ring'), ' means use it soon, and a dashed line means the provider only sends help: you pay for it. Tap anything to see every route to it.'),
     h('div', { class: 'g-bar' },
       h('div', { class: 'toggles', role: 'group', 'aria-label': 'Show' }, chips),
       h('div', { class: 'toggles' }, listBtn)),
@@ -2144,7 +2258,7 @@ screens.graph = async () => {
     h('div', { class: 'g-layout' },
       h('section', { class: 'card lg g-card', 'aria-label': `${name}'s graph` },
         h('p', { class: 'fine g-legend' }, h('span', { class: 'lg-keep' }, 'Green: the route to keep'), ' · ', h('span', { class: 'lg-paid' }, 'Brick: the route paid twice'),
-          ' · ', h('span', { class: 'lg-due' }, 'Amber ring: use it or lose it'), ' · Dashed: dispatch only (you pay) · Dotted: not chosen'),
+          ' · ', h('span', { class: 'lg-due' }, 'Amber ring: use it or lose it'), ' · Dashed: dispatch only, you pay · Dotted: not chosen (you get one of these)'),
         fscroll, scroll, listWrap,
         dropped.length ? h('p', { class: 'fine' }, `Not drawn, to keep it readable: ${listText(dropped.map(([k, v]) => `${v} ${{ not_held: 'not-chosen items', discounts: 'discounts', over_cap: 'more items' }[k]}`))}.`) : null,
         h('p', { class: 'fine' }, 'Drawn from your graph. The highlights are the same results as Paid twice and Use it or lose it.')),

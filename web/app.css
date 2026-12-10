@@ -77,7 +77,7 @@ header.screen-head { display: flex; flex-direction: column; gap: 10px; }
   border: 1px solid var(--border); min-width: 0; }
 .card.lg { padding: 22px; border-radius: 20px; gap: 16px; }
 .card-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: baseline; }
-.card-row .name { font-weight: 700; font-size: 16px; }
+.card-row .name, .name { font-weight: 700; font-size: 16px; }
 .amount { font-weight: 700; white-space: nowrap; }
 .body { font-size: 14px; line-height: 1.45; color: var(--text2); }
 .findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
@@ -106,7 +106,7 @@ details.behind pre { margin: 10px 0 0; white-space: pre-wrap; font-family: var(-
   color: var(--text2); max-height: 360px; overflow: auto; }
 /* The Cypher toggle on each finding card (cypherBox): query, its MATCH lines marked, the relate CLI line to copy */
 details.cypher { padding: 10px 14px; border-radius: 14px; }
-details.cypher summary { margin: -8px 0; min-height: 40px; font-size: 13px; }
+details.cypher summary { margin: -8px 0; min-height: 44px; font-size: 13px; }
 details.cypher[open] > div { margin-top: 12px; }
 details.cypher .mono { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
 details.cypher pre.cypher-text { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
@@ -194,7 +194,7 @@ main:has(.ember-fab) { padding-bottom: 120px; }
   .nav { flex: 0 0 auto; min-width: 0; max-width: none; padding: 12px 12px 8px; gap: 8px; border-right: 0; border-bottom: 1px solid var(--border); }
   .nav-list { min-width: 0; flex-direction: row; flex-wrap: wrap; gap: 6px; padding-bottom: 4px; }   /* all 9 links in view, no hidden scroll */
   .nav-list li { flex: 0 0 auto; }
-  .nav-list a { white-space: nowrap; border: 1px solid var(--border); padding-top: 6px; padding-bottom: 6px; min-height: 36px; }
+  .nav-list a { white-space: nowrap; border: 1px solid var(--border); padding-top: 6px; padding-bottom: 6px; min-height: 44px; }
   .persona { display: none; }
   main { padding: 24px 16px 32px; gap: 20px; }
   .foot { padding: 16px 16px 104px; }
@@ -211,6 +211,8 @@ main:has(.ember-fab) { padding-bottom: 120px; }
 .tchip { padding: 3px 9px; border-radius: 999px; border: 1.5px solid #D6CEC3; background: var(--surface); font-size: 13px; font-weight: 600; }
 .tchip-target { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .tarrow { color: var(--muted); font-size: 13px; }
+.tstep { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.tstep .tchip { min-width: 0; overflow-wrap: anywhere; }
 .route.as-trail .route-scroll { display: none; }
 .route.as-trail .route-trail { display: flex; }
 
@@ -231,7 +233,7 @@ main:has(.ember-fab) { padding-bottom: 120px; }
 .xrow { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 16px;
   background: var(--surface); border: 1px solid var(--border); }
 .chip { padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; min-width: 96px; text-align: center; }
-.chip-not_activated { background: #FBE3DE; color: #9F1D12; } .chip-unused { background: #FBF1DE; color: #6B4600; }
+.chip-not_activated { background: #FBF1DE; color: #6B4600; box-shadow: inset 0 0 0 1.5px #B87A1A; } .chip-unused { background: #FBF1DE; color: #6B4600; }
 .chip-partly_used, .chip-no_usage_logged, .chip-plain { background: #EFEBE5; color: var(--text2); }
 .xmain { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .xname { font-weight: 700; font-size: 15px; }
@@ -473,6 +475,7 @@ body.static .static-note { display: block; }
   background: var(--surface); color: var(--ink); border: 1.5px solid #D6CEC3; cursor: pointer; }
 .gnode:hover { border-color: #8F857A; }
 .gnode .gname { overflow: hidden; text-overflow: ellipsis; }
+.gnode::after { content: ''; position: absolute; inset: -8px 0; }        /* a 44px tall tap target on a 28px pill */
 .gnode-person { border-color: var(--ink); }
 .gnode-card, .gnode-plan, .gnode-membership, .gnode-employer, .gnode-library, .gnode-subscription { background: var(--surface2); }
 .gnode.ring { border-color: #B87A1A; box-shadow: 0 0 0 3px #F3DDB4; }
@@ -485,10 +488,34 @@ body.static .static-note { display: block; }
 .g-list, .g-list ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.45; }
 .g-list > li > ul { margin-top: 6px; }
 .g-list ul ul { margin: 4px 0 6px; }
-.g-list-name { min-height: 28px; font-size: 14px; font-weight: 700; color: var(--ink); padding: 0; border: 0; background: none;
+/* a 44px tap target; the -8px margins keep the list at its 28px line spacing */
+.g-list-name { min-height: 44px; font-size: 14px; font-weight: 700; color: var(--ink); padding: 8px 0; margin: -8px 0; border: 0; background: none;
   font-family: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .card.lg.g-card { padding: 18px 16px; }
 /* "The path behind this" lists (Ember panel, Your graph's note): the route's colour, not .path-list's gray. */
 .path-list.trail-keep { border-left-color: #17704A; } .path-list.trail-paid { border-left-color: #A12D1E; }
 .path-list.trail-due { border-left-color: #B87A1A; } .path-list.trail-cut { border-left: 3px dashed #A12D1E; }
 .path-list.trail-new { border-left: 3px dashed #EA5A2E; }
+
+/* Screen headers: the question each screen answers (SCREENS q), between the eyebrow and the h1 */
+.question { font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--text2); margin-top: -4px; }
+/* First-visit "how to read it" tip (Your graph, Cancel ripple) */
+.hint { position: relative; padding: 12px 52px 12px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+  font-size: 14px; line-height: 1.5; color: var(--text2); max-width: 900px; }
+.hint-close { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; border-radius: 12px;
+  background: none; color: var(--text2); font: inherit; font-size: 14px; cursor: pointer; }
+.hint-close:hover { background: var(--surface2); color: var(--ink); }
+/* Home: "New here? Take the 1-minute tour" */
+.tour-link { margin: -4px 0 0; }
+.tour-link .how-btn { display: inline-flex; }
+/* Tour step 4: the sidebar grouped by question */
+.tour { max-height: calc(100dvh - 32px); overflow-y: auto; }
+.tour-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 16px; }
+.tour-map-group { display: flex; flex-direction: column; gap: 2px; }
+.tour-map-group ul { margin: 0; padding: 0; list-style: none; }
+.tour-map-link { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 4px 8px; margin: 0 -8px;
+  border-radius: 10px; text-decoration: none; color: var(--ink); }
+.tour-map-link:hover { background: var(--paper); color: var(--ink); }
+.tour-map-link .strong-sm { text-decoration: underline; text-underline-offset: 2px; }
+
+.wi-big.save { color: var(--save); } .wi-big.worse { color: var(--bad); }

@@ -108,8 +108,9 @@ items named), what you'd lose (with how often you use it) and new overlaps. Live
 add a product, remove one you hold, for the person on screen (`holdings`, `what_if_summary`). Nothing is written.
 The static copy shows "Run locally to try your own."
 
-Onboarding tour: three steps (every number has a path, Ask Ember why, try another person or a what-if), shown once
-per browser (`localStorage` `pg_tour_done`); "How it works" in the sidebar reopens it. Esc skips; focus stays in the
+Onboarding tour: four steps (every number has a path, Ask Ember why, try another person or a what-if, and a map of the
+sidebar by question), shown once per browser (`localStorage` `pg_tour_done`); "How it works" in the sidebar and, until
+the tour is finished, "New here? Take the 1-minute tour" on Home reopen it. Esc skips; focus stays in the
 card and returns to the page when it closes. Ember's tip bubble waits until the tour is closed.
 
 "Add to calendar" (Use it or lose it, Hawaii trip) downloads one `.ics` with every deadline the API returns: lapses

@@ -277,10 +277,15 @@ returns that session. Motion only when prefers-reduced-motion allows it.
 Demo person switcher (sidebar; a row under the links on narrow screens): Alex (default), Jordan, Taylor from
 `data/personas/`; kept for the session, linkable with `?person=`. Every read API call takes an optional `person`.
 Onboarding tour (Dec 7, replaces the first-run welcome): a modal card (max 560px, radius 24, dimmed backdrop), "Step n of
-3", Skip tour, progress dots, Back / Next, last "Start exploring". 1 "Every number has a path" (the person's top
+4", Skip tour, progress dots, Back / Next, last "Start exploring". 1 "Every number has a path" (the person's top
 paid-twice routes), 2 "Ask Ember why" (a sample Ember bubble from the same duplicate; Ember's gradient only there),
-3 "Try another person, or a what-if" (person chips + "What if…", which jumps to Home's What if…). Once per browser
-(localStorage `pg_tour_done`, in try/catch); sidebar "How it works" reopens it. Esc = skip, Tab stays in the card,
+3 "Try another person, or a what-if" (person chips + "What if…", which jumps to Home's What if…), 4 "Find your way"
+(Dec 9: the sidebar grouped by question: What do I do now? Home, Full plan · Where am I wasting money? Paid twice,
+Keep or cancel, Cancel ripple · What's about to lapse? Use it or lose it, the trip · See the connections: Your graph ·
+Add my own: Add a benefits guide; one line each, each a link). Once per browser (localStorage `pg_tour_done`: `1`
+when finished, `skipped` when closed early; until finished Home shows "New here? Take the 1-minute tour"). Every
+screen header carries the one question it answers (SCREENS `q`). First visit to Your graph and Cancel ripple: a
+dismissible "How to read it" line (localStorage `pg_hints_done`). In try/catch; sidebar "How it works" reopens it. Esc = skip, Tab stays in the card,
 focus returns to the page heading (or "How it works"). The nudge bubble and its 8 s wait until the tour closes.
 Add to calendar (Use it or lose it, trip): one .ics (RFC 5545, all-day events) of the API's lapses, resets,
 renewals and the trip, each naming its path and source; made in the browser, so it works on the static copy.
@@ -459,7 +464,12 @@ then discounts, then the rest beyond the cap (`dropped` counts them). `kind`: pe
 employer | library | subscription | service | protection | credit | stipend | discount.
 Layout (vanilla JS + SVG, no libraries; works on the static copy): fixed columns left to right, person → sources
 (cards, plans, memberships, employer, library, subscriptions) → what they give, grouped Services / Protections /
-Credits & stipends / Discounts, each group ordered by its sources' positions; curved edges; Route-style pills (buttons,
+Credits & stipends / Discounts (Dec 9 polish: crossing minimisation, `graphOrder` in web/app.js. The left layer is
+the sources plus one pass-through slot per service paid directly. Barycenter sweeps run both ways, at least 6 and
+until stable, then adjacent swaps, and the order with the fewest crossings wins. Items in a group with the same
+sources stay together. Every order of the groups is tried and the fewest-crossings one is drawn, headings kept.
+Source edges leave from one exit line past the widest source pill, and the right column sits 150px beyond it, so
+no edge runs under a pill. Alex, Show everything: 203 → 109 crossings; Taylor 34 → 15); curved edges; Route-style pills (buttons,
 keyboard focus). Highlights come from the same API results as the other screens, never recomputed: Paid twice
 (`duplicates.paid`: each keep route green, each paid route brick, both bold; the service says "paid twice", the paid
 source "paid $N/yr"), Use it or lose it (`expiring?days=30` items with an at-stake status: amber ring + "use by <date>"),
