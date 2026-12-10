@@ -1,9 +1,22 @@
 {
  "goal": "fewest_products",
  "drop": [],
- "kept_to_avoid_losing": [],
- "annual_cost_today": 1628.88,
- "annual_cost_after": 1628.88,
+ "kept_to_avoid_losing": [
+  {
+   "item": "aaa_plus",
+   "name": "AAA Plus",
+   "score": -149.99,
+   "why": "your only roadside coverage that pays; your cards only dispatch"
+  },
+  {
+   "item": "amex_platinum",
+   "name": "American Express Platinum Card",
+   "score": -114.05,
+   "why": "your only extended warranty coverage that pays. It's also your only purchase coverage that pays. It's also your only rental car coverage that pays"
+  }
+ ],
+ "annual_cost_today": 1728.87,
+ "annual_cost_after": 1728.87,
  "annual_saving": 0,
  "unpriced_items": []
 }

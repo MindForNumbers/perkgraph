@@ -119,6 +119,9 @@
      "rental_car": [
       "chase_sapphire_reserve"
      ],
+     "roadside": [
+      "chase_sapphire_reserve"
+     ],
      "travel": [
       "chase_sapphire_reserve"
      ]
@@ -263,6 +266,9 @@
      ],
      "rental_car": [
       "amex_platinum",
+      "chase_sapphire_reserve"
+     ],
+     "roadside": [
       "chase_sapphire_reserve"
      ],
      "travel": [

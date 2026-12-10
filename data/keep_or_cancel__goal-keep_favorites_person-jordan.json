@@ -35,6 +35,7 @@
     }
    ],
    "fee": 155.88,
+   "only_coverage": [],
    "verdict": "consider cancelling"
   },
   {
@@ -51,10 +52,23 @@
       "jordan",
       "first_tech_choice_rewards"
      ]
+    },
+    {
+     "points": 0.0,
+     "route": [
+      "jordan",
+      "first_tech_choice_rewards",
+      "first_tech_cell_phone",
+      "phone"
+     ],
+     "text": "Your only phone coverage that pays; no price in the data, so this can only add"
     }
    ],
    "fee": 0,
-   "verdict": "close call"
+   "only_coverage": [
+    "phone"
+   ],
+   "verdict": "not enough data"
   },
   {
    "item": "spotify_premium_student",
@@ -91,6 +105,7 @@
     }
    ],
    "fee": 83.88,
+   "only_coverage": [],
    "verdict": "keep"
   }
  ]

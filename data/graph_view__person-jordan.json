@@ -1,0 +1,194 @@
+{
+ "person": "jordan",
+ "nodes": [
+  {
+   "id": "jordan",
+   "label": "Person",
+   "name": "Jordan (demo persona)",
+   "kind": "person",
+   "held": true
+  },
+  {
+   "id": "disney_hulu_ads",
+   "label": "Bundle",
+   "name": "Disney+ and Hulu Bundle (With Ads)",
+   "kind": "subscription",
+   "held": true
+  },
+  {
+   "id": "first_tech_choice_rewards",
+   "label": "Product",
+   "name": "First Tech Choice Rewards World Mastercard",
+   "kind": "card",
+   "held": true
+  },
+  {
+   "id": "sjpl",
+   "label": "Provider",
+   "name": "San Jos\u00e9 Public Library",
+   "kind": "library",
+   "held": true
+  },
+  {
+   "id": "sjpl_card",
+   "label": "Product",
+   "name": "San Jos\u00e9 Public Library card",
+   "kind": "library",
+   "held": true
+  },
+  {
+   "id": "spotify_premium_student",
+   "label": "Bundle",
+   "name": "Spotify Premium Student (includes Hulu)",
+   "kind": "subscription",
+   "held": true
+  },
+  {
+   "id": "disney_plus_ads",
+   "label": "Service",
+   "name": "Disney+ (With Ads)",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "first_tech_cell_phone",
+   "label": "Protection",
+   "name": "Cell phone protection",
+   "kind": "protection",
+   "held": true
+  },
+  {
+   "id": "great_courses",
+   "label": "Service",
+   "name": "The Great Courses (via Libby)",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "hulu_ads",
+   "label": "Service",
+   "name": "Hulu (With Ads)",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "library_ebooks",
+   "label": "Service",
+   "name": "eBooks and audiobooks (Libby)",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "linkedin_learning",
+   "label": "Service",
+   "name": "LinkedIn Learning",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "oreilly_learning",
+   "label": "Service",
+   "name": "O'Reilly eBooks and videos",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "spotify_premium",
+   "label": "Service",
+   "name": "Spotify Premium",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "tutor_com",
+   "label": "Service",
+   "name": "Tutor.com",
+   "kind": "service",
+   "held": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "jordan",
+   "to": "disney_hulu_ads",
+   "type": "PAYS_FOR",
+   "cost": 155.88
+  },
+  {
+   "from": "jordan",
+   "to": "first_tech_choice_rewards",
+   "type": "HAS"
+  },
+  {
+   "from": "jordan",
+   "to": "sjpl",
+   "type": "MEMBER_OF"
+  },
+  {
+   "from": "jordan",
+   "to": "sjpl_card",
+   "type": "HAS"
+  },
+  {
+   "from": "jordan",
+   "to": "spotify_premium_student",
+   "type": "PAYS_FOR",
+   "cost": 83.88
+  },
+  {
+   "from": "disney_hulu_ads",
+   "to": "disney_plus_ads",
+   "type": "CONTAINS"
+  },
+  {
+   "from": "first_tech_choice_rewards",
+   "to": "first_tech_cell_phone",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "sjpl_card",
+   "to": "great_courses",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "disney_hulu_ads",
+   "to": "hulu_ads",
+   "type": "CONTAINS"
+  },
+  {
+   "from": "spotify_premium_student",
+   "to": "hulu_ads",
+   "type": "CONTAINS"
+  },
+  {
+   "from": "sjpl_card",
+   "to": "library_ebooks",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "sjpl_card",
+   "to": "linkedin_learning",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "sjpl_card",
+   "to": "oreilly_learning",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "spotify_premium_student",
+   "to": "spotify_premium",
+   "type": "CONTAINS"
+  },
+  {
+   "from": "sjpl_card",
+   "to": "tutor_com",
+   "type": "INCLUDES"
+  }
+ ],
+ "dropped": {
+  "not_held": 0,
+  "discounts": 0,
+  "over_cap": 0
+ }
+}

@@ -1,12 +1,13 @@
 {
  "ok": true,
- "proposal_id": "8490c659993a",
+ "proposal_id": "38576c2044d1",
  "preview": [
   "create Service 'Gym membership at partner gyms' (user_service_gym_membership_at_partner_gyms) from northwind_labs, category fitness (you said 'gym')"
  ],
  "warnings": [
   "item 1 (Service 'Gym membership at partner gyms'): category 'gym' mapped to existing category 'fitness'"
  ],
+ "new_categories": [],
  "writes": "nothing yet",
  "next": "ask the user each question first. Yes: call propose_perks again with that item's id set to existing_id and show the new preview. No: show this preview and confirm it after they say yes.",
  "questions": [

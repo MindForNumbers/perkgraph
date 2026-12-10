@@ -1,6 +1,54 @@
 {
- "count": 24,
+ "count": 28,
  "by_source": [
+  {
+   "from_id": "aaa_plus",
+   "from": "AAA Plus",
+   "perks": [
+    {
+     "kind": "Discount",
+     "id": "aaa_plus_hertz",
+     "name": "Hertz, up to 20% off the base rate",
+     "amount": null,
+     "period": null,
+     "category": "rental_car",
+     "source": "data/providers/aaa.yaml",
+     "route": [
+      "taylor",
+      "aaa_plus",
+      "aaa_plus_hertz"
+     ]
+    },
+    {
+     "kind": "Discount",
+     "id": "aaa_plus_hotels",
+     "name": "Hotels, up to 10% off rates",
+     "amount": null,
+     "period": null,
+     "category": "travel",
+     "source": "data/providers/aaa.yaml",
+     "route": [
+      "taylor",
+      "aaa_plus",
+      "aaa_plus_hotels"
+     ]
+    },
+    {
+     "kind": "Protection",
+     "id": "aaa_plus_roadside",
+     "name": "Roadside assistance",
+     "amount": null,
+     "period": null,
+     "category": "roadside",
+     "source": "data/providers/aaa.yaml",
+     "route": [
+      "taylor",
+      "aaa_plus",
+      "aaa_plus_roadside"
+     ]
+    }
+   ]
+  },
   {
    "from_id": "amex_platinum",
    "from": "American Express Platinum Card",
@@ -213,6 +261,20 @@
       "taylor",
       "amex_platinum",
       "amex_plat_purchase"
+     ]
+    },
+    {
+     "kind": "Protection",
+     "id": "amex_plat_roadside",
+     "name": "Roadside Assistance Hotline",
+     "amount": null,
+     "period": null,
+     "category": "roadside",
+     "source": "data/providers/amex-platinum.yaml",
+     "route": [
+      "taylor",
+      "amex_platinum",
+      "amex_plat_roadside"
      ]
     },
     {

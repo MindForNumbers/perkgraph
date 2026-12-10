@@ -53,6 +53,7 @@
     }
    ],
    "fee": 395,
+   "only_coverage": [],
    "verdict": "not enough data"
   },
   {
@@ -81,6 +82,39 @@
     }
    ],
    "fee": 119.88,
+   "only_coverage": [],
+   "verdict": "not enough data"
+  },
+  {
+   "item": "aaa_plus",
+   "name": "AAA Plus",
+   "owner": "aaa_plus",
+   "goal": "keep_favorites",
+   "score": -49.99,
+   "reasons": [
+    {
+     "points": -49.99,
+     "text": "\u2212$49.99: $99.99/yr fee, weighted \u00bd when keeping favorites",
+     "route": [
+      "taylor",
+      "aaa_plus"
+     ]
+    },
+    {
+     "points": 0.0,
+     "route": [
+      "taylor",
+      "aaa_plus",
+      "aaa_plus_roadside",
+      "roadside"
+     ],
+     "text": "Your only roadside coverage that pays (American Express Platinum Card only dispatches); no price in the data, so this can only add"
+    }
+   ],
+   "fee": 99.99,
+   "only_coverage": [
+    "roadside"
+   ],
    "verdict": "not enough data"
   },
   {
@@ -108,6 +142,7 @@
     }
    ],
    "fee": 219.0,
+   "only_coverage": [],
    "verdict": "keep"
   },
   {
@@ -246,12 +281,27 @@
      "points": 0.0,
      "route": [
       "taylor",
+      "amex_platinum",
+      "amex_plat_extended_warranty",
+      "extended_warranty"
+     ],
+     "text": "Your only extended warranty, purchase and rental car coverage that pays; no price in the data, so this can only add"
+    },
+    {
+     "points": 0.0,
+     "route": [
+      "taylor",
       "amex_platinum"
      ],
      "text": "Keep, plus perks with no price in the data (Centurion Lounges): they can only add to this"
     }
    ],
    "fee": 895,
+   "only_coverage": [
+    "extended_warranty",
+    "purchase",
+    "rental_car"
+   ],
    "verdict": "keep"
   }
  ]

@@ -1,10 +1,12 @@
 {
  "kind": "rental_car",
+ "answer": "covered by Chase Sapphire Reserve (primary, up to $75,000)",
  "covered": [
   {
    "held": true,
    "product": "chase_sapphire_reserve",
    "product_name": "Chase Sapphire Reserve",
+   "product_kind": "credit_card",
    "protection": "csr_rental_car",
    "name": "Auto rental collision damage waiver",
    "kind": "rental_car",
@@ -12,6 +14,10 @@
    "deductible": null,
    "max_claims_per_year": null,
    "coverage": "primary",
+   "tow_miles": null,
+   "calls_per_year": null,
+   "locksmith_limit": null,
+   "fuel_included": null,
    "conditions": null,
    "notes": null,
    "requires": "Decline the rental company's collision insurance and charge the entire rental cost to your card",
@@ -26,11 +32,13 @@
    "as_of": "2026-12-05"
   }
  ],
+ "dispatch_only": [],
  "not_held": [
   {
    "held": false,
    "product": "amex_platinum",
    "product_name": "American Express Platinum Card",
+   "product_kind": "credit_card",
    "protection": "amex_plat_car_rental",
    "name": "Car rental loss and damage insurance",
    "kind": "rental_car",
@@ -38,6 +46,10 @@
    "deductible": null,
    "max_claims_per_year": null,
    "coverage": "secondary",
+   "tow_miles": null,
+   "calls_per_year": null,
+   "locksmith_limit": null,
+   "fuel_included": null,
    "conditions": "No liability coverage; not available in Australia, Italy or New Zealand",
    "notes": null,
    "requires": "Reserve and pay for the entire rental with the card; decline the rental company's CDW",
@@ -54,6 +66,7 @@
    "held": false,
    "product": "boa_premium_rewards",
    "product_name": "Bank of America Premium Rewards",
+   "product_kind": "credit_card",
    "protection": "boa_pr_rental_car",
    "name": "Auto rental collision damage waiver",
    "kind": "rental_car",
@@ -61,6 +74,10 @@
    "deductible": null,
    "max_claims_per_year": null,
    "coverage": null,
+   "tow_miles": null,
+   "calls_per_year": null,
+   "locksmith_limit": null,
+   "fuel_included": null,
    "conditions": null,
    "notes": "Page lists Auto Rental Collision Damage Waiver without limits; see BofA's benefits guide.",
    "requires": "Pay for the rental with the card and decline the rental company's CDW",

@@ -25,6 +25,7 @@
     }
    ],
    "fee": 155.88,
+   "only_coverage": [],
    "verdict": "consider cancelling"
   },
   {
@@ -71,6 +72,7 @@
     }
    ],
    "fee": 144.0,
+   "only_coverage": [],
    "verdict": "consider cancelling"
   },
   {
@@ -98,6 +100,7 @@
     }
    ],
    "fee": 155.88,
+   "only_coverage": [],
    "verdict": "consider cancelling"
   },
   {
@@ -126,6 +129,7 @@
     }
    ],
    "fee": 65,
+   "only_coverage": [],
    "verdict": "not enough data"
   },
   {
@@ -163,6 +167,7 @@
     }
    ],
    "fee": 98,
+   "only_coverage": [],
    "verdict": "close call"
   },
   {
@@ -218,6 +223,7 @@
     }
    ],
    "fee": 204.0,
+   "only_coverage": [],
    "verdict": "close call"
   },
   {
@@ -273,6 +279,7 @@
     }
    ],
    "fee": 139,
+   "only_coverage": [],
    "verdict": "not enough data"
   },
   {
@@ -300,6 +307,7 @@
     }
    ],
    "fee": 239.88,
+   "only_coverage": [],
    "verdict": "keep"
   },
   {
@@ -327,6 +335,7 @@
     }
    ],
    "fee": 540.0,
+   "only_coverage": [],
    "verdict": "keep"
   },
   {
@@ -451,9 +460,26 @@
       "chase_sapphire_reserve",
       "csr_the_edit_credit"
      ]
+    },
+    {
+     "points": 0.0,
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_extended_warranty",
+      "extended_warranty"
+     ],
+     "text": "Your only extended warranty, purchase, rental car, roadside and travel coverage that pays; no price in the data, so this can only add"
     }
    ],
    "fee": 795,
+   "only_coverage": [
+    "extended_warranty",
+    "purchase",
+    "rental_car",
+    "roadside",
+    "travel"
+   ],
    "verdict": "keep"
   }
  ]

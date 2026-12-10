@@ -139,6 +139,7 @@
    "name": "YouTube Premium Family",
    "source": "data/providers/streaming-direct.yaml",
    "source_url": "https://www.macrumors.com/2026/04/10/youtube-premium-price-increase/",
+   "third_party": true,
    "label": "Bundle"
   },
   "verizon_netflix_hbo_max_ads": {
@@ -152,7 +153,19 @@
   "travel": {
    "id": "travel",
    "name": "travel",
-   "source": "data/providers/amex-platinum.yaml",
+   "source": "data/providers/aaa.yaml",
+   "label": "Category"
+  },
+  "rental_car": {
+   "id": "rental_car",
+   "name": "rental car",
+   "source": "data/providers/aaa.yaml",
+   "label": "Category"
+  },
+  "roadside": {
+   "id": "roadside",
+   "name": "roadside",
+   "source": "data/providers/aaa.yaml",
    "label": "Category"
   },
   "streaming": {
@@ -182,12 +195,6 @@
   "phone": {
    "id": "phone",
    "name": "phone",
-   "source": "data/providers/amex-platinum.yaml",
-   "label": "Category"
-  },
-  "rental_car": {
-   "id": "rental_car",
-   "name": "rental car",
    "source": "data/providers/amex-platinum.yaml",
    "label": "Category"
   },
@@ -285,12 +292,6 @@
    "id": "fuel",
    "name": "fuel",
    "source": "data/providers/memberships.yaml",
-   "label": "Category"
-  },
-  "auto": {
-   "id": "auto",
-   "name": "auto",
-   "source": "data/providers/other-cards.yaml",
    "label": "Category"
   },
   "reading": {
@@ -585,6 +586,60 @@
    "source_url": "https://www.capitalone.com/credit-cards/venture-x/",
    "label": "Credit"
   },
+  "aaa_classic_hotels": {
+   "as_of": "2026-12-08",
+   "id": "aaa_classic_hotels",
+   "name": "Hotels, up to 10% off rates",
+   "pct": 10,
+   "source": "data/providers/aaa.yaml",
+   "source_url": "https://mwg.aaa.com/membership",
+   "label": "Discount"
+  },
+  "aaa_classic_hertz": {
+   "as_of": "2026-12-08",
+   "id": "aaa_classic_hertz",
+   "name": "Hertz, up to 20% off the base rate",
+   "pct": 20,
+   "source": "data/providers/aaa.yaml",
+   "source_url": "https://mwg.aaa.com/membership",
+   "label": "Discount"
+  },
+  "aaa_plus_hotels": {
+   "as_of": "2026-12-08",
+   "id": "aaa_plus_hotels",
+   "name": "Hotels, up to 10% off rates",
+   "pct": 10,
+   "source": "data/providers/aaa.yaml",
+   "source_url": "https://mwg.aaa.com/membership",
+   "label": "Discount"
+  },
+  "aaa_plus_hertz": {
+   "as_of": "2026-12-08",
+   "id": "aaa_plus_hertz",
+   "name": "Hertz, up to 20% off the base rate",
+   "pct": 20,
+   "source": "data/providers/aaa.yaml",
+   "source_url": "https://mwg.aaa.com/membership",
+   "label": "Discount"
+  },
+  "aaa_premier_hotels": {
+   "as_of": "2026-12-08",
+   "id": "aaa_premier_hotels",
+   "name": "Hotels, up to 10% off rates",
+   "pct": 10,
+   "source": "data/providers/aaa.yaml",
+   "source_url": "https://mwg.aaa.com/membership",
+   "label": "Discount"
+  },
+  "aaa_premier_hertz": {
+   "as_of": "2026-12-08",
+   "id": "aaa_premier_hertz",
+   "name": "Hertz, up to 20% off the base rate",
+   "pct": 20,
+   "source": "data/providers/aaa.yaml",
+   "source_url": "https://mwg.aaa.com/membership",
+   "label": "Discount"
+  },
   "csr_apple_one_discount": {
    "amount_monthly": 8.0,
    "as_of": "2026-12-05",
@@ -704,6 +759,39 @@
    "source": "data/personas/taylor.yaml",
    "synthetic": true,
    "label": "Person"
+  },
+  "aaa_classic": {
+   "annual_fee": 64.99,
+   "as_of": "2026-12-08",
+   "id": "aaa_classic",
+   "kind": "membership",
+   "name": "AAA Classic",
+   "notes": "AAA Mountain West Group price; prices vary by club and ZIP. Additional household member $44.99/yr.",
+   "source": "data/providers/aaa.yaml",
+   "source_url": "https://mwg.aaa.com/membership/compare-aaa-plans-v2",
+   "label": "Product"
+  },
+  "aaa_plus": {
+   "annual_fee": 99.99,
+   "as_of": "2026-12-08",
+   "id": "aaa_plus",
+   "kind": "membership",
+   "name": "AAA Plus",
+   "notes": "AAA Mountain West Group price; prices vary by club and ZIP. Additional household member $64.99/yr.",
+   "source": "data/providers/aaa.yaml",
+   "source_url": "https://mwg.aaa.com/membership/compare-aaa-plans-v2",
+   "label": "Product"
+  },
+  "aaa_premier": {
+   "annual_fee": 124.99,
+   "as_of": "2026-12-08",
+   "id": "aaa_premier",
+   "kind": "membership",
+   "name": "AAA Premier",
+   "notes": "AAA Mountain West Group price; prices vary by club and ZIP. Additional household member $84.99/yr.",
+   "source": "data/providers/aaa.yaml",
+   "source_url": "https://mwg.aaa.com/membership/compare-aaa-plans-v2",
+   "label": "Product"
   },
   "amex_platinum": {
    "annual_fee": 895,
@@ -859,6 +947,54 @@
    "source": "data/providers/verizon.yaml",
    "label": "Product"
   },
+  "aaa_classic_roadside": {
+   "as_of": "2026-12-08",
+   "calls_per_year": 4,
+   "conditions": "Tow up to 5 miles or to the nearest AAA Approved Auto Repair facility (extra miles cost extra); 4 service calls a year; car lockout up to $50 locksmith reimbursement; fuel delivery, you pay for the fuel",
+   "coverage": "covered",
+   "fuel_included": false,
+   "id": "aaa_classic_roadside",
+   "kind": "roadside",
+   "locksmith_limit": 50,
+   "name": "Roadside assistance",
+   "notes": "Covers the member in any eligible vehicle, a friend's car or a rental, as driver or passenger; the member must be present.",
+   "source": "data/providers/aaa.yaml",
+   "source_url": "https://mwg.aaa.com/membership/aaa-classic",
+   "tow_miles": 5,
+   "label": "Protection"
+  },
+  "aaa_plus_roadside": {
+   "as_of": "2026-12-08",
+   "calls_per_year": 4,
+   "conditions": "Tow up to 100 miles (extra miles cost extra); 4 service calls a year; car lockout up to $100 locksmith reimbursement; fuel delivery with fuel included",
+   "coverage": "covered",
+   "fuel_included": true,
+   "id": "aaa_plus_roadside",
+   "kind": "roadside",
+   "locksmith_limit": 100,
+   "name": "Roadside assistance",
+   "notes": "Covers the member in any eligible vehicle, a friend's car or a rental, as driver or passenger; the member must be present.",
+   "source": "data/providers/aaa.yaml",
+   "source_url": "https://mwg.aaa.com/membership/aaa-plus",
+   "tow_miles": 100,
+   "label": "Protection"
+  },
+  "aaa_premier_roadside": {
+   "as_of": "2026-12-08",
+   "calls_per_year": 4,
+   "conditions": "One 200-mile tow a year, up to 100 miles for the other calls; 4 service calls a year; car and home lockout up to $150 locksmith reimbursement; fuel delivery with fuel included",
+   "coverage": "covered",
+   "fuel_included": true,
+   "id": "aaa_premier_roadside",
+   "kind": "roadside",
+   "locksmith_limit": 150,
+   "name": "Roadside assistance",
+   "notes": "Covers the member in any eligible vehicle, a friend's car or a rental, as driver or passenger; the member must be present.",
+   "source": "data/providers/aaa.yaml",
+   "source_url": "https://mwg.aaa.com/membership/aaa-premier",
+   "tow_miles": 200,
+   "label": "Protection"
+  },
   "amex_plat_cell_phone": {
    "as_of": "2026-10-27",
    "deductible": 50,
@@ -900,6 +1036,18 @@
    "name": "Extended warranty",
    "source": "data/providers/amex-platinum.yaml",
    "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+   "label": "Protection"
+  },
+  "amex_plat_roadside": {
+   "as_of": "2026-12-08",
+   "conditions": "24-hour dispatch for towing, winching, jump starts, up to 2 gallons of fuel, lockout and flat tires, at no extra charge for the call, but all costs of the services are the Card Member's; rental vehicles are not covered",
+   "coverage": "dispatch_only",
+   "id": "amex_plat_roadside",
+   "kind": "roadside",
+   "name": "Roadside Assistance Hotline",
+   "notes": "From Amex's Roadside Assistance Hotline terms for Card Members; the Platinum product page itself does not list roadside.",
+   "source": "data/providers/amex-platinum.yaml",
+   "source_url": "https://www.americanexpress.com/content/dam/amex/us/credit-cards/features-benefits/policies/pdf/Roadside-Assistance-Hotline-TCs.pdf",
    "label": "Protection"
   },
   "csr_rental_car": {
@@ -945,6 +1093,7 @@
    "notes": "Third-party source (LendingTree), not Chase's page; confirm in the Guide to Benefits.",
    "source": "data/providers/chase-sapphire-reserve.yaml",
    "source_url": "https://www.lendingtree.com/credit-cards/guides/chase-sapphire-reserve-travel-insurance-benefits",
+   "third_party": true,
    "label": "Protection"
   },
   "csr_extended_warranty": {
@@ -956,6 +1105,20 @@
    "notes": "Third-party source (The Motley Fool), not Chase's page; confirm in the Guide to Benefits.",
    "source": "data/providers/chase-sapphire-reserve.yaml",
    "source_url": "https://fool.com/the-ascent/credit-cards/articles/3-little-known-perks-of-the-chase-sapphire-reserve",
+   "third_party": true,
+   "label": "Protection"
+  },
+  "csr_roadside": {
+   "as_of": "2026-12-08",
+   "calls_per_year": 4,
+   "conditions": "Tow, battery assistance, tire change, locksmith or gas; covered up to $50 per incident, 4 times a year",
+   "coverage": "covered",
+   "id": "csr_roadside",
+   "kind": "roadside",
+   "limit": 50,
+   "name": "Roadside assistance",
+   "source": "data/providers/chase-sapphire-reserve.yaml",
+   "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
    "label": "Protection"
   },
   "venture_x_cell_phone": {
@@ -977,6 +1140,7 @@
    "notes": "From CNBC Select's review; confirm in First Tech's Mastercard benefits guide.",
    "source": "data/providers/other-cards.yaml",
    "source_url": "https://www.cnbc.com/select/choice-rewards-world-mastercard-review-2025/",
+   "third_party": true,
    "label": "Protection"
   },
   "boa_pr_rental_car": {
@@ -1008,6 +1172,25 @@
    "source": "data/providers/other-cards.yaml",
    "source_url": "https://www.bankofamerica.com/credit-cards/products/premium-rewards-credit-card/",
    "label": "Protection"
+  },
+  "boa_pr_roadside": {
+   "as_of": "2026-12-08",
+   "conditions": "24/7 referral dispatch for emergency roadside assistance, towing and locksmith services",
+   "coverage": "dispatch_only",
+   "id": "boa_pr_roadside",
+   "kind": "roadside",
+   "name": "Roadside Dispatch",
+   "notes": "Bank of America's page describes a referral dispatch network and names no amount covered (details come with account materials): treated as dispatch only, you pay the provider.",
+   "source": "data/providers/other-cards.yaml",
+   "source_url": "https://www.bankofamerica.com/credit-cards/premium-benefits/",
+   "label": "Protection"
+  },
+  "aaa": {
+   "id": "aaa",
+   "kind": "membership",
+   "name": "AAA (Mountain West Group)",
+   "source": "data/providers/aaa.yaml",
+   "label": "Provider"
   },
   "amex": {
    "id": "amex",
@@ -1355,6 +1538,7 @@
    "retail_monthly": 8.99,
    "source": "data/providers/memberships.yaml",
    "source_url": "https://www.dealnews.com/features/streaming/prime-video/",
+   "third_party": true,
    "label": "Service"
   },
   "prime_video_ultra": {
@@ -1400,6 +1584,7 @@
    "retail_monthly": 8.99,
    "source": "data/providers/streaming-direct.yaml",
    "source_url": "https://9to5mac.com/2025/11/11/paramount-announces-price-increases-for-every-streaming-plan/",
+   "third_party": true,
    "label": "Service"
   },
   "walmart_free_delivery": {
@@ -1435,12 +1620,6 @@
   "hertz_gold_plus_status": {
    "id": "hertz_gold_plus_status",
    "name": "Hertz Gold Plus Rewards upgraded status",
-   "source": "data/providers/other-cards.yaml",
-   "label": "Service"
-  },
-  "roadside_dispatch": {
-   "id": "roadside_dispatch",
-   "name": "24/7 Roadside Dispatch",
    "source": "data/providers/other-cards.yaml",
    "label": "Service"
   },
@@ -1517,6 +1696,7 @@
    "retail_monthly": 15.99,
    "source": "data/providers/streaming-direct.yaml",
    "source_url": "https://www.macrumors.com/2026/04/10/youtube-premium-price-increase/",
+   "third_party": true,
    "label": "Service"
   },
   "youtube_music_premium": {
@@ -1527,6 +1707,7 @@
    "retail_monthly": 11.99,
    "source": "data/providers/streaming-direct.yaml",
    "source_url": "https://9to5google.com/2026/04/10/youtube-premium-us-price-hike/",
+   "third_party": true,
    "label": "Service"
   },
   "peacock_premium_plus": {
@@ -1547,6 +1728,7 @@
    "retail_monthly": 13.99,
    "source": "data/providers/streaming-direct.yaml",
    "source_url": "https://9to5mac.com/2025/11/11/paramount-announces-price-increases-for-every-streaming-plan/",
+   "third_party": true,
    "label": "Service"
   },
   "hbo_max_premium": {

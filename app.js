@@ -62,6 +62,9 @@ function savePerson(id) {
 }
 async function loadPeople() {
   if (PEOPLE.length) return;
+  if (!STATIC) {                              // the static copy has data/meta.json (make serve never serves data/): skip the API
+    try { if ((await fetch('data/meta.json')).ok) goStatic(); } catch { /* no file: live */ }
+  }
   PEOPLE = (await api('people')).people;
   DEFAULT_PERSON = (PEOPLE.find((p) => p.is_me) || PEOPLE[0] || { id: 'alex' }).id;
   const ids = PEOPLE.map((p) => p.id);
@@ -155,6 +158,7 @@ function fullText(x) {
 }
 const me = () => (N[PERSON] && N[PERSON].label === 'Person' ? N[PERSON] : { id: PERSON, name: PERSON });
 
+const THIRD_PARTY = ' (third-party source)';   // data marks third_party: true where the page isn't the provider's own
 /* Source line for the nodes on a route: each distinct source_url with its as_of; synthetic nodes without a URL say so.
    Something you pay for as an add-on through a product (Apple One via Verizon) is priced by that ADD_ON edge, so it
    cites the add-on's source_url/as_of instead of its own page. */
@@ -165,7 +169,7 @@ function sources(ids) {
     if (a && a.source_url) {
       if (!seen.has(a.source_url)) seen.set(a.source_url, { url: a.source_url, as_of: a.as_of, name: `${fullName(id)} add-on via ${fullName(a.product)}` });
     } else if (n.source_url) {
-      if (!seen.has(n.source_url)) seen.set(n.source_url, { url: n.source_url, as_of: n.as_of, name: fullName(id) });
+      if (!seen.has(n.source_url)) seen.set(n.source_url, { url: n.source_url, as_of: n.as_of, name: fullName(id), third_party: !!n.third_party });
     } else if (n.synthetic && n.label === 'Provider') notes.add(`${nm(id)} plan (synthetic)`);
     else if (String(n.source || '').startsWith('data/personas/') && n.label !== 'Person' && n.label !== 'LifeEvent') notes.add('your own entry (demo persona)');
   }
@@ -176,6 +180,7 @@ function sourceLine(ids, { prefix = 'Source: ', extra } = {}) {
   const parts = [];
   for (const l of links) {
     parts.push(h('a', { href: l.url, rel: 'noopener', target: '_blank' }, host(l.url)));
+    if (l.third_party) parts.push(THIRD_PARTY);
     parts.push(` (${l.name}${l.as_of ? ', as of ' + day(l.as_of, { year: true }) : ''})`, ' · ');
   }
   for (const t of notes) parts.push(t, ' · ');
@@ -183,13 +188,17 @@ function sourceLine(ids, { prefix = 'Source: ', extra } = {}) {
   parts.pop();
   return parts.length ? h('p', { class: 'fine src' }, prefix, parts) : null;
 }
-const asOfOf = (id) => (ADD[id] && ADD[id].as_of) || node(id).as_of;     // an add-on's date is its ADD_ON edge's
-function asOfRange(ids) { return asOfSpan(ids.map(asOfOf)); }
-function asOfSpan(dates) {
-  const ds = [...new Set(dates.filter(Boolean))].sort();
+function asOfSpan(dates) {                     // "Oct 27 – Dec 8, 2026"; the first year only when the years differ
+  const ds = [...new Set(dates.filter(Boolean).map((d) => String(d).slice(0, 10)))].sort();
   if (!ds.length) return '';
-  return ds.length === 1 || ds[0] === ds[ds.length - 1] ? day(ds[0], { year: true })
-    : `${day(ds[0], { year: true })} to ${day(ds[ds.length - 1], { year: true })}`;
+  const a = ds[0], b = ds[ds.length - 1];
+  if (a === b) return day(a, { year: true });
+  return `${day(a, { year: a.slice(0, 4) !== b.slice(0, 4) })} – ${day(b, { year: true })}`;
+}
+/* The one price-date phrase (Full plan lede, sidebar): every as_of in the graph, earliest to latest. */
+function pricesRead() {
+  const span = asOfSpan([...Object.values(N).map((n) => n.as_of), ...Object.values(ADD).map((a) => a.as_of)]);
+  return span ? `Prices read ${span}` : '';
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -272,6 +281,7 @@ const ROUTE_WORD = { keep: 'keep', paid: 'paid', cut: 'would be cut', due: 'dead
 const SCREENS = [
   { hash: '#/', key: 'home', label: 'Home', title: 'Home' },
   { hash: '#/plan', key: 'summary', label: 'Full plan', title: 'Full plan' },
+  { hash: '#/graph', key: 'graph', label: 'Your graph', title: 'Your graph' },
   { hash: '#/duplicates', key: 'duplicates', label: 'Paid twice', title: 'Paid twice' },
   { hash: '#/use-it', key: 'useit', label: 'Use it or lose it', title: 'Use it or lose it' },
   { hash: '#/keep-or-cancel', key: 'keep', label: 'Keep or cancel', title: 'Keep or cancel' },
@@ -306,8 +316,8 @@ async function loadNav() {
   sel.replaceChildren(...PEOPLE.map((p) => h('option', { value: p.id, selected: p.id === PERSON }, shortName(p.name))));
   $('#persona-role').textContent = `${who.role ? who.role + ' · ' : ''}synthetic demo persona`;
   sel.onchange = () => setPerson(sel.value);
-  const latest = Object.values(N).map((n) => n.as_of).filter(Boolean).sort().pop();
-  $('#persona-note').textContent = `${latest ? 'Prices as of ' + day(latest, { year: true }) + '. ' : ''}One private file: graph.rl. Informational, not financial advice.`;
+  const read = pricesRead();
+  $('#persona-note').textContent = `${read ? read + '. ' : ''}One private file: graph.rl. Informational, not financial advice.`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -315,6 +325,110 @@ async function loadNav() {
 // result the screen shows, with the path behind it and the tool that produced it. ask = {q, a: [text], tool,
 // target, routes: [{kind, label, via, target?}], follow: [{label, ask}]}.
 let emberTrigger = null;
+let EMBER = null;                             // {llm, model} from /api/ember_status; {llm: false} on the static copy
+async function loadEmberStatus() {
+  if (EMBER) return;
+  if (STATIC) { EMBER = { llm: false }; return; }
+  try {
+    const r = await fetch('api/ember_status', { headers: { Accept: 'application/json' } });
+    EMBER = r.ok && !isMissingApi(r) ? await r.json() : { llm: false };
+  } catch { EMBER = { llm: false }; }
+}
+/* The conversation a typed follow-up continues: the instant answer on screen (question, answer, path), as text. */
+function emberHistory(ask, who) {
+  const out = [];
+  if (ask.q) out.push({ role: 'user', content: ask.q });
+  const paths = (ask.routes || []).map((r) => `Path${r.label ? ' (' + r.label + ')' : ''}: ${[who, ...r.via, r.target || ask.target].map(fullText).join(' -> ')}`);
+  const a = [...ask.a.filter(Boolean), ...paths, ask.tool ? `(from ${ask.tool} on graph.rl)` : ''].filter(Boolean).join('\n');
+  if (a) out.push({ role: 'assistant', content: a });
+  return out;
+}
+/* A model's answer as DOM nodes, never innerHTML. Only three things are read as markdown: blank-line paragraphs,
+   **bold**, and lines starting with "- " (a bullet list). Everything else, links and headings included, stays text. */
+function inlineBold(t) {
+  const parts = String(t).split(/\*\*(?=\S)([^*]+?)\*\*/);   // odd parts were inside **…**
+  return parts.map((x, i) => (i % 2 ? h('strong', null, x) : x)).filter((x) => x !== '');
+}
+function mdLite(text) {
+  const out = [];
+  for (const block of String(text ?? '').split(/\n\s*\n/)) {
+    let lines = [], items = [];
+    const flush = () => {
+      if (lines.length) out.push(h('p', null, inlineBold(lines.join(' '))));
+      if (items.length) out.push(h('ul', { class: 'md-list' }, items.map((x) => h('li', null, inlineBold(x)))));
+      lines = []; items = [];
+    };
+    for (const raw of block.split('\n')) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (line.startsWith('- ')) { if (lines.length) flush(); items.push(line.slice(2).trim()); }
+      else { if (items.length) flush(); lines.push(line); }
+    }
+    flush();
+  }
+  return out;
+}
+/* Sources under a chat answer: one entry per domain, labeled by the first thing cited there, with its date span;
+   the first 4, then "and N more", which shows the rest. */
+function chatSources(ids) {
+  const { links, notes } = sources(ids);
+  const byHost = new Map();
+  for (const l of links) {
+    const k = host(l.url), e = byHost.get(k) || byHost.set(k, { url: l.url, label: shortName(l.name), dates: [] }).get(k);
+    e.dates.push(l.as_of);
+    e.third_party = e.third_party || l.third_party;
+  }
+  const entry = ([k, e]) => [h('a', { href: e.url, rel: 'noopener', target: '_blank' }, k), e.third_party ? THIRD_PARTY : '',
+    ` (${e.label}${asOfSpan(e.dates) ? ', ' + asOfSpan(e.dates) : ''})`];
+  const all = [...[...byHost].map(entry), ...notes];
+  if (!all.length) return null;
+  const join = (xs) => xs.flatMap((x, i) => (i ? [' · ', x] : [x])).flat();      // nodes and strings, one level
+  const line = h('p', { class: 'fine src' }, 'Sources: ', join(all.slice(0, 4)));
+  if (all.length > 4) {
+    const more = h('button', { type: 'button', class: 'more-btn' }, `and ${all.length - 4} more`);
+    more.onclick = () => more.replaceWith(...join(['', ...all.slice(4)]));
+    line.append(' ', more);
+  }
+  return line;
+}
+function emberChat(ask, who, input) {
+  const history = emberHistory(ask, who);
+  const thread = h('div', { class: 'stack-md ember-thread', 'aria-live': 'polite' });
+  const send = h('button', { type: 'button', class: 'btn' }, 'Send');
+  let busy = false;
+  const scrollDown = () => { const sc = thread.closest('.ember-scroll'); if (sc) sc.scrollTop = sc.scrollHeight; };
+  async function go() {
+    if (busy) return;
+    const text = (input.value.trim() || input.placeholder).slice(0, 2000);
+    busy = true; send.disabled = true; input.value = '';
+    const turn = { role: 'user', content: text };
+    history.push(turn);
+    const wait = h('div', { class: 'ember-say' }, h('span', { class: 'orb-xs', 'aria-hidden': 'true' }),
+      h('div', { class: 'bubble-ember loading-bubble' }, h('p', null, 'Ember is checking your graph…')));
+    thread.append(h('div', { class: 'you-say' }, text), wait);
+    scrollDown();
+    try {
+      const out = await post('ember_chat', { person: PERSON, messages: history.slice(-10) });
+      history.push({ role: 'assistant', content: out.answer });
+      const names = [...new Set(out.tools_called.map((t) => t.name))];
+      wait.replaceWith(h('div', { class: 'stack-xs' },
+        h('div', { class: 'ember-say' }, h('span', { class: 'orb-xs', 'aria-hidden': 'true' }),
+          h('div', { class: 'bubble-ember stack-sm md' }, mdLite(out.answer))),
+        h('div', { class: 'indent stack-xs' },
+          h('p', { class: 'mono fine' }, names.length ? `Called ${names.map((n) => n + '()').join(', ')} on graph.rl` : 'No tool called: nothing new read from graph.rl'),
+          out.ids && out.ids.length ? chatSources(out.ids) : null)));
+    } catch (e) {
+      history.splice(history.indexOf(turn), 1);
+      wait.replaceWith(h('div', { class: 'ember-say' }, h('span', { class: 'orb-xs', 'aria-hidden': 'true' }),
+        h('div', { class: 'bubble-ember' }, h('p', null, e.message || "Ember couldn't reach the model."))));
+    }
+    busy = false; send.disabled = false; input.focus();
+    scrollDown();
+  }
+  send.onclick = go;
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); } });
+  return { thread, send };
+}
 function askBtn(label, makeAsk) {
   return h('button', { type: 'button', class: 'ask', onclick: (ev) => openEmber(makeAsk(), ev.currentTarget) },
     h('span', { class: 'dot', 'aria-hidden': 'true' }), label);
@@ -325,10 +439,12 @@ function openEmber(ask, trigger) {
   const who = shortName(me().name);
   const input = h('input', { id: 'ember-ask', type: 'text', class: 'ember-input', placeholder: PERSON === 'alex' ? 'What if I cancel Walmart+ too?' : 'What should I cancel first?' });
   const copied = h('p', { class: 'fine', 'aria-live': 'polite' });
+  const live = EMBER && EMBER.llm ? emberChat(ask, who, input) : null;
   slot.replaceChildren(h('aside', { class: 'ember', 'aria-labelledby': 'ember-title' },
     h('div', { class: 'ember-head' }, h('span', { class: 'orb-sm', 'aria-hidden': 'true' }),
       h('div', { class: 'ember-titles' }, h('h2', { id: 'ember-title', class: 'ember-name', tabindex: '-1' }, 'Ember'), h('span', { class: 'fine' }, 'Answers only from your graph')),
       h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close Ember', onclick: closeEmber }, '✕')),
+    h('div', { class: 'ember-scroll' },
     ask.q ? h('div', { class: 'you-say' }, ask.q) : null,
     h('div', { class: 'ember-say' }, h('span', { class: 'orb-xs', 'aria-hidden': 'true' }),
       h('div', { class: 'bubble-ember stack-sm' }, ask.a.filter(Boolean).map((p) => h('p', null, p)))),
@@ -343,14 +459,21 @@ function openEmber(ask, trigger) {
       h('p', { class: 'mono fine' }, `Called ${ask.tool} on graph.rl`)) : null,
     ask.follow && ask.follow.length ? h('div', { class: 'stack-sm' }, h('span', { class: 'label sm' }, 'Ask next'),
       ask.follow.map((f) => h('button', { type: 'button', class: 'follow', onclick: () => openEmber(f.ask()) }, f.label))) : null,
+    live ? live.thread : null),
     h('div', { class: 'ember-foot' },
       h('label', { for: 'ember-ask', class: 'strong-sm' }, 'Ask a follow-up'),
-      h('p', { class: 'fine' }, "This page doesn't call a model. Ask Ember in Claude Code (the PerkGraph MCP server): it answers from the same tools on graph.rl."),
-      h('div', { class: 'ember-row' }, input, h('button', { type: 'button', class: 'btn', onclick: async () => {
-        const text = input.value.trim() || input.placeholder;
-        try { await navigator.clipboard.writeText(text); copied.textContent = 'Copied. Paste it to Ember in Claude Code.'; }
-        catch { copied.textContent = `Copy this into Claude Code: ${text}`; }
-      } }, 'Copy for Claude Code')), copied,
+      live ? [
+        h('p', { class: 'fine' }, `Ember answers with ${EMBER.model} (Anthropic), using only read-only tools on graph.rl. Your question and the tool results are sent to Anthropic.`),
+        h('div', { class: 'ember-row' }, input, live.send),
+      ] : [
+        h('p', { class: 'fine' }, "This page doesn't call a model. Ask Ember in Claude Code (the PerkGraph MCP server): it answers from the same tools on graph.rl."),
+        h('div', { class: 'ember-row' }, input, h('button', { type: 'button', class: 'btn', onclick: async () => {
+          const text = input.value.trim() || input.placeholder;
+          try { await navigator.clipboard.writeText(text); copied.textContent = 'Copied. Paste it to Ember in Claude Code.'; }
+          catch { copied.textContent = `Copy this into Claude Code: ${text}`; }
+        } }, 'Copy for Claude Code')), copied,
+        h('p', { class: 'fine' }, 'Run make serve with ANTHROPIC_API_KEY set to chat with Ember here.'),
+      ],
       h('p', { class: 'fine' }, 'Ember reads your graph and never changes it without asking. Informational, not financial advice.'))));
   slot.hidden = false;
   document.body.classList.add('ember-open');
@@ -372,6 +495,19 @@ function head(eyebrow, title, ...rest) {
   return h('header', { class: 'screen-head' }, h('div', { class: 'eyebrow' }, eyebrow), title, ...rest);
 }
 const big = (v, unit) => h('span', { class: 'big-num' }, v, unit ? h('span', { class: 'unit' }, unit) : null);
+
+/* The paid route in a duplicate answer: an add-on billed through a product, or a direct subscription (PAYS_FOR with
+   no via_product), named only when it isn't the service itself ("as a direct subscription at $155.88/yr"). */
+function paidRouteText(g, { round = false } = {}) {
+  const r = g.redundant, cost = `${money(r.annual_cost, { round })}/yr`;
+  if (r.via_product) return `through ${nm(g.item)} at ${cost}, billed through ${nm(r.via_product)}${ADD[g.item] ? ` as a ${money(ADD[g.item].monthly_price)}/mo add-on` : ''}`;
+  const isService = (N[g.item] || {}).label === 'Service' || g.services.some((d) => d.id === g.item);
+  return `as a direct subscription${isService ? '' : ` to ${nm(g.item)}`} at ${cost}`;
+}
+/* best_setup's "why" for a route it keeps, as a clause: "it's the last remaining route to …" or "you use … and …". */
+const keepWhy = (why) => (/^last remaining route/.test(why) ? `it's the ${plain(why)}` : plain(why));
+/* "Keep Walmart+: it's the last remaining route to …" / "Keep AAA Plus. It's your only roadside coverage that pays; …" */
+const keepLine = (name, why, tail = '') => (/^your only /.test(why) ? `Keep ${name}. It's ${plain(why)}${tail}.` : `Keep ${name}: ${keepWhy(why)}${tail}.`);
 
 /* Group duplicates by the paid route you'd drop: one entry per redundant item. */
 function dupGroups(dup) {
@@ -418,19 +554,10 @@ screens.home = async () => {
   const g = dupGroups(dup).sort((a, b) => b.waste - a.waste)[0];
   if (g) {
     const r = g.redundant;
-    const { routes, target } = dupRoutes(g, {
-      keepLabel: (k) => k.annual_cost ? `KEEP · ${money(k.annual_cost)}/YR` : `KEEP · INCLUDED WITH ${nm(k.item).toUpperCase()}`,
-      cutLabel: () => `PAID · ${money(r.annual_cost / 12)}/MO` });
-    routes[routes.length - 1].kind = 'paid';
-    const keeps = [...new Map(g.keep.map((k) => [k.item, k])).values()];
-    const svc = listText(g.services.map((d) => shortName(d.name)));
-    const cardIds = [g.item, ...keeps.map((k) => k.item), ...(r.via_product ? [r.via_product] : [])];
-    ids.push(...cardIds);
+    const d = dupAsk(g);
+    ids.push(...d.ids);
     idea = ideaCard('The same thing, two ways', `That second route costs ${money(r.annual_cost, { round: true })}/yr`,
-      renderRoute(routes, target), sourceLine(cardIds),
-      askBtn('Ask Ember why', () => ({ q: `Why do I get ${svc} two ways?`, tool: 'duplicates()', target, routes,
-        a: [`You get ${svc} ${numberWord(keeps.length + 1)} ways: ${listText(keeps.map((k) => k.annual_cost ? `via ${nm(k.item)} (${money(k.annual_cost)}/yr)` : `included with ${nm(k.item)}`))}, and again through ${nm(g.item)} at ${money(r.annual_cost)}/yr${r.via_product ? `, billed through ${nm(r.via_product)}` : ''}. That's ${money(g.waste)}/yr paid twice.`,
-          'Paid twice shows every overlap; Cancel ripple shows what dropping it would lose.'] })));
+      renderRoute(d.routes, d.target), sourceLine(d.ids), askBtn('Ask Ember why', d.ask));
   } else if (lapsing.length) {
     const i = [...lapsing].sort((a, b) => b.remaining - a.remaining)[0];
     ids.push(i.id, i.from_id);
@@ -463,7 +590,22 @@ screens.home = async () => {
 function ideaCard(title, sub, route, src, ask) {
   return h('section', { class: 'card lg idea', 'aria-labelledby': 'idea-title' },
     h('div', null, h('h2', { id: 'idea-title', class: 'h2 card-title' }, title), h('p', { class: 'body' }, sub)),
-    route, src, ask);
+    route, src, h('div', { class: 'idea-foot' }, ask, h('a', { class: 'fine graph-link', href: '#/graph' }, 'See the whole graph →')));
+}
+/* A paid-twice group (dupGroups) as Home's idea and Ember's answer: keep vs paid routes, the ids they cite, and the
+   ask (Home's idea card and Your graph give the same answer). */
+function dupAsk(g) {
+  const r = g.redundant;
+  const { routes, target } = dupRoutes(g, {
+    keepLabel: (k) => k.annual_cost ? `KEEP · ${money(k.annual_cost)}/YR` : `KEEP · INCLUDED WITH ${nm(k.item).toUpperCase()}`,
+    cutLabel: () => `PAID · ${money(r.annual_cost / 12)}/MO` });
+  routes[routes.length - 1].kind = 'paid';
+  const keeps = [...new Map(g.keep.map((k) => [k.item, k])).values()];
+  const svc = listText(g.services.map((d) => shortName(d.name)));
+  const ids = [g.item, ...keeps.map((k) => k.item), ...(r.via_product ? [r.via_product] : [])];
+  return { routes, target, ids, ask: () => ({ q: `Why do I get ${svc} two ways?`, tool: 'duplicates()', target, routes,
+    a: [`You get ${svc} ${numberWord(keeps.length + 1)} ways: ${listText(keeps.map((k) => k.annual_cost ? `via ${nm(k.item)} (${money(k.annual_cost)}/yr)` : `included with ${nm(k.item)}`))}, and again ${paidRouteText(g)}. That's ${money(g.waste)}/yr paid twice.`,
+      'Paid twice shows every overlap; Cancel ripple shows what dropping it would lose.'] }) };
 }
 
 /* What if…: Home's three examples (whatif_examples: each computed by what_if(), exported for the static copy) and, live
@@ -543,7 +685,6 @@ screens.summary = async () => {
     api('expiring', { days: 30 }), api('expiring', { days: 120 }), api('weekly_brief'), api('plan_event'), api('my_perks')]);
   const best = await api('best_setup', { goal: sum.goal });
   best_goal = best.goal;
-  const seen = [];
   const lapsing = e30.items.filter((i) => i.status !== 'no_usage_logged' && i.deadline);
   const needAct = lapsing.filter((i) => i.status === 'not_activated');
   const groups = dupGroups(dup);
@@ -557,7 +698,6 @@ screens.summary = async () => {
   }).join(' ');
   const dupIds = groups.flatMap((g) => [g.item, ...g.keep.map((k) => k.item)]);
   const lapseIds = lapsing.map((i) => i.id).concat(lapsing.map((i) => i.from_id));
-  seen.push(...dupIds, ...lapseIds, ...best.drop.map((d) => d.item));
   const kept = best.kept_to_avoid_losing[0];
   const findings = h('section', { 'aria-label': 'Findings', class: 'findings' },
     h('a', { class: 'finding', href: '#/duplicates' },
@@ -572,9 +712,10 @@ screens.summary = async () => {
       lapseIds.length ? h('span', { class: 'fine' }, shortSources(lapseIds)) : null),
     h('a', { class: 'finding', href: '#/keep-or-cancel' },
       h('span', { class: 'label' }, 'Best setup'), big(money(best.annual_saving, { round: true }), '/yr'),
-      h('span', { class: 'body' }, `Drop ${plural(best.drop.length, 'thing')}.`
-        + (kept ? ` Keep ${nm(kept.item)}: ${plain(kept.why)}.` : '')),
-      h('span', { class: 'fine' }, `Goal: ${GOALS[best.goal] || best.goal}. The sum of the drops.`)));
+      h('span', { class: 'body' }, best.drop.length
+        ? `Drop ${plural(best.drop.length, 'thing')}.` + (kept ? ' ' + keepLine(nm(kept.item), kept.why) : '')
+        : ['Nothing to drop.', ...best.kept_to_avoid_losing.map((k) => ' ' + keepLine(nm(k.item), k.why))].join('')),
+      h('span', { class: 'fine' }, `Goal: ${GOALS[best.goal] || best.goal}.${best.drop.length ? ' The sum of the drops.' : ''}`)));
 
   // Top moves: the two biggest drops of the best setup, the biggest activation and the biggest balance left.
   const drops = [...best.drop].sort((a, b) => b.saving - a.saving).slice(0, 2);
@@ -583,7 +724,6 @@ screens.summary = async () => {
   const moves = [drops[1] && { drop: drops[1] }, act && { exp: act }, left && { exp: left }, drops[0] && { drop: drops[0] }]
     .filter(Boolean).map((m) => m.drop ? dropMove(m.drop, groups) : expiringMove(m.exp));
   moves.forEach((m, k) => { m.follow.push(...[moves[(k + 1) % moves.length], moves[(k + 2) % moves.length]].filter((x) => x && x !== m).map((x) => ({ label: x.ask().q, ask: x.ask }))); });
-  moves.forEach((m) => seen.push(...m.ids));
 
   // Coming up: renewals, the lapse date, later resets, the trip.
   const later = e120.items.filter((i) => i.deadline && i.deadline > sum.use_by && i.status !== 'no_usage_logged');
@@ -600,7 +740,7 @@ screens.summary = async () => {
       h('h1', { class: 'h1 big' }, 'Save ', h('span', { class: 'save' }, money(sum.save_per_year, { round: true }) + '/yr'),
         sum.use_amount ? [' · Use ', h('span', { class: 'due' }, money(sum.use_amount, { round: true })), ` by ${day(sum.use_by)}`] : null),
       h('p', { class: 'lede' }, `From ${plural(perks.by_source.length, 'source')} of perks in your graph. Every number below has a path in your graph that proves it.`),
-      h('p', { class: 'fine' }, `Prices from each provider's public page, read ${asOfRange(seen)}. Balances and usage are a synthetic demo persona's. The two headline numbers are never added together.`)),
+      h('p', { class: 'fine' }, `${pricesRead()}, from each provider's public page. Balances and usage are a synthetic demo persona's. The two headline numbers are never added together.`)),
     findings,
     h('div', { class: 'cols' },
       h('section', { 'aria-labelledby': 'moves', class: 'main-col' }, h('h2', { id: 'moves', class: 'h2' }, 'Top moves'),
@@ -646,9 +786,9 @@ screens.duplicates = async () => {
         h('a', { class: 'btn', href: `#/cancel-ripple?product=${encodeURIComponent(g.item)}` }, 'Check what cancelling loses'),
         used.length ? h('span', { class: 'fine' }, `${nm(g.item)} also includes ${listText(used.map((x) => `${shortName(x.name)}, which you use ${x.you_use}`))}.`) : null),
       askBtn('Ask Ember why', () => ({ q: `Why drop ${nm(g.item)}?`, tool: 'duplicates()', target, routes,
-        a: [`You get ${listText(svcNames)} ${numberWord(keeps.length + 1)} ways: ${listText(keeps.map((k) => k.annual_cost ? `via ${nm(k.item)} (${money(k.annual_cost)}/yr)` : `included with ${nm(k.item)}`))}, and again through ${nm(g.item)} at ${money(r.annual_cost)}/yr${r.via_product ? `, billed through ${nm(r.via_product)}${ADD[g.item] ? ` as a ${money(ADD[g.item].monthly_price)}/mo add-on` : ''}` : ''}. That's ${money(g.waste)}/yr paid twice.`,
+        a: [`You get ${listText(svcNames)} ${numberWord(keeps.length + 1)} ways: ${listText(keeps.map((k) => k.annual_cost ? `via ${nm(k.item)} (${money(k.annual_cost)}/yr)` : `included with ${nm(k.item)}`))}, and again ${paidRouteText(g)}. That's ${money(g.waste)}/yr paid twice.`,
           used.length ? `It also gives you ${listText(used.map((x) => `${shortName(x.name)} (you use it ${x.you_use})`))}, which nothing else covers: Cancel ripple shows what you'd lose.` : 'Nothing you use goes away if you drop it.',
-          guard ? `Keep ${nm(guard.item)}: it is ${plain(guard.why)}${renews ? `, and it renews ${day(renews.renews_on)}` : ''}.` : null] })),
+          guard ? keepLine(nm(guard.item), guard.why, renews ? `, and it renews ${day(renews.renews_on)}` : '') : null] })),
       guard ? h('p', { class: 'notice warn' }, h('strong', null, 'Cancel one of these, not both.'),
         ` ${nm(guard.item)} is your only other route to ${listText(svcNames)}${renews ? `, and it renews ${day(renews.renews_on)}` : ''}.`) : null);
   });
@@ -891,10 +1031,10 @@ screens.ripple = async () => {
       .map((id) => best.kept_to_avoid_losing.find((k) => k.item === id)).filter(Boolean);
     const usedLost = rip.lost.filter((x) => x.you_use);
     const tips = [
-      kept && `Best setup keeps ${nm(item)}: ${plain(kept.why)}.`,
+      kept && (/^your only /.test(kept.why) ? `Best setup keeps ${nm(item)}. It's ${plain(kept.why)}.` : `Best setup keeps ${nm(item)}: ${keepWhy(kept.why)}.`),
       usedLost.length && `You use ${listText(usedLost.map((x) => `${shortName(x.name)} ${x.you_use}`))}, and ${usedLost.length > 1 ? 'they go' : 'it goes'} with ${nm(item)}.`,
       drop && drop.replace.length && `${cap(drop.replace.map((r) => plain(r.text)).join('; '))}, so ${nm(item)} saves ${money(drop.saving)}/yr.`,
-      ...[...new Map(guards.map((g) => [g.item, g])).values()].map((g) => `Keep ${nm(g.item)}: it's ${plain(g.why)}.`),
+      ...[...new Map(guards.map((g) => [g.item, g])).values()].map((g) => keepLine(nm(g.item), g.why)),
       !drop && !kept && best.drop.length && `Best setup (${GOALS[best.goal]}) drops ${listText(best.drop.map((d) => shortName(d.name)))} instead.`,
     ].filter(Boolean);
     const lostCard = (x) => h('div', { class: 'tile tile-lost' }, h('span', { class: 'tile-name' }, shortName(x.name)),
@@ -1035,20 +1175,29 @@ screens.trip = async () => {
   ];
 };
 
-/* Intake. The browser has no model, so it can't read arbitrary text: for the sample guide only, the extraction below
-   is fixed (what Ember extracts from that sentence). Everything after it is the real API: propose_perks validates and
-   asks, confirm_perks writes only after "Save to my graph". */
+/* Intake. Without a model the browser can't read arbitrary text: for the sample guide only, the extraction below is
+   fixed (what Ember extracts from that sentence). With a model (ember_status.llm, live server only), "Paste your own"
+   sends the text to POST ember_extract, which returns propose_perks' answer. Either way propose_perks validates and
+   asks, and confirm_perks writes only after "Save to my graph". */
+const MAX_PASTE = 20000;
 const SAMPLE_EXTRACTION = (text) => [{ type: 'Service', name: 'Gym membership at partner gyms', from: 'northwind_labs', category: 'gym', quote: text }];
 const emberBubble = (...kids) => h('div', { class: 'ember-say' }, h('span', { class: 'orb-sm', 'aria-hidden': 'true' }), h('div', { class: 'bubble-ember' }, kids));
 screens.intake = async () => {
-  if (PERSON !== 'alex') {
+  await loadEmberStatus();
+  const live = !STATIC && EMBER && EMBER.llm;
+  if (PERSON !== 'alex' && !live) {
     return [head('Add a benefits guide', h('h1', { class: 'h1' }, 'Paste it. Ember finds the overlaps.'),
       h('p', { class: 'lede' }, `The web demo's sample guide is from Northwind Labs, Alex's synthetic employer, so this screen runs on Alex's graph. ${shortName(me().name)} has no employer in the demo.`)),
       h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn', onclick: () => setPerson('alex') }, 'Switch to Alex'))];
   }
-  const [sample, before] = await Promise.all([api('sample_guide'), api('duplicates')]);
+  const [sample, before, stakeBefore] = await Promise.all([api('sample_guide'), api('duplicates'), api('expiring', { days: 30 })]);
   const area = h('textarea', { id: 'guide', rows: '7', class: 'guide' });
   area.value = sample.text;
+  const own = h('textarea', { id: 'own-guide', rows: '9', class: 'guide', maxlength: String(MAX_PASTE),
+    placeholder: 'Paste a benefits guide, plan page or welcome email.' });
+  const count = h('span', { class: 'fine', 'aria-live': 'polite' }, `0 / ${MAX_PASTE.toLocaleString('en-US')} characters`);
+  own.addEventListener('input', () => { count.textContent = `${own.value.length.toLocaleString('en-US')} / ${MAX_PASTE.toLocaleString('en-US')} characters`; });
+  const ownBtn = h('button', { type: 'button', class: 'btn', onclick: readOwn }, 'Ask Ember to read it');
   const flow = h('section', { 'aria-label': 'Ember', class: 'intake-flow', 'aria-live': 'polite' },
     h('div', { class: 'notice' }, "Ember's questions and the preview appear here."));
   let items = null, first = null;
@@ -1074,6 +1223,90 @@ screens.intake = async () => {
         h('button', { type: 'button', class: 'btn', onclick: () => yes(q) }, "Yes, it's a partner gym"),
         h('button', { type: 'button', class: 'btn ghost', onclick: () => preview(first, it, null) }, 'No')));
   }
+  /* Live Intake: the model lists perks with the sentence each came from; the server drops any whose sentence isn't in
+     the text, then proposes the rest (nothing is saved). Questions first, one at a time, then the preview. */
+  async function readOwn() {
+    const text = own.value.trim();
+    if (!text) return say(emberBubble('Paste some text first.'));
+    ownBtn.disabled = true;
+    say(h('div', { class: 'ember-say' }, h('span', { class: 'orb-sm', 'aria-hidden': 'true' }),
+      h('div', { class: 'bubble-ember loading-bubble' }, h('p', null, 'Ember is reading it…'))));
+    let out;
+    try { out = await post('ember_extract', { person: PERSON, text }); } catch (e) { ownBtn.disabled = false; return fail(e); }
+    ownBtn.disabled = false;
+    const notes = droppedNotes(out);
+    if (!out.items.length) {
+      if (out.already_in_graph.length) {
+        return say(emberBubble(out.about ? `These are ${out.about.name} perks, which ${shortName(me().name)} already has. ` : '',
+          `Everything I found is already in your graph: ${out.already_in_graph.map((x) => x.name).join(', ')}.`), notes);
+      }
+      return say(emberBubble("I didn't find any perks from your cards, plans or employer in that text."), notes);
+    }
+    if (!out.ok) return say(h('p', { class: 'notice warn' }, (out.proposal && out.proposal.errors || ['Ember could not propose these.']).join(' ')), notes);
+    const pending = [...(out.proposal.questions || [])];
+    const items = out.items.map((it) => ({ ...it }));
+    let linked = false;
+    const next = async () => {
+      const q = pending.shift();
+      if (!q) {
+        if (!linked) return previewMany(out.proposal, items, notes, out);
+        let p;
+        try { p = await post('propose_perks', { items, person: PERSON }); } catch (e) { return fail(e); }
+        if (!p.ok) return say(h('p', { class: 'notice warn' }, p.errors.join(' ')), notes);
+        return previewMany(p, items, notes, out);
+      }
+      const it = items[q.item - 1];
+      say(emberBubble(`I found ${it.name} from ${nm(it.from)}. `,
+          q.you_pay_for_it ? `You already pay for ${shortName(q.existing_name)}. ` : `You already use ${shortName(q.existing_name)}. `,
+          h('strong', null, `Is your current ${shortName(q.existing_name)} the same as this ${it.name.toLowerCase()}?`)),
+        h('div', { class: 'actions indent' },
+          h('button', { type: 'button', class: 'btn', onclick: () => { it.id = q.existing_id; linked = true; next(); } }, "Yes, it's the same"),
+          h('button', { type: 'button', class: 'btn ghost', onclick: next }, 'No')));
+    };
+    next();
+  }
+  function droppedNotes(out) {
+    const lines = [];
+    const n = out.dropped_no_quote.length;
+    if (n) lines.push(`${plural(n, 'item')} dropped: no matching sentence in your text.`);
+    for (const d of out.dropped_invalid) lines.push(`Dropped ${d.name}: ${d.reason}`);
+    if (out.dropped_over_limit) lines.push(`${plural(out.dropped_over_limit, 'more item')} not read: Ember lists at most 30 at a time.`);
+    return lines.length ? h('ul', { class: 'fine warn-list' }, lines.map((l) => h('li', null, l))) : null;
+  }
+  /* "10 perks from AAA Plus: 2 protections, 4 discounts, 4 services. New categories: auto, insurance." No ids. */
+  const TYPE_ORDER = ['Protection', 'Credit', 'Stipend', 'Discount', 'Service'];
+  function plainSummary(p, items) {
+    const froms = [...new Set(items.map((it) => it.from))];
+    const counts = TYPE_ORDER.map((t) => [t, items.filter((it) => it.type === t).length]).filter(([, n]) => n)
+      .map(([t, n]) => plural(n, t.toLowerCase()));
+    const from = froms.length === 1 ? ` from ${nm(froms[0])}` : '';
+    const cats = p.new_categories || [];
+    return `${plural(items.length, 'perk')}${from}: ${counts.join(', ')}.`
+      + (cats.length ? ` New ${cats.length === 1 ? 'category' : 'categories'}: ${cats.join(', ')}.` : '');
+  }
+  function previewMany(p, items, notes, out = {}) {
+    const have = out.already_in_graph || [];
+    say(h('div', { class: 'card lg proposal' },
+      h('div', { class: 'label with-dot' }, h('span', { class: 'dot', 'aria-hidden': 'true' }), 'Proposed by Ember · not saved yet'),
+      out.about ? h('p', { class: 'body about-held' },
+        `These are ${out.about.name} perks, which ${shortName(me().name)} already has. Saving adds the ones missing from the graph.`) : null,
+      h('div', { class: 'name strong-lg' }, 'From the text you pasted'),
+      h('ul', { class: 'proposed-items' }, items.map((it) => h('li', null,
+        h('strong', null, it.name), ` · ${it.type.toLowerCase()} from ${nm(it.from)}`,
+        it.amount ? ` · ${money(it.amount)}${it.period ? ' ' + (PERIOD_WORD[it.period] ? 'per ' + PERIOD_WORD[it.period] : it.period) : ''}` : '',
+        it.coverage ? ` · ${it.coverage === 'dispatch_only' ? 'dispatch only, you pay' : it.coverage}` : '',
+        h('p', { class: 'fine quote' }, `"${it.quote}"`)))),
+      h('p', { class: 'body' }, plainSummary(p, items)),
+      have.length ? h('p', { class: 'fine' }, `Already in your graph, not added again: ${have.map((x) => x.name).join(', ')}.`) : null,
+      notes,
+      h('details', { class: 'behind tech' }, h('summary', null, 'Technical details'),
+        h('ul', { class: 'preview' }, p.preview.map((l) => h('li', null, l))),
+        p.warnings.length ? h('ul', { class: 'fine warn-list' }, p.warnings.map((w) => h('li', null, w))) : null),
+      h('p', { class: 'fine' }, 'Saving writes these perks to graph.rl with source=user and to private/user_perks.yaml on this computer. make reset removes them.'),
+      h('div', { class: 'actions' },
+        h('button', { type: 'button', class: 'btn', onclick: () => save(p) }, 'Save to my graph'),
+        h('button', { type: 'button', class: 'btn ghost', onclick: () => say(h('div', { class: 'notice' }, 'Not saved. Nothing changed in your graph.')) }, 'Not now'))));
+  }
   async function yes(q) {
     const it = { ...items[0], id: q.existing_id };
     let p;
@@ -1098,6 +1331,11 @@ screens.intake = async () => {
           h('button', { type: 'button', class: 'btn', onclick: () => save(p) }, 'Save to my graph'),
           h('button', { type: 'button', class: 'btn ghost', onclick: () => say(h('div', { class: 'notice' }, 'Not saved. Nothing changed in your graph.')) }, 'Not now'))));
   }
+  /* "$360 → $900/yr": the new number in brick when it went up (more waste, more at stake), green when it went down. */
+  function change(was, now, unit = '') {
+    const cls = now > was ? 'worse' : now < was ? 'save' : null;
+    return [money(was, { round: true }), ' → ', h('span', { class: cls }, `${money(now, { round: true })}${unit}`)];
+  }
   async function save(p) {
     let c;
     try { c = await post('confirm_perks', { proposal_id: p.proposal_id }); } catch (e) { return fail(e); }
@@ -1108,20 +1346,27 @@ screens.intake = async () => {
     const fresh = c.duplicates.paid.filter((d) => c.new_duplicates.includes(d.id));
     say(h('div', { class: 'card lg saved' },
       h('div', { class: 'label lbl-lost' }, fresh.length ? 'Saved · new duplicate found' : 'Saved'),
-      h('div', { class: 'strong-xl' }, 'Paid twice: ', money(before.annual_waste_total, { round: true }), ' → ',
-        h('span', { class: 'save' }, `${money(c.duplicates.annual_waste_total, { round: true })}/yr`)),
+      h('div', { class: 'strong-xl' }, 'Paid twice: ', change(before.annual_waste_total, c.duplicates.annual_waste_total, '/yr')),
+      c.expiring.at_stake_total !== stakeBefore.at_stake_total
+        ? h('div', { class: 'strong-lg' }, 'Use it or lose it: ', change(stakeBefore.at_stake_total, c.expiring.at_stake_total)) : null,
       fresh.map((d) => h('p', { class: 'body' }, `You pay ${money(d.annual_waste)}/yr for ${shortName(d.name)}, which ${nm(d.keep.item)} covers. Enroll through ${nm(d.keep.item)} first, then cancel your own, so you're never without one.`)),
       c.warning ? h('p', { class: 'notice warn' }, c.warning) : null,
       h('a', { class: 'link-btn', href: '#/duplicates' }, 'See all duplicates')));
   }
+  const ownCard = live ? h('section', { 'aria-labelledby': 'own-label', class: 'card lg intake-card' },
+    h('label', { id: 'own-label', for: 'own-guide', class: 'name' }, 'Paste your own'), own,
+    h('div', { class: 'actions' }, ownBtn, count),
+    h('p', { class: 'fine' }, `Ember sends the text you paste to Anthropic (${EMBER.model}) to read it, with the ids of ${shortName(me().name)}'s products and employer. Nothing is saved until you click Save to my graph.`)) : null;
+  const sampleCard = PERSON === 'alex' ? h('section', { 'aria-labelledby': 'paste-label', class: 'card lg intake-card' },
+    h('label', { id: 'paste-label', for: 'guide', class: 'name' }, 'Your benefits guide'), area, readBtn,
+    h('p', { class: 'fine' }, `Demo text from ${sample.file}: Northwind Labs is a synthetic employer.`)) : null;
   return [
     head('Add a benefits guide', h('h1', { class: 'h1' }, 'Paste it. Ember finds the overlaps.'),
       h('p', { class: 'lede' }, 'Ember reads the text and proposes perks for your graph. Nothing is saved until you say yes, and it stays in a private file on this computer.'),
-      h('p', { class: 'notice' }, 'In the web demo, the sample text is pre-read. Ember in Claude Code reads any guide.')),
+      h('p', { class: 'notice' }, live ? 'Try the sample, or paste your own: Ember reads it with the model.'
+        : 'In the web demo, the sample text is pre-read. Ember in Claude Code reads any guide.')),
     h('div', { class: 'cols' },
-      h('section', { 'aria-labelledby': 'paste-label', class: 'card lg main-col' },
-        h('label', { id: 'paste-label', for: 'guide', class: 'name' }, 'Your benefits guide'), area, readBtn,
-        h('p', { class: 'fine' }, `Demo text from ${sample.file}: Northwind Labs is a synthetic employer.`)),
+      h('div', { class: 'main-col stack-md' }, sampleCard, ownCard),
       flow),
   ];
 };
@@ -1130,7 +1375,7 @@ const GOALS = { save_most: 'Save the most', keep_favorites: 'Keep my favorites',
 const numberWord = (n) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n);
 function shortSources(ids) {
   const { links, notes } = sources(ids);
-  const hosts = [...new Set(links.map((l) => host(l.url)))];
+  const hosts = [...new Set(links.map((l) => host(l.url) + (l.third_party ? THIRD_PARTY : '')))];
   const range = asOfSpan(links.map((l) => l.as_of));
   return 'Source: ' + [...hosts, ...notes].join(', ') + (range ? ' · ' + range : '');
 }
@@ -1317,7 +1562,7 @@ function showTour({ force = false, returnTo = null } = {}) {
     routes[routes.length - 1].kind = 'paid';
     example.replaceChildren(renderRoute(routes, target, { compact: true }));
     const keeps = [...new Set(g.keep.map((k) => nm(k.item)))];
-    emberLine.textContent = `You get ${listText(g.services.map((d) => shortName(d.name)))} two ways: with ${listText(keeps)}, and again through ${nm(g.item)} at ${money(g.redundant.annual_cost, { round: true })}/yr.`;
+    emberLine.textContent = `You get ${listText(g.services.map((d) => shortName(d.name)))} two ways: with ${listText(keeps)}, and again ${paidRouteText(g, { round: true })}.`;
   }).catch(() => {});
 }
 function moveCard({ title, amount, amountClass, body, routes, target, src, ask }) {
@@ -1370,6 +1615,303 @@ function expiringMove(i) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+/* Your graph (#/graph): graph_view (the person's own nodes and edges) in fixed columns, left to right: the person →
+   sources → what they give, grouped by kind. Highlights come from duplicates and expiring(days=30), the same results
+   Paid twice and Use it or lose it show: nothing is recomputed here. Vanilla SVG; works on the static copy. */
+const G_SOURCES = ['card', 'plan', 'membership', 'employer', 'library', 'subscription'];
+const G_GROUPS = [
+  { label: 'Services', kinds: ['service'] }, { label: 'Protections', kinds: ['protection'] },
+  { label: 'Credits & stipends', kinds: ['credit', 'stipend'] }, { label: 'Discounts', kinds: ['discount'] },
+];
+const G_AT_STAKE = new Set(['not_activated', 'unused', 'partly_used']);      // core.AT_STAKE: what at_stake_total sums
+const G_FILTERS = [['all', 'All'], ['paid', 'Paid twice'], ['useit', 'Use it or lose it'], ['protection', 'Protections']];
+const G_ROW = 34, G_HEAD = 40, G_SRC_GAP = 42, G_X1 = 104, G_X2 = 450;
+const ekey = (a, b) => `${a}>${b}`;
+const G_VERB = { HAS: 'you have it', PAYS_FOR: 'you pay for it', WORKS_AT: 'your employer', MEMBER_OF: 'you are a member',
+  INCLUDES: 'includes', CONTAINS: 'contains', PROVIDES: 'provides' };
+
+function graphLayout(gv) {
+  const byId = new Map(gv.nodes.map((n) => [n.id, n]));
+  const isSrc = (n) => G_SOURCES.includes(n.kind);
+  const byName = (a, b) => shortName(a.name).localeCompare(shortName(b.name));
+  let srcs = gv.nodes.filter(isSrc).sort((a, b) => G_SOURCES.indexOf(a.kind) - G_SOURCES.indexOf(b.kind) || byName(a, b));
+  const pos = {};
+  let groups = [], bottom = 0;
+  // Two passes: order what sources give by the mean position of their sources, then move each source to the middle of
+  // what it gives (sources that give nothing on screen go last), then once more with that order.
+  for (let pass = 0; pass < 2; pass++) {
+    const idx = new Map(srcs.map((s, i) => [s.id, i]));
+    const bary = (n) => {
+      const ps = gv.edges.filter((e) => e.to === n.id && idx.has(e.from)).map((e) => idx.get(e.from));
+      return ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : -1;
+    };
+    let y = 0;
+    groups = G_GROUPS.map((g) => ({ ...g, nodes: gv.nodes.filter((n) => g.kinds.includes(n.kind)).sort((a, b) => bary(a) - bary(b) || byName(a, b)) }))
+      .filter((g) => g.nodes.length);
+    for (const g of groups) {
+      g.y = y; y += G_HEAD;
+      for (const n of g.nodes) { pos[n.id] = { col: 2, y: y + G_ROW / 2 }; y += G_ROW; }
+      y += 10;
+    }
+    bottom = y;
+    const want = new Map(srcs.map((s) => {
+      const ys = gv.edges.filter((e) => e.from === s.id && pos[e.to]).map((e) => pos[e.to].y);
+      return [s.id, ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : Infinity];
+    }));
+    srcs = [...srcs].sort((a, b) => want.get(a.id) - want.get(b.id));
+    if (pass === 1) {
+      let prev = -Infinity;
+      for (const s of srcs) {
+        const w = want.get(s.id);
+        const y1 = Number.isFinite(w) ? Math.max(w, prev + G_SRC_GAP, G_ROW) : Math.max(prev + G_SRC_GAP, G_ROW);
+        pos[s.id] = { col: 1, y: y1 }; prev = y1;
+      }
+      bottom = Math.max(bottom, prev + G_ROW);
+    }
+  }
+  const person = gv.nodes.find((n) => n.kind === 'person');
+  const ys = srcs.map((s) => pos[s.id].y);
+  pos[person.id] = { col: 0, y: ys.length ? (ys[0] + ys[ys.length - 1]) / 2 : G_ROW };
+  return { pos, groups, height: Math.max(bottom, G_ROW * 2), person: person.id, byId };
+}
+
+/* What each highlight marks, read off the API results: edge kinds (keep | paid | due | dispatch | notchosen), text
+   badges per node (colour is never the only label), the amber ring, and the nodes each filter keeps. */
+function graphHighlights(gv, dup, e30) {
+  const byId = new Map(gv.nodes.map((n) => [n.id, n]));
+  const person = gv.person;
+  const edge = new Map(), badges = new Map(), ring = new Set(), asks = new Map(), due = new Map();
+  const sets = { paid: new Set(), useit: new Set([person]), protection: new Set([person]) };
+  const badge = (id, text, cls) => {
+    const xs = badges.get(id) || badges.set(id, []).get(id);
+    if (!xs.some((b) => b.text === text)) xs.push({ text, cls });
+  };
+  const mark = (route, kind) => route.forEach((id, i) => {
+    if (i && (kind === 'paid' || !edge.has(ekey(route[i - 1], id)))) edge.set(ekey(route[i - 1], id), kind);
+  });
+  for (const g of dupGroups(dup)) {
+    const d = dupAsk(g);
+    for (const s of g.services) {
+      badge(s.id, 'paid twice', 'bad');
+      asks.set(s.id, d.ask);
+      for (const k of [s.keep]) { mark(k.route, 'keep'); k.route.forEach((x) => sets.paid.add(x)); if (k.item !== s.id) badge(k.item, 'keep', 'save'); }
+      for (const r of s.redundant) { mark(r.route, 'paid'); r.route.forEach((x) => sets.paid.add(x)); }
+    }
+    if (!g.services.some((s) => s.id === g.item)) badge(g.item, `paid twice · ${money(g.waste, { round: true })}/yr`, 'bad');
+    asks.set(g.item, d.ask);
+  }
+  for (const i of e30.items) {
+    if (!G_AT_STAKE.has(i.status) || !byId.has(i.id)) continue;
+    ring.add(i.id); due.set(i.id, i);
+    mark(i.route, 'due');
+    i.route.forEach((x) => sets.useit.add(x));
+    badge(i.id, i.status === 'not_activated' ? (i.remaining ? `activate · ${money(i.remaining, { round: true })}` : 'activate') : `${money(i.remaining, { round: true })} by ${day(i.deadline)}`, 'due');
+    asks.set(i.id, expiringMove(i).ask);
+  }
+  for (const n of gv.nodes) {
+    if (n.kind === 'protection') {
+      sets.protection.add(n.id);
+      gv.edges.filter((e) => e.to === n.id).forEach((e) => sets.protection.add(e.from));
+    }
+    if (n.coverage === 'dispatch_only') {
+      badge(n.id, 'dispatch only', 'muted');
+      gv.edges.filter((e) => e.to === n.id).forEach((e) => edge.set(ekey(e.from, e.to), 'dispatch'));
+    }
+    if (!n.held) badge(n.id, 'not chosen', 'muted');
+  }
+  for (const e of gv.edges) if (e.chosen === false) edge.set(ekey(e.from, e.to), 'notchosen');
+  return { edge, badges, ring, asks, due, sets, person };
+}
+
+/* Every route from the person to a node in graph_view, as lists of edges (1 or 2 hops). */
+function graphRoutes(gv, id) {
+  const person = gv.person;
+  if (id === person) return [];
+  return gv.edges.filter((e) => e.to === id).flatMap((e) => e.from === person ? [[e]]
+    : gv.edges.filter((p) => p.to === e.from && p.from === person).map((p) => [p, e]));
+}
+function graphRouteLabel(edges, hl) {
+  // The edge into the node says what the route is (a first hop is shared by everything its source gives).
+  const last = edges[edges.length - 1], k = hl.edge.get(ekey(last.from, last.to));
+  const cost = edges.reduce((t, e) => t + (e.cost || 0), 0);
+  const via = edges.find((e) => e.via_product);
+  const billed = via ? ` · BILLED THROUGH ${nm(via.via_product).toUpperCase()}` : '';
+  if (k === 'paid') return { kind: 'paid', label: `PAID TWICE · ${money(cost)}/YR${billed}` };
+  if (k === 'keep') return { kind: 'keep', label: `KEEP · ${cost ? money(cost) + '/YR' : 'INCLUDED'}${billed}` };
+  if (k === 'due') {
+    const i = hl.due.get(last.to);
+    if (!i) return { kind: 'plain', label: cost ? `${money(cost)}/YR${billed}` : null };   // a source's first hop
+    return { kind: 'due', label: i.status === 'not_activated' ? `NOT ACTIVATED${i.deadline ? ' · BY ' + day(i.deadline).toUpperCase() : ''}`
+      : `LAPSES ${day(i.deadline).toUpperCase()} · ${money(i.remaining)}` };
+  }
+  if (k === 'dispatch') return { kind: 'cut', label: 'DISPATCH ONLY · YOU PAY THE PROVIDER' };
+  if (k === 'notchosen') return { kind: 'plain', label: 'NOT CHOSEN (PICK ONE)' };
+  return { kind: 'plain', label: cost ? `${money(cost)}/YR${billed}` : null };
+}
+
+function graphCanvas(gv, L, hl, pick) {
+  const lines = svg('svg', { class: 'g-lines', 'aria-hidden': 'true', focusable: 'false' });
+  const pills = new Map();
+  const X = [0, G_X1, G_X2];
+  for (const n of gv.nodes) {
+    const p = L.pos[n.id];
+    if (!p) continue;
+    const bs = hl.badges.get(n.id) || [];
+    pills.set(n.id, h('button', { type: 'button', 'data-id': n.id, 'aria-pressed': 'false', title: fullName(n.id),
+      class: `gnode gnode-${n.kind}${hl.ring.has(n.id) ? ' ring' : ''}${n.held ? '' : ' not-held'}`,
+      style: `left:${X[p.col]}px;top:${p.y}px`, onclick: () => pick(n.id) },
+      h('span', { class: 'gname' }, n.kind === 'person' ? shortName(n.name) : nm(n.id)),
+      bs.map((b) => h('span', { class: `gbadge gbadge-${b.cls}` }, b.text)),
+      h('span', { class: 'sr-only' }, `, ${n.kind === 'person' ? 'you' : n.kind}`)));
+  }
+  const heads = L.groups.map((g) => h('span', { class: 'g-head label sm', style: `left:${G_X2}px;top:${g.y + 14}px` }, g.label));
+  const canvas = h('div', { class: 'g-canvas', style: `height:${L.height}px` }, lines, heads, [...pills.values()]);
+  const paths = [];
+  // Edges need the pills' widths, so they are drawn once the canvas is laid out (and again when fonts load).
+  function draw() {
+    if (!canvas.isConnected || !canvas.offsetWidth) return;
+    lines.replaceChildren();
+    paths.length = 0;
+    let right = 0;
+    for (const b of pills.values()) right = Math.max(right, b.offsetLeft + b.offsetWidth);
+    canvas.style.width = `${right + 8}px`;
+    lines.setAttribute('width', right + 8); lines.setAttribute('height', L.height);
+    const order = { undefined: 0, notchosen: 0, dispatch: 1, due: 2, keep: 3, paid: 4 };
+    [...gv.edges].sort((a, b) => order[hl.edge.get(ekey(a.from, a.to))] - order[hl.edge.get(ekey(b.from, b.to))]).forEach((e) => {
+      const a = pills.get(e.from), b = pills.get(e.to);
+      if (!a || !b) return;
+      const x1 = a.offsetLeft + a.offsetWidth, y1 = L.pos[e.from].y, x2 = b.offsetLeft, y2 = L.pos[e.to].y, mx = (x1 + x2) / 2;
+      const kind = hl.edge.get(ekey(e.from, e.to)) || 'plain';
+      const g = svg('g', { class: `ge ge-${kind}`, 'data-from': e.from, 'data-to': e.to });
+      const d = `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+      if (kind === 'dispatch') {
+        const t = svg('title', {}); t.textContent = `dispatch only: ${nm(e.from)} sends help, you pay the provider`;
+        g.append(t, svg('path', { d, class: 'ge-hit' }));
+      }
+      g.append(svg('path', { d, class: 'ge-line' }));
+      lines.append(g); paths.push(g);
+    });
+    if (out.after) out.after();
+  }
+  const out = { el: canvas, pills, paths, draw, after: null };
+  new ResizeObserver(() => draw()).observe(canvas);
+  if (document.fonts) document.fonts.ready.then(draw);
+  return out;
+}
+
+function graphList(gv, L, hl, pick) {
+  const person = gv.person;
+  const out = (from) => gv.edges.filter((e) => e.from === from);
+  const item = (e, kids) => {
+    const n = L.byId.get(e.to);
+    const bs = hl.badges.get(e.to) || [];
+    // badges carry paid twice / use by / dispatch only / not chosen; the route label adds only what you pay
+    const r = graphRouteLabel(e.from === person ? [e] : graphRoutes(gv, e.to).find((x) => x[x.length - 1] === e) || [e], hl);
+    const label = r.kind === 'plain' && !(n.held === false) ? r.label : null;
+    return h('li', { 'data-id': e.to },
+      h('button', { type: 'button', class: 'link-btn g-list-name', onclick: () => pick(e.to) }, n.kind === 'person' ? shortName(n.name) : nm(e.to)),
+      h('span', { class: 'fine' }, ` · ${n.kind}${e.from === person ? `, ${G_VERB[e.type]}` : ''}${label ? ' · ' + label.toLowerCase() : ''}${bs.length ? ' · ' + bs.map((b) => b.text).join(' · ') : ''}`),
+      kids && kids.length ? h('ul', null, kids) : null);
+  };
+  return h('ul', { class: 'g-list' }, h('li', { 'data-id': person },
+    h('button', { type: 'button', class: 'link-btn g-list-name', onclick: () => pick(person) }, shortName(L.byId.get(person).name)),
+    h('ul', null, out(person).map((e) => item(e, out(e.to).map((c) => item(c)))))));
+}
+
+function graphNote(gv, L, hl, id) {
+  const n = L.byId.get(id);
+  const who = shortName(L.byId.get(gv.person).name);
+  const routes = graphRoutes(gv, id);
+  const ids = [id, ...routes.flat().flatMap((e) => [e.from, e.to, e.via_product]).filter(Boolean)];
+  const gives = gv.edges.filter((e) => e.from === id);
+  const bs = hl.badges.get(id) || [];
+  const ask = hl.asks.get(id);
+  return [
+    h('span', { class: 'label sm' }, n.kind === 'person' ? 'You' : n.kind),
+    h('h2', { class: 'h2', id: 'g-note-title', tabindex: '-1' }, n.kind === 'person' ? who : fullName(id)),
+    bs.length ? h('p', { class: 'g-note-badges' }, bs.map((b) => h('span', { class: `gbadge gbadge-${b.cls}` }, b.text))) : null,
+    routes.length ? h('section', { class: 'ember-path', 'aria-label': 'What reaches it' },
+      h('h3', { class: 'label sm' }, routes.length > 1 ? `${plural(routes.length, 'route')} reach it` : 'What reaches it'),
+      routes.map((r) => {
+        const { kind, label } = graphRouteLabel(r, hl);
+        return h('div', { class: 'stack-xs' }, label ? h('span', { class: `rtag-inline rtag-${kind}` }, label) : null,
+          h('ol', { class: `path-list trail-${kind}` }, [who, ...r.map((e) => fullName(e.to))].map((x) => h('li', null, x))));
+      })) : null,
+    gives.length ? h('p', { class: 'body' }, h('strong', null, `Gives ${plural(gives.length, 'thing')}: `),
+      listText(gives.map((e) => nm(e.to)))) : null,
+    sourceLine(ids),
+    ask ? askBtn('Ask Ember why', ask) : null,
+  ];
+}
+
+screens.graph = async () => {
+  const [gv, dup, e30] = await Promise.all([api('graph_view'), api('duplicates'), api('expiring', { days: 30 })]);
+  const L = graphLayout(gv);
+  const hl = graphHighlights(gv, dup, e30);
+  const name = shortName(me().name);
+  const note = h('aside', { class: 'card g-note', 'aria-live': 'polite', 'aria-label': 'Selected item' },
+    h('p', { class: 'body' }, 'Pick anything in the graph (or the list) to see every route that reaches it and where the data comes from.'));
+  let selected = null, filter = 'all', listOn = false;
+  const pick = (id) => {
+    selected = id;
+    for (const [k, b] of canvas.pills) b.setAttribute('aria-pressed', String(k === id));
+    note.replaceChildren(...[graphNote(gv, L, hl, id)].flat(Infinity).filter(Boolean));
+    if (note.getBoundingClientRect().top < 0 || note.getBoundingClientRect().top > innerHeight) note.scrollIntoView({ block: 'nearest' });
+  };
+  const canvas = graphCanvas(gv, L, hl, pick);
+  const list = graphList(gv, L, hl, pick);
+  const status = h('p', { class: 'fine', 'aria-live': 'polite' });
+  const STATUS_TEXT = {
+    all: `${plural(gv.nodes.length - 1, 'thing')} in ${name}'s graph.`,
+    paid: dup.paid.length ? `${plural(dup.paid.length, 'service')} paid twice: the green route is the one to keep, the brick one costs ${money(dup.annual_waste_total, { round: true })}/yr.` : `Nothing ${name} pays for twice.`,
+    useit: hl.ring.size ? `${plural(hl.ring.size, 'item')} to use or activate in the next 30 days: ${money(e30.at_stake_total, { round: true })} at stake.` : 'Nothing lapses in the next 30 days.',
+    protection: `${plural(gv.nodes.filter((n) => n.kind === 'protection').length, 'protection')}. Dashed: dispatch only, you pay the provider.`,
+  };
+  function fadeEdges() {
+    const keep = filter === 'all' ? null : hl.sets[filter];
+    for (const g of canvas.paths) g.classList.toggle('faded', !!keep && !(keep.has(g.dataset.from) && keep.has(g.dataset.to)));
+  }
+  canvas.after = fadeEdges;
+  function apply() {
+    const keep = filter === 'all' ? null : hl.sets[filter];
+    const on = (id) => !keep || keep.has(id);
+    for (const [k, b] of canvas.pills) b.classList.toggle('faded', !on(k));
+    fadeEdges();
+    for (const li of list.querySelectorAll('li[data-id]')) li.hidden = !on(li.dataset.id);
+    status.textContent = STATUS_TEXT[filter];
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.f === filter)));
+  }
+  const chips = G_FILTERS.map(([f, label]) => h('button', { type: 'button', class: 'toggle', 'data-f': f, 'aria-pressed': String(f === 'all'),
+    onclick: () => { filter = f; apply(); } }, label));
+  const scroll = h('div', { class: 'g-scroll', tabindex: '0', role: 'group', 'aria-label': `${name}'s graph, drawn. Each item is a button; the list view has the same routes as text.` }, canvas.el);
+  const listWrap = h('div', { class: 'g-listwrap', hidden: true }, list);
+  const listBtn = h('button', { type: 'button', class: 'toggle', 'aria-pressed': 'false', onclick: () => {
+    listOn = !listOn; listBtn.setAttribute('aria-pressed', String(listOn));
+    scroll.hidden = listOn; listWrap.hidden = !listOn;
+    if (!listOn) canvas.draw();
+  } }, 'List view');
+  setTimeout(apply, 0);
+  const dropped = Object.entries(gv.dropped || {}).filter(([, v]) => v);
+  return [
+    head('Your graph',
+      h('h1', { class: 'h1' }, `Everything ${name} gets, and where it comes from`),
+      h('p', { class: 'lede' }, `${plural(gv.nodes.filter((n) => G_SOURCES.includes(n.kind)).length, 'source')} on the left, what they give on the right. Every line is a relationship in graph.rl.`)),
+    h('div', { class: 'g-bar' },
+      h('div', { class: 'toggles', role: 'group', 'aria-label': 'Show' }, chips),
+      h('div', { class: 'toggles' }, listBtn)),
+    status,
+    h('div', { class: 'g-layout' },
+      h('section', { class: 'card lg g-card', 'aria-label': `${name}'s graph` },
+        h('p', { class: 'fine g-legend' }, h('span', { class: 'lg-keep' }, 'Green: the route to keep'), ' · ', h('span', { class: 'lg-paid' }, 'Brick: the route paid twice'),
+          ' · ', h('span', { class: 'lg-due' }, 'Amber ring: use it or lose it'), ' · Dashed: dispatch only (you pay) · Dotted: not chosen'),
+        scroll, listWrap,
+        dropped.length ? h('p', { class: 'fine' }, `Not drawn, to keep it readable: ${listText(dropped.map(([k, v]) => `${v} ${{ not_held: 'not-chosen items', discounts: 'discounts', over_cap: 'more items' }[k]}`))}.`) : null,
+        h('p', { class: 'fine' }, 'Drawn from graph_view(); highlights from duplicates() and expiring(days=30) on graph.rl, the same results as Paid twice and Use it or lose it.')),
+      note),
+  ];
+};
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Router
 const ROUTES = Object.fromEntries(SCREENS.map((s) => [s.hash, s]));
 const hashPath = () => location.hash.split('?')[0] || '#/';
@@ -1388,6 +1930,7 @@ async function render() {
   try {
     await loadPeople();
     await loadNodes();
+    await loadEmberStatus();
     await loadNav().catch(() => {});
     renderNav(screen.key);
     const fn = screens[screen.key];

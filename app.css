@@ -64,6 +64,7 @@ main { flex: 1 0 auto; padding: 36px 40px 40px; display: flex; flex-direction: c
 .what a, .body a { font-weight: 700; }
 .label { font-size: 13px; font-weight: 700; letter-spacing: 0.6px; color: var(--muted); text-transform: uppercase; }
 .save { color: var(--save); }
+.worse { color: var(--bad); }              /* a number that got worse (brick) */
 .due { color: var(--due); }
 .bad { color: var(--bad); }
 .unit { font-size: 18px; color: var(--muted); }
@@ -126,6 +127,9 @@ details.behind pre { margin: 10px 0 0; white-space: pre-wrap; font-family: var(-
 .btn.ghost { background: var(--surface); color: var(--text2); border-color: var(--border); }
 .btn.ghost:hover { color: var(--ink); background: var(--paper); }
 .link-btn { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; }
+/* "and N more" inside a fine-print source line: reads as a link, padded to a comfortable tap target */
+.more-btn { display: inline; padding: 6px 2px; margin: -6px 0; border: 0; background: none; font: inherit;
+  color: var(--ink); text-decoration: underline; cursor: pointer; }
 .toggles { display: flex; flex-wrap: wrap; gap: 8px; }
 .toggle { min-height: 44px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700;
   cursor: pointer; background: var(--surface); color: var(--text2); border: 1px solid var(--border); }
@@ -285,7 +289,11 @@ main:has(.ember-fab) { padding-bottom: 120px; }
 .intake-flow { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .ember-say { display: flex; gap: 10px; align-items: flex-start; }
 .orb-sm { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; background: var(--ember); box-shadow: 0 0 14px #EA5A2E; }
-.bubble-ember { padding: 14px 16px; border-radius: 4px 16px 16px 16px; background: var(--ember); color: var(--ember-ink); font-size: 14px; line-height: 1.5; }
+.bubble-ember { position: relative; overflow: hidden; padding: 14px 16px 14px 20px; border-radius: 4px 16px 16px 16px;
+  background: #FDF1EA; color: var(--ink); font-size: 14px; line-height: 1.5; }        /* ink on #FDF1EA: 15.9:1 */
+.bubble-ember.md .md-list { margin: 0; padding-left: 20px; }
+.bubble-ember.md .md-list li + li { margin-top: 4px; }
+.bubble-ember::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--ember); }
 .indent { padding-left: 40px; }
 .with-dot { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .strong-lg { font-weight: 700; font-size: 16px; }
@@ -295,11 +303,14 @@ main:has(.ember-fab) { padding-bottom: 120px; }
 .saved { background: #FBEDE8; border-color: #F1CFC6; }
 
 /* Ember panel (docs/design/EmberPanel.dc.html) */
-.ember-slot { flex: 1 0 360px; max-width: 420px; display: flex; position: sticky; top: 0; align-self: flex-start; max-height: 100vh; overflow-y: auto; }
+.ember-slot { flex: 1 0 360px; max-width: 420px; display: flex; position: sticky; top: 0; align-self: flex-start;
+  height: 100vh; height: 100dvh; }
 body.ember-open .ember-fab { display: none; }
-.ember { width: 100%; min-height: 100vh; padding: 24px 20px 28px; display: flex; flex-direction: column; gap: 18px;
-  background: var(--surface); border-left: 1px solid var(--border); }
-.ember-head { display: flex; align-items: center; gap: 10px; }
+/* A full-height column: the header stays, the answer and its path scroll, "Ask a follow-up" is pinned at the bottom. */
+.ember { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--border); }
+.ember-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 20px 20px 12px; }
+.ember-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
+  gap: 18px; padding: 8px 20px 20px; }
 .ember-titles { flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; }
 .ember-name { font-family: var(--display); font-size: 20px; font-weight: 800; outline: none; }
 .icon-btn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border);
@@ -316,14 +327,24 @@ body.ember-open .ember-fab { display: none; }
 .follow { min-height: 44px; padding: 8px 14px; text-align: left; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
   color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .follow:hover { border-color: #CFC5B8; }
-.ember-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.ember-foot { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 14px 20px calc(16px + env(safe-area-inset-bottom));
+  background: var(--paper); border-top: 1px solid var(--border); }
 .strong-sm { font-size: 13px; font-weight: 700; }
 .ember-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ember-thread { display: flex; flex-direction: column; gap: 18px; }
+.ember-thread .indent { padding-left: 32px; }
+.ember-row .btn:disabled { opacity: 0.6; cursor: progress; }
+.loading-bubble { color: var(--text2); }
+@media (prefers-reduced-motion: no-preference) {
+  .loading-bubble p { animation: ember-wait 1.4s ease-in-out infinite; }
+  @keyframes ember-wait { 50% { opacity: 0.7; } }
+}
 .ember-input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #D6CEC3;
   background: #FFFDFA; font: inherit; font-size: 14px; color: var(--ink); }
 @media (max-width: 760px) {
-  .ember-slot { position: fixed; inset: 0; z-index: 20; max-width: none; overflow-y: auto; background: var(--surface); }
-  .ember { border-left: 0; min-height: 100vh; }
+  .ember-slot { position: fixed; inset: 0; z-index: 20; max-width: none; height: auto; align-self: stretch;   /* abspos honors align-self */
+    background: var(--surface); }
+  .ember { border-left: 0; }
   body.ember-open { overflow: hidden; }
 }
 .ember-slot[hidden] { display: none; }
@@ -396,3 +417,63 @@ body.static .static-note { display: block; }
   .persona-switch label { white-space: nowrap; }
   .person-select { flex: 1 1 auto; min-width: 0; }
 }
+
+/* Intake: the sample card and, with a model, "Paste your own" */
+.intake-card { display: flex; flex-direction: column; gap: 12px; }
+.intake-card > .btn { align-self: flex-start; }
+.intake-card .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.proposed-items { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
+.proposed-items .quote { margin: 4px 0 0; font-style: italic; }
+.proposal .about-held { margin: 0; font-weight: 600; }
+.proposal details.tech { margin: 4px 0; }
+.proposal details.tech .preview { margin-top: 10px; }
+
+/* Your graph (#/graph): Route-style pills on fixed columns, curved SVG edges under them. */
+.idea-foot { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.graph-link { font-size: 13px; font-weight: 600; color: var(--text2); }
+.g-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; }
+.g-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; align-items: start; }
+.g-card { min-width: 0; }
+.g-note { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow: auto; }
+.g-note .h2 { font-size: 20px; }
+.g-note-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+@media (max-width: 1199px) {
+  .g-layout { grid-template-columns: minmax(0, 1fr); }
+  .g-note { top: auto; bottom: 0; max-height: 45dvh; box-shadow: 0 -6px 24px rgba(28, 25, 23, .12); }
+}
+.g-scroll { overflow-x: auto; overflow-y: hidden; padding: 4px 2px 10px; overscroll-behavior-x: contain; }
+.g-canvas { position: relative; min-width: 100%; }
+.g-lines { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.ge-line { fill: none; stroke: #CFC5B8; stroke-width: 1.5; }
+.ge-hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: help; }
+.ge-keep .ge-line { stroke: #17704A; stroke-width: 3.5; }
+.ge-paid .ge-line { stroke: #A12D1E; stroke-width: 3.5; }
+.ge-due .ge-line { stroke: #B87A1A; stroke-width: 2.5; }
+.ge-dispatch .ge-line { stroke: #7A6F64; stroke-width: 2; stroke-dasharray: 7 6; }
+.ge-notchosen .ge-line { stroke: #B8AFA4; stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; }
+.ge.faded, .gnode.faded { opacity: .15; }
+.g-head { position: absolute; transform: translateY(-50%); white-space: nowrap; }
+.gnode { position: absolute; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 6px; width: max-content; max-width: 340px;
+  white-space: nowrap; border-radius: 999px; font: inherit; font-weight: 600; line-height: 1.2; padding: 5px 11px; font-size: 13px;
+  background: var(--surface); color: var(--ink); border: 1.5px solid #D6CEC3; cursor: pointer; }
+.gnode:hover { border-color: #8F857A; }
+.gnode .gname { overflow: hidden; text-overflow: ellipsis; }
+.gnode-person { border-color: var(--ink); }
+.gnode-card, .gnode-plan, .gnode-membership, .gnode-employer, .gnode-library, .gnode-subscription { background: var(--surface2); }
+.gnode.ring { border-color: #B87A1A; box-shadow: 0 0 0 3px #F3DDB4; }
+.gnode.not-held { border-style: dashed; color: var(--muted); }
+.gnode[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 2px; }
+.gbadge { flex: none; padding: 1px 6px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: .2px; }
+.gbadge-bad { background: #FBEDE8; color: #A12D1E; } .gbadge-save { background: #E9F3EC; color: #17704A; }
+.gbadge-due { background: #FBF1DE; color: #6B4600; } .gbadge-muted { background: var(--surface2); color: var(--text2); }
+.lg-keep { color: var(--save); font-weight: 700; } .lg-paid { color: var(--bad); font-weight: 700; } .lg-due { color: var(--due); font-weight: 700; }
+.g-list, .g-list ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.45; }
+.g-list > li > ul { margin-top: 6px; }
+.g-list ul ul { margin: 4px 0 6px; }
+.g-list-name { min-height: 28px; font-size: 14px; font-weight: 700; color: var(--ink); padding: 0; border: 0; background: none;
+  font-family: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.card.lg.g-card { padding: 18px 16px; }
+/* "The path behind this" lists (Ember panel, Your graph's note): the route's colour, not .path-list's gray. */
+.path-list.trail-keep { border-left-color: #17704A; } .path-list.trail-paid { border-left-color: #A12D1E; }
+.path-list.trail-due { border-left-color: #B87A1A; } .path-list.trail-cut { border-left: 3px dashed #A12D1E; }
+.path-list.trail-new { border-left: 3px dashed #EA5A2E; }

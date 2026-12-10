@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "id": "aaa_plus",
+   "name": "AAA Plus",
+   "renews_on": "2027-04-12",
+   "days_left": 128,
+   "billing": "annual",
+   "annual_fee": 99.99,
+   "route": [
+    "taylor",
+    "aaa_plus"
+   ]
+  },
+  {
    "id": "capital_one_venture_x",
    "name": "Capital One Venture X",
    "renews_on": "2027-05-10",

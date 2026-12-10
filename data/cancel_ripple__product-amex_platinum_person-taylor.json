@@ -282,6 +282,29 @@
    "annual_amount": null
   },
   {
+   "kind": "Protection",
+   "id": "amex_plat_roadside",
+   "name": "Roadside Assistance Hotline",
+   "status": "still_covered",
+   "lost_routes": [
+    [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_roadside"
+    ]
+   ],
+   "remaining_routes": [
+    [
+     "taylor",
+     "aaa_plus",
+     "aaa_plus_roadside"
+    ]
+   ],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
    "kind": "Service",
    "id": "priority_pass_select",
    "name": "Priority Pass Select",

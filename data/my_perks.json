@@ -1,5 +1,5 @@
 {
- "count": 58,
+ "count": 59,
  "by_source": [
   {
    "from_id": "amazon_prime",
@@ -295,6 +295,20 @@
       "alex",
       "chase_sapphire_reserve",
       "csr_purchase"
+     ]
+    },
+    {
+     "kind": "Protection",
+     "id": "csr_roadside",
+     "name": "Roadside assistance",
+     "amount": 50,
+     "period": null,
+     "category": "roadside",
+     "source": "data/providers/chase-sapphire-reserve.yaml",
+     "route": [
+      "alex",
+      "chase_sapphire_reserve",
+      "csr_roadside"
      ]
     },
     {

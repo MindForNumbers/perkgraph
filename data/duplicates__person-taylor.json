@@ -49,6 +49,7 @@
    "status": "covered_twice_nothing_to_cancel",
    "keep": {
     "annual_cost": 0.0,
+    "coverage": null,
     "item": "amex_platinum",
     "item_name": "American Express Platinum Card",
     "overlap_cost": 0.0,
@@ -66,6 +67,7 @@
    "redundant": [
     {
      "annual_cost": 0.0,
+     "coverage": null,
      "item": "capital_one_venture_x",
      "item_name": "Capital One Venture X",
      "overlap_cost": 0.0,

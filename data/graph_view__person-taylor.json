@@ -1,0 +1,400 @@
+{
+ "person": "taylor",
+ "nodes": [
+  {
+   "id": "taylor",
+   "label": "Person",
+   "name": "Taylor (demo persona)",
+   "kind": "person",
+   "held": true
+  },
+  {
+   "id": "aaa_plus",
+   "label": "Product",
+   "name": "AAA Plus",
+   "kind": "membership",
+   "held": true
+  },
+  {
+   "id": "amex_platinum",
+   "label": "Product",
+   "name": "American Express Platinum Card",
+   "kind": "card",
+   "held": true
+  },
+  {
+   "id": "capital_one_venture_x",
+   "label": "Product",
+   "name": "Capital One Venture X",
+   "kind": "card",
+   "held": true
+  },
+  {
+   "id": "clear_plus",
+   "label": "Service",
+   "name": "CLEAR+",
+   "kind": "subscription",
+   "held": true
+  },
+  {
+   "id": "uber_one",
+   "label": "Product",
+   "name": "Uber One",
+   "kind": "membership",
+   "held": true
+  },
+  {
+   "id": "aaa_plus_hertz",
+   "label": "Discount",
+   "name": "Hertz, up to 20% off the base rate",
+   "kind": "discount",
+   "held": true
+  },
+  {
+   "id": "aaa_plus_hotels",
+   "label": "Discount",
+   "name": "Hotels, up to 10% off rates",
+   "kind": "discount",
+   "held": true
+  },
+  {
+   "id": "aaa_plus_roadside",
+   "label": "Protection",
+   "name": "Roadside assistance",
+   "kind": "protection",
+   "held": true,
+   "coverage": "covered"
+  },
+  {
+   "id": "amex_plat_airline",
+   "label": "Credit",
+   "name": "Airline fee credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "amex_plat_car_rental",
+   "label": "Protection",
+   "name": "Car rental loss and damage insurance",
+   "kind": "protection",
+   "held": true,
+   "coverage": "secondary"
+  },
+  {
+   "id": "amex_plat_cell_phone",
+   "label": "Protection",
+   "name": "Cell phone protection",
+   "kind": "protection",
+   "held": true
+  },
+  {
+   "id": "amex_plat_clear",
+   "label": "Credit",
+   "name": "CLEAR+ credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "amex_plat_digital_entertainment",
+   "label": "Credit",
+   "name": "Digital entertainment credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "amex_plat_extended_warranty",
+   "label": "Protection",
+   "name": "Extended warranty",
+   "kind": "protection",
+   "held": true
+  },
+  {
+   "id": "amex_plat_global_entry",
+   "label": "Credit",
+   "name": "Global Entry / TSA PreCheck credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "amex_plat_hotel",
+   "label": "Credit",
+   "name": "Fine Hotels + Resorts / The Hotel Collection credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "amex_plat_lululemon",
+   "label": "Credit",
+   "name": "lululemon credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "amex_plat_oura",
+   "label": "Credit",
+   "name": "Oura Ring credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "amex_plat_purchase",
+   "label": "Protection",
+   "name": "Purchase protection",
+   "kind": "protection",
+   "held": true
+  },
+  {
+   "id": "amex_plat_resy",
+   "label": "Credit",
+   "name": "Resy dining credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "amex_plat_roadside",
+   "label": "Protection",
+   "name": "Roadside Assistance Hotline",
+   "kind": "protection",
+   "held": true,
+   "coverage": "dispatch_only"
+  },
+  {
+   "id": "amex_plat_uber_cash",
+   "label": "Credit",
+   "name": "Uber Cash",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "amex_plat_uber_one",
+   "label": "Credit",
+   "name": "Uber One membership credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "amex_plat_walmart_plus",
+   "label": "Credit",
+   "name": "Walmart+ membership credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "capital_one_lounge",
+   "label": "Service",
+   "name": "Capital One Lounges",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "centurion_lounge",
+   "label": "Service",
+   "name": "Centurion Lounges",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "hertz_gold_plus_status",
+   "label": "Service",
+   "name": "Hertz Gold Plus Rewards upgraded status",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "priority_pass_select",
+   "label": "Service",
+   "name": "Priority Pass Select",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "uber_one_benefits",
+   "label": "Service",
+   "name": "Uber One member benefits",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "venture_x_cell_phone",
+   "label": "Protection",
+   "name": "Cell phone protection",
+   "kind": "protection",
+   "held": true
+  },
+  {
+   "id": "venture_x_premier_collection",
+   "label": "Credit",
+   "name": "Premier Collection hotel credit",
+   "kind": "credit",
+   "held": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "taylor",
+   "to": "aaa_plus",
+   "type": "HAS"
+  },
+  {
+   "from": "taylor",
+   "to": "amex_platinum",
+   "type": "HAS"
+  },
+  {
+   "from": "taylor",
+   "to": "capital_one_venture_x",
+   "type": "HAS"
+  },
+  {
+   "from": "taylor",
+   "to": "clear_plus",
+   "type": "PAYS_FOR",
+   "cost": 219.0
+  },
+  {
+   "from": "taylor",
+   "to": "uber_one",
+   "type": "HAS"
+  },
+  {
+   "from": "aaa_plus",
+   "to": "aaa_plus_hertz",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "aaa_plus",
+   "to": "aaa_plus_hotels",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "aaa_plus",
+   "to": "aaa_plus_roadside",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "amex_plat_airline",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "amex_plat_car_rental",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "amex_plat_cell_phone",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "amex_plat_clear",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "amex_plat_digital_entertainment",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "amex_plat_extended_warranty",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "amex_plat_global_entry",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "amex_plat_hotel",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "amex_plat_lululemon",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "amex_plat_oura",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "amex_plat_purchase",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "amex_plat_resy",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "amex_plat_roadside",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "amex_plat_uber_cash",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "amex_plat_uber_one",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "amex_plat_walmart_plus",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "capital_one_venture_x",
+   "to": "capital_one_lounge",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "centurion_lounge",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "capital_one_venture_x",
+   "to": "hertz_gold_plus_status",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amex_platinum",
+   "to": "priority_pass_select",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "capital_one_venture_x",
+   "to": "priority_pass_select",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "uber_one",
+   "to": "uber_one_benefits",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "capital_one_venture_x",
+   "to": "venture_x_cell_phone",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "capital_one_venture_x",
+   "to": "venture_x_premier_collection",
+   "type": "INCLUDES"
+  }
+ ],
+ "dropped": {
+  "not_held": 0,
+  "discounts": 0,
+  "over_cap": 0
+ }
+}

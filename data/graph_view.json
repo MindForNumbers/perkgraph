@@ -1,0 +1,850 @@
+{
+ "person": "alex",
+ "nodes": [
+  {
+   "id": "alex",
+   "label": "Person",
+   "name": "Alex (demo persona)",
+   "kind": "person",
+   "held": true
+  },
+  {
+   "id": "amazon_prime",
+   "label": "Product",
+   "name": "Amazon Prime",
+   "kind": "membership",
+   "held": true
+  },
+  {
+   "id": "apple_one_individual",
+   "label": "Bundle",
+   "name": "Apple One Individual",
+   "kind": "subscription",
+   "held": true
+  },
+  {
+   "id": "chase_sapphire_reserve",
+   "label": "Product",
+   "name": "Chase Sapphire Reserve",
+   "kind": "card",
+   "held": true
+  },
+  {
+   "id": "costco_gold_star",
+   "label": "Product",
+   "name": "Costco Gold Star",
+   "kind": "membership",
+   "held": true
+  },
+  {
+   "id": "disney_hulu_espn_select_ads",
+   "label": "Bundle",
+   "name": "Disney+, Hulu, ESPN Select Bundle (With Ads)",
+   "kind": "subscription",
+   "held": true
+  },
+  {
+   "id": "kaiser_health_plan",
+   "label": "Product",
+   "name": "Kaiser Permanente health plan (member extras)",
+   "kind": "plan",
+   "held": true
+  },
+  {
+   "id": "local_gym_membership",
+   "label": "Service",
+   "name": "Neighborhood gym membership (synthetic)",
+   "kind": "subscription",
+   "held": true
+  },
+  {
+   "id": "netflix_standard",
+   "label": "Service",
+   "name": "Netflix Standard",
+   "kind": "subscription",
+   "held": true
+  },
+  {
+   "id": "northwind_labs",
+   "label": "Provider",
+   "name": "Northwind Labs (synthetic example employer)",
+   "kind": "employer",
+   "held": true
+  },
+  {
+   "id": "peacock_premium",
+   "label": "Service",
+   "name": "Peacock Premium (With Ads)",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "sjpl",
+   "label": "Provider",
+   "name": "San Jos\u00e9 Public Library",
+   "kind": "library",
+   "held": true
+  },
+  {
+   "id": "sjpl_card",
+   "label": "Product",
+   "name": "San Jos\u00e9 Public Library card",
+   "kind": "library",
+   "held": true
+  },
+  {
+   "id": "spotify_premium",
+   "label": "Service",
+   "name": "Spotify Premium",
+   "kind": "subscription",
+   "held": true
+  },
+  {
+   "id": "verizon_unlimited_plus",
+   "label": "Product",
+   "name": "Verizon Unlimited Plus (myPlan)",
+   "kind": "plan",
+   "held": true
+  },
+  {
+   "id": "walmart_plus",
+   "label": "Product",
+   "name": "Walmart+",
+   "kind": "membership",
+   "held": true
+  },
+  {
+   "id": "amazon_music_prime",
+   "label": "Service",
+   "name": "Amazon Music Prime",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "apple_arcade",
+   "label": "Service",
+   "name": "Apple Arcade",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "apple_music",
+   "label": "Service",
+   "name": "Apple Music",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "apple_tv",
+   "label": "Service",
+   "name": "Apple TV",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "calm_premium",
+   "label": "Service",
+   "name": "Calm",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "classpass_on_demand",
+   "label": "Service",
+   "name": "ClassPass on-demand video workouts",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "costco_member_pricing",
+   "label": "Service",
+   "name": "Costco warehouse access",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "csr_apple_one_discount",
+   "label": "Discount",
+   "name": "Apple One discount for cardmembers",
+   "kind": "discount",
+   "held": true
+  },
+  {
+   "id": "csr_dining_credit",
+   "label": "Credit",
+   "name": "Exclusive Tables dining credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "csr_doordash_promos",
+   "label": "Credit",
+   "name": "DoorDash promos",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "csr_extended_warranty",
+   "label": "Protection",
+   "name": "Extended warranty",
+   "kind": "protection",
+   "held": true
+  },
+  {
+   "id": "csr_global_entry_credit",
+   "label": "Credit",
+   "name": "Global Entry / TSA PreCheck / NEXUS fee credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "csr_lyft_credit",
+   "label": "Credit",
+   "name": "Lyft credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "csr_peloton_credit",
+   "label": "Credit",
+   "name": "Peloton membership credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "csr_purchase",
+   "label": "Protection",
+   "name": "Purchase protection",
+   "kind": "protection",
+   "held": true
+  },
+  {
+   "id": "csr_rental_car",
+   "label": "Protection",
+   "name": "Auto rental collision damage waiver",
+   "kind": "protection",
+   "held": true,
+   "coverage": "primary"
+  },
+  {
+   "id": "csr_roadside",
+   "label": "Protection",
+   "name": "Roadside assistance",
+   "kind": "protection",
+   "held": true,
+   "coverage": "covered"
+  },
+  {
+   "id": "csr_stubhub_credit",
+   "label": "Credit",
+   "name": "StubHub / viagogo credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "csr_the_edit_credit",
+   "label": "Credit",
+   "name": "The Edit hotel credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "csr_travel_credit",
+   "label": "Credit",
+   "name": "Annual travel credit",
+   "kind": "credit",
+   "held": true
+  },
+  {
+   "id": "csr_trip_delay",
+   "label": "Protection",
+   "name": "Trip delay reimbursement",
+   "kind": "protection",
+   "held": true
+  },
+  {
+   "id": "csr_trip_insurance",
+   "label": "Protection",
+   "name": "Trip cancellation, interruption and lost luggage",
+   "kind": "protection",
+   "held": true
+  },
+  {
+   "id": "dashpass",
+   "label": "Service",
+   "name": "DashPass",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "disney_plus_ads",
+   "label": "Service",
+   "name": "Disney+ (With Ads)",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "eap_counseling",
+   "label": "Service",
+   "name": "Employee Assistance Program (counseling sessions)",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "espn_select_ads",
+   "label": "Service",
+   "name": "ESPN Select (With Ads)",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "great_courses",
+   "label": "Service",
+   "name": "The Great Courses (via Libby)",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "grubhub_plus",
+   "label": "Service",
+   "name": "Grubhub+",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "headspace",
+   "label": "Service",
+   "name": "Headspace",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "hulu_ads",
+   "label": "Service",
+   "name": "Hulu (With Ads)",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "icloud_plus_50gb",
+   "label": "Service",
+   "name": "iCloud+ 50GB",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "kaiser_complementary_care",
+   "label": "Discount",
+   "name": "20% off chiropractors, acupuncturists and massage therapists",
+   "kind": "discount",
+   "held": true
+  },
+  {
+   "id": "kaiser_one_pass_select",
+   "label": "Discount",
+   "name": "One Pass Select Affinity gym network (reduced rates)",
+   "kind": "discount",
+   "held": true
+  },
+  {
+   "id": "library_ebooks",
+   "label": "Service",
+   "name": "eBooks and audiobooks (Libby)",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "linkedin_learning",
+   "label": "Service",
+   "name": "LinkedIn Learning",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "nw_401k_match",
+   "label": "Stipend",
+   "name": "401(k) match",
+   "kind": "stipend",
+   "held": true
+  },
+  {
+   "id": "nw_commuter",
+   "label": "Stipend",
+   "name": "Commuter benefit (pre-tax)",
+   "kind": "stipend",
+   "held": true
+  },
+  {
+   "id": "nw_discount_portal",
+   "label": "Discount",
+   "name": "Employee discount portal",
+   "kind": "discount",
+   "held": true
+  },
+  {
+   "id": "nw_fsa",
+   "label": "Stipend",
+   "name": "Health FSA",
+   "kind": "stipend",
+   "held": true
+  },
+  {
+   "id": "nw_gym_discount",
+   "label": "Discount",
+   "name": "Corporate gym network rate",
+   "kind": "discount",
+   "held": true
+  },
+  {
+   "id": "nw_learning_budget",
+   "label": "Stipend",
+   "name": "Learning budget",
+   "kind": "stipend",
+   "held": true
+  },
+  {
+   "id": "nw_phone_stipend",
+   "label": "Stipend",
+   "name": "Phone stipend",
+   "kind": "stipend",
+   "held": true
+  },
+  {
+   "id": "nw_wellness_stipend",
+   "label": "Stipend",
+   "name": "Wellness stipend",
+   "kind": "stipend",
+   "held": true
+  },
+  {
+   "id": "oreilly_learning",
+   "label": "Service",
+   "name": "O'Reilly eBooks and videos",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "paramount_plus_essential",
+   "label": "Service",
+   "name": "Paramount+ Essential (With Ads)",
+   "kind": "service",
+   "held": false
+  },
+  {
+   "id": "prime_shipping",
+   "label": "Service",
+   "name": "Amazon Prime free shipping",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "prime_video_ads",
+   "label": "Service",
+   "name": "Prime Video (With Ads)",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "priority_pass_select",
+   "label": "Service",
+   "name": "Priority Pass Select",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "tutor_com",
+   "label": "Service",
+   "name": "Tutor.com",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "walmart_free_delivery",
+   "label": "Service",
+   "name": "Walmart+ free delivery ($35+)",
+   "kind": "service",
+   "held": true
+  },
+  {
+   "id": "walmart_plus_fuel",
+   "label": "Discount",
+   "name": "Fuel savings",
+   "kind": "discount",
+   "held": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "alex",
+   "to": "amazon_prime",
+   "type": "HAS"
+  },
+  {
+   "from": "alex",
+   "to": "apple_one_individual",
+   "type": "PAYS_FOR",
+   "cost": 204,
+   "via_product": "verizon_unlimited_plus"
+  },
+  {
+   "from": "alex",
+   "to": "chase_sapphire_reserve",
+   "type": "HAS"
+  },
+  {
+   "from": "alex",
+   "to": "costco_gold_star",
+   "type": "HAS"
+  },
+  {
+   "from": "alex",
+   "to": "disney_hulu_espn_select_ads",
+   "type": "PAYS_FOR",
+   "cost": 144,
+   "via_product": "verizon_unlimited_plus"
+  },
+  {
+   "from": "alex",
+   "to": "kaiser_health_plan",
+   "type": "HAS"
+  },
+  {
+   "from": "alex",
+   "to": "local_gym_membership",
+   "type": "PAYS_FOR",
+   "cost": 540.0
+  },
+  {
+   "from": "alex",
+   "to": "netflix_standard",
+   "type": "PAYS_FOR",
+   "cost": 239.88
+  },
+  {
+   "from": "alex",
+   "to": "northwind_labs",
+   "type": "WORKS_AT"
+  },
+  {
+   "from": "alex",
+   "to": "peacock_premium",
+   "type": "PAYS_FOR",
+   "cost": 155.88
+  },
+  {
+   "from": "alex",
+   "to": "sjpl",
+   "type": "MEMBER_OF"
+  },
+  {
+   "from": "alex",
+   "to": "sjpl_card",
+   "type": "HAS"
+  },
+  {
+   "from": "alex",
+   "to": "spotify_premium",
+   "type": "PAYS_FOR",
+   "cost": 155.88
+  },
+  {
+   "from": "alex",
+   "to": "verizon_unlimited_plus",
+   "type": "HAS"
+  },
+  {
+   "from": "alex",
+   "to": "walmart_plus",
+   "type": "HAS"
+  },
+  {
+   "from": "amazon_prime",
+   "to": "amazon_music_prime",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "apple_one_individual",
+   "to": "apple_arcade",
+   "type": "CONTAINS"
+  },
+  {
+   "from": "apple_one_individual",
+   "to": "apple_music",
+   "type": "CONTAINS"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "apple_music",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "apple_one_individual",
+   "to": "apple_tv",
+   "type": "CONTAINS"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "apple_tv",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "kaiser_health_plan",
+   "to": "calm_premium",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "kaiser_health_plan",
+   "to": "classpass_on_demand",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "costco_gold_star",
+   "to": "costco_member_pricing",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "csr_apple_one_discount",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "csr_dining_credit",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "csr_doordash_promos",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "csr_extended_warranty",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "csr_global_entry_credit",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "csr_lyft_credit",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "csr_peloton_credit",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "csr_purchase",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "csr_rental_car",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "csr_roadside",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "csr_stubhub_credit",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "csr_the_edit_credit",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "csr_travel_credit",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "csr_trip_delay",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "csr_trip_insurance",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "dashpass",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "disney_hulu_espn_select_ads",
+   "to": "disney_plus_ads",
+   "type": "CONTAINS"
+  },
+  {
+   "from": "northwind_labs",
+   "to": "eap_counseling",
+   "type": "PROVIDES"
+  },
+  {
+   "from": "disney_hulu_espn_select_ads",
+   "to": "espn_select_ads",
+   "type": "CONTAINS"
+  },
+  {
+   "from": "sjpl_card",
+   "to": "great_courses",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amazon_prime",
+   "to": "grubhub_plus",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "kaiser_health_plan",
+   "to": "headspace",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "northwind_labs",
+   "to": "headspace",
+   "type": "PROVIDES"
+  },
+  {
+   "from": "disney_hulu_espn_select_ads",
+   "to": "hulu_ads",
+   "type": "CONTAINS"
+  },
+  {
+   "from": "apple_one_individual",
+   "to": "icloud_plus_50gb",
+   "type": "CONTAINS"
+  },
+  {
+   "from": "kaiser_health_plan",
+   "to": "kaiser_complementary_care",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "kaiser_health_plan",
+   "to": "kaiser_one_pass_select",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "sjpl_card",
+   "to": "library_ebooks",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "northwind_labs",
+   "to": "linkedin_learning",
+   "type": "PROVIDES"
+  },
+  {
+   "from": "sjpl_card",
+   "to": "linkedin_learning",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "northwind_labs",
+   "to": "nw_401k_match",
+   "type": "PROVIDES"
+  },
+  {
+   "from": "northwind_labs",
+   "to": "nw_commuter",
+   "type": "PROVIDES"
+  },
+  {
+   "from": "northwind_labs",
+   "to": "nw_discount_portal",
+   "type": "PROVIDES"
+  },
+  {
+   "from": "northwind_labs",
+   "to": "nw_fsa",
+   "type": "PROVIDES"
+  },
+  {
+   "from": "northwind_labs",
+   "to": "nw_gym_discount",
+   "type": "PROVIDES"
+  },
+  {
+   "from": "northwind_labs",
+   "to": "nw_learning_budget",
+   "type": "PROVIDES"
+  },
+  {
+   "from": "northwind_labs",
+   "to": "nw_phone_stipend",
+   "type": "PROVIDES"
+  },
+  {
+   "from": "northwind_labs",
+   "to": "nw_wellness_stipend",
+   "type": "PROVIDES"
+  },
+  {
+   "from": "sjpl_card",
+   "to": "oreilly_learning",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "walmart_plus",
+   "to": "paramount_plus_essential",
+   "type": "INCLUDES",
+   "choice_group": "walmart_streaming",
+   "chosen": false
+  },
+  {
+   "from": "walmart_plus",
+   "to": "peacock_premium",
+   "type": "INCLUDES",
+   "choice_group": "walmart_streaming",
+   "chosen": true
+  },
+  {
+   "from": "amazon_prime",
+   "to": "prime_shipping",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "amazon_prime",
+   "to": "prime_video_ads",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "chase_sapphire_reserve",
+   "to": "priority_pass_select",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "sjpl_card",
+   "to": "tutor_com",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "walmart_plus",
+   "to": "walmart_free_delivery",
+   "type": "INCLUDES"
+  },
+  {
+   "from": "walmart_plus",
+   "to": "walmart_plus_fuel",
+   "type": "INCLUDES"
+  }
+ ],
+ "dropped": {
+  "not_held": 0,
+  "discounts": 0,
+  "over_cap": 0
+ }
+}

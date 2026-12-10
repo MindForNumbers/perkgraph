@@ -11,18 +11,16 @@
    "loses": [
     "Disney+ (With Ads) (rarely)"
    ]
-  },
+  }
+ ],
+ "kept_to_avoid_losing": [
   {
    "item": "first_tech_choice_rewards",
    "name": "First Tech Choice Rewards World Mastercard",
    "score": -50.0,
-   "annual_fee": 0,
-   "replace": [],
-   "saving": 0,
-   "loses": []
+   "why": "your only phone coverage that pays"
   }
  ],
- "kept_to_avoid_losing": [],
  "annual_cost_today": 239.76,
  "annual_cost_after": 83.88,
  "annual_saving": 155.88,
