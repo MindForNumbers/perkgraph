@@ -19,8 +19,8 @@ Summarized from https://relate.devpost.com/ and https://relate.devpost.com/rules
 
 | Criterion | Points | How PerkGraph earns it |
 | --- | --- | --- |
-| Relate and connected context | 30 | Seven perk sources in one `graph.rl`; duplicates are found as two paths to one service; agent uses it over MCP |
-| Functionality and completeness | 25 | All six core questions work end to end (`make demo`, one test each) |
+| Relate and connected context | 30 | 12 provider files in one `graph.rl`; duplicates are found as two paths to one service; agent uses it over MCP |
+| Functionality and completeness | 25 | All nine core questions work end to end (`make demo`, one test each) |
 | Usefulness | 20 | Dollar amounts found per year; with/without-graph comparison in the video |
 | Documentation and reproducibility | 15 | README + `make graph` from a clean clone; every perk has `source_url` + `as_of` |
 | Creativity | 10 | Cancel ripple, "Am I covered?", paste-a-benefits-guide moment |

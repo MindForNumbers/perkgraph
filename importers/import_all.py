@@ -131,7 +131,7 @@ def load_providers(g: Graph, files: list[Path]) -> dict[str, str]:
                 perk_label[c["id"]] = label
                 props = clean(c, ("id", "product", "applies_to", "applies_to_services", "requires"))
                 g.node(label, c["id"], {**props, **syn}, src)
-                edge = clean(c, tuple(k for k in c if k not in ("source_url", "as_of", "needs_activation")))
+                edge = clean(c, tuple(k for k in c if k not in ("source_url", "as_of", "third_party", "needs_activation")))
                 if c.get("product"):
                     g.rel("INCLUDES", "Product", c["product"], label, c["id"], edge, src)
                 else:                                   # employer stipends/discounts

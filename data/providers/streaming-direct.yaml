@@ -51,6 +51,7 @@ services:
     retail_monthly: 15.99
     notes: Includes YouTube Music Premium. Price from coverage of YouTube's April 2026 US increase (MacRumors).
     source_url: https://www.macrumors.com/2026/04/10/youtube-premium-price-increase/
+    third_party: true            # not the provider's own page
     as_of: 2026-12-05
   - id: youtube_music_premium
     name: YouTube Music Premium
@@ -58,6 +59,7 @@ services:
     category: music
     retail_monthly: 11.99
     source_url: https://9to5google.com/2026/04/10/youtube-premium-us-price-hike/
+    third_party: true            # not the provider's own page
     as_of: 2026-12-05
   - id: peacock_premium
     name: Peacock Premium (With Ads)
@@ -80,6 +82,7 @@ services:
     retail_monthly: 8.99
     notes: Price from coverage of Paramount's Jan 15, 2026 US increase.
     source_url: https://9to5mac.com/2025/11/11/paramount-announces-price-increases-for-every-streaming-plan/
+    third_party: true            # not the provider's own page
     as_of: 2026-12-05
   - id: paramount_plus_premium
     name: Paramount+ Premium
@@ -87,6 +90,7 @@ services:
     category: streaming
     retail_monthly: 13.99
     source_url: https://9to5mac.com/2025/11/11/paramount-announces-price-increases-for-every-streaming-plan/
+    third_party: true            # not the provider's own page
     as_of: 2026-12-05
   - id: hbo_max_ads
     name: HBO Max Basic with Ads
@@ -144,4 +148,5 @@ bundles:
     monthly_price: 26.99
     contains: [youtube_premium]
     source_url: https://www.macrumors.com/2026/04/10/youtube-premium-price-increase/
+    third_party: true            # not the provider's own page
     as_of: 2026-12-05

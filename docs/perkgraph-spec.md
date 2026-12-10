@@ -101,6 +101,9 @@ Priority Pass (Chase, Amex, Venture X), cell phone protection (Amex, Venture X, 
 ## Data policy
 - Provider perks are hand-curated from PUBLIC benefit pages. Every perk edge stores `source_url` and `as_of` (date
   checked). Perks change often: README explains how to refresh and that values are "as of" the date shown.
+  Where the provider's own page could not be read and a third-party page is cited instead, the item also has
+  `third_party: true` (on the node, and on the perk edge when that edge carries the source); the page shows
+  "(third-party source)" after that link.
 - The user's own data is only WHICH products they hold (no account numbers, no balances, no personal identifiers).
   Demo uses a synthetic persona, labeled as demo data. Employer packages are synthetic unless the user pastes their own
   benefits guide (stays local).
@@ -471,7 +474,7 @@ at $0.99/mo); StubHub and dining credits ($150 each) + wellness stipend + $750 l
 Peloton credit never activated (needs a Peloton membership Alex doesn't have, so listed as available if you
 subscribe, not at stake); Disney bundle and Spotify fading (90+ days unused); $160 travel credit resets Mar 10,
 two days before the Hawaii trip.
-1. Summary: "Save $648/yr · Use $2,230 by Dec 31" (best setup saving · at stake; never summed).  2. Duplicate: Apple TV + Apple Music via Sapphire Reserve AND Verizon Apple One (path shown).
+1. Full plan: "Save $648/yr · Use $2,230 by Dec 31" (best setup saving · at stake; never summed).  2. Duplicate: Apple TV + Apple Music via Sapphire Reserve AND Verizon Apple One (path shown).
 3. Use it or lose it: StubHub $150 half-year credit + FSA balance + wellness stipend before Dec 31.
 4. Paste employer benefits guide → Ember (Intake) adds perks → new duplicate appears (gym discount vs paid gym).
 5. Keep or cancel Verizon Apple One: score with reasons (−$204 fee, +$51 iCloud+, Apple TV/Music "also via Sapphire

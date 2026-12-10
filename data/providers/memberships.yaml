@@ -66,6 +66,7 @@ services:
     category: streaming
     retail_monthly: 8.99
     source_url: https://www.dealnews.com/features/streaming/prime-video/
+    third_party: true            # not the provider's own page
     as_of: 2026-12-05
   - {id: prime_video_ultra, name: Prime Video Ultra (ad-free + 4K), category: streaming}
   - {id: amazon_music_prime, name: Amazon Music Prime, category: music}

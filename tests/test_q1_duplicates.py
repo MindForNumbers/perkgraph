@@ -5,7 +5,7 @@ def test_duplicates(conn):
     d = core.duplicates(conn)
     paid = {r["id"]: r for r in d["paid"]}
     assert set(paid) == {"apple_tv", "apple_music", "peacock_premium"}
-    # Apple TV: keep the free Sapphire Reserve route, the Verizon Apple One add-on ($15/mo) is redundant
+    # Apple TV: keep the free Sapphire Reserve route, the Verizon Apple One add-on ($17/mo) is redundant
     tv = paid["apple_tv"]
     assert tv["keep"]["route"] == ["alex", "chase_sapphire_reserve", "apple_tv"]
     assert [x["route"] for x in tv["redundant"]] == [["alex", "apple_one_individual", "apple_tv"]]

@@ -104,6 +104,7 @@ protections:
     requires: Pay the monthly phone bill with the card
     notes: From CNBC Select's review; confirm in First Tech's Mastercard benefits guide.
     source_url: https://www.cnbc.com/select/choice-rewards-world-mastercard-review-2025/
+    third_party: true            # not the provider's own page
     as_of: 2026-12-05
   - id: boa_pr_rental_car
     name: Auto rental collision damage waiver

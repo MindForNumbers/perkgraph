@@ -206,6 +206,7 @@ protections:                    # (Product)-[:INCLUDES]->(Protection)-[:REQUIRES
     conditions: Trip delay over 6 hours, up to $500 per ticket
     notes: Third-party source (LendingTree), not Chase's page; confirm in the Guide to Benefits.
     source_url: https://www.lendingtree.com/credit-cards/guides/chase-sapphire-reserve-travel-insurance-benefits
+    third_party: true            # not the provider's own page
     as_of: 2026-12-05
   - id: csr_extended_warranty
     name: Extended warranty
@@ -214,6 +215,7 @@ protections:                    # (Product)-[:INCLUDES]->(Protection)-[:REQUIRES
     conditions: Adds 1 year to eligible manufacturer warranties of 3 years or less
     notes: Third-party source (The Motley Fool), not Chase's page; confirm in the Guide to Benefits.
     source_url: https://fool.com/the-ascent/credit-cards/articles/3-little-known-perks-of-the-chase-sapphire-reserve
+    third_party: true            # not the provider's own page
     as_of: 2026-12-05
   - id: csr_roadside
     name: Roadside assistance

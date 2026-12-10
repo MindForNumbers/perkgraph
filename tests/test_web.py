@@ -28,6 +28,7 @@ def test_static_file_stays_inside_web(tmp_path):
 def test_real_web_dir_has_the_page():
     assert static_file(WEB, "/").name == "index.html"
     assert static_file(WEB, "/app.js") and static_file(WEB, "/app.css")
+    assert static_file(WEB, "/data/meta.json") is None          # live: the page must not take the static path
     assert static_file(WEB, "/../graph.rl") is None and static_file(WEB, "/../server/main.py") is None
 
 

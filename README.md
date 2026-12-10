@@ -110,8 +110,6 @@ Onboarding tour: three steps (every number has a path, Ask Ember why, try anothe
 per browser (`localStorage` `pg_tour_done`); "How it works" in the sidebar reopens it. Esc skips; focus stays in the
 card and returns to the page when it closes. Ember's tip bubble waits until the tour is closed.
 
-Screenshots: TODO (Home, tour, Paid twice, Use it or lose it at 1280 and 390) before submission.
-
 "Add to calendar" (Use it or lose it, Hawaii trip) downloads one `.ics` with every deadline the API returns: lapses
 in the next 30 days, resets up to 120 days, renewals within a year (`renewals`) and the trip. Each event names its
 path ("Alex → Chase Sapphire Reserve → StubHub / viagogo credit") and its source URL with `as_of`. `web/ics.js` builds
@@ -217,7 +215,7 @@ through a queue to it. While it runs, nothing else (not even the `relate` CLI) c
 ```
 
 Tools: `summary`, `my_perks`, `duplicates`, `expiring`, `cancel_ripple`, `best_setup`, `am_i_covered`, `product_value`,
-`keep_or_cancel`, `what_if`, `plan_event` (an event id, or kind/start/end/place/categories to create one),
+`keep_or_cancel`, `what_if`, `what_if_summary`, `plan_event` (an event id, or kind/start/end/place/categories to create one),
 `weekly_brief`, `graph_view` (the person's own graph as nodes and edges), `log_usage` (a service: strength +1, last used; a credit/stipend: amount used this period), `run_cypher`
 (read-only: labeled nodes, LIMIT 100, always rolled back), and Intake as `propose_perks` (preview, writes nothing) +
 `confirm_perks` (writes with `source='user'`). The server gives the agent its rules as MCP instructions: answer only from

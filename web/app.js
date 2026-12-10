@@ -62,6 +62,9 @@ function savePerson(id) {
 }
 async function loadPeople() {
   if (PEOPLE.length) return;
+  if (!STATIC) {                              // the static copy has data/meta.json (make serve never serves data/): skip the API
+    try { if ((await fetch('data/meta.json')).ok) goStatic(); } catch { /* no file: live */ }
+  }
   PEOPLE = (await api('people')).people;
   DEFAULT_PERSON = (PEOPLE.find((p) => p.is_me) || PEOPLE[0] || { id: 'alex' }).id;
   const ids = PEOPLE.map((p) => p.id);
@@ -155,6 +158,7 @@ function fullText(x) {
 }
 const me = () => (N[PERSON] && N[PERSON].label === 'Person' ? N[PERSON] : { id: PERSON, name: PERSON });
 
+const THIRD_PARTY = ' (third-party source)';   // data marks third_party: true where the page isn't the provider's own
 /* Source line for the nodes on a route: each distinct source_url with its as_of; synthetic nodes without a URL say so.
    Something you pay for as an add-on through a product (Apple One via Verizon) is priced by that ADD_ON edge, so it
    cites the add-on's source_url/as_of instead of its own page. */
@@ -165,7 +169,7 @@ function sources(ids) {
     if (a && a.source_url) {
       if (!seen.has(a.source_url)) seen.set(a.source_url, { url: a.source_url, as_of: a.as_of, name: `${fullName(id)} add-on via ${fullName(a.product)}` });
     } else if (n.source_url) {
-      if (!seen.has(n.source_url)) seen.set(n.source_url, { url: n.source_url, as_of: n.as_of, name: fullName(id) });
+      if (!seen.has(n.source_url)) seen.set(n.source_url, { url: n.source_url, as_of: n.as_of, name: fullName(id), third_party: !!n.third_party });
     } else if (n.synthetic && n.label === 'Provider') notes.add(`${nm(id)} plan (synthetic)`);
     else if (String(n.source || '').startsWith('data/personas/') && n.label !== 'Person' && n.label !== 'LifeEvent') notes.add('your own entry (demo persona)');
   }
@@ -176,6 +180,7 @@ function sourceLine(ids, { prefix = 'Source: ', extra } = {}) {
   const parts = [];
   for (const l of links) {
     parts.push(h('a', { href: l.url, rel: 'noopener', target: '_blank' }, host(l.url)));
+    if (l.third_party) parts.push(THIRD_PARTY);
     parts.push(` (${l.name}${l.as_of ? ', as of ' + day(l.as_of, { year: true }) : ''})`, ' · ');
   }
   for (const t of notes) parts.push(t, ' · ');
@@ -371,8 +376,9 @@ function chatSources(ids) {
   for (const l of links) {
     const k = host(l.url), e = byHost.get(k) || byHost.set(k, { url: l.url, label: shortName(l.name), dates: [] }).get(k);
     e.dates.push(l.as_of);
+    e.third_party = e.third_party || l.third_party;
   }
-  const entry = ([k, e]) => [h('a', { href: e.url, rel: 'noopener', target: '_blank' }, k),
+  const entry = ([k, e]) => [h('a', { href: e.url, rel: 'noopener', target: '_blank' }, k), e.third_party ? THIRD_PARTY : '',
     ` (${e.label}${asOfSpan(e.dates) ? ', ' + asOfSpan(e.dates) : ''})`];
   const all = [...[...byHost].map(entry), ...notes];
   if (!all.length) return null;
@@ -1369,7 +1375,7 @@ const GOALS = { save_most: 'Save the most', keep_favorites: 'Keep my favorites',
 const numberWord = (n) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n);
 function shortSources(ids) {
   const { links, notes } = sources(ids);
-  const hosts = [...new Set(links.map((l) => host(l.url)))];
+  const hosts = [...new Set(links.map((l) => host(l.url) + (l.third_party ? THIRD_PARTY : '')))];
   const range = asOfSpan(links.map((l) => l.as_of));
   return 'Source: ' + [...hosts, ...notes].join(', ') + (range ? ' · ' + range : '');
 }

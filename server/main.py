@@ -91,6 +91,8 @@ def static_file(web: Path, url_path: str) -> Path | None:
     rel = unquote(url_path).replace("\\", "/").lstrip("/") or "index.html"
     if "\x00" in rel or any(part.startswith(".") for part in rel.split("/")):
         return None
+    if rel.split("/")[0] == "data":            # make export's copy for the static site: the live page uses /api
+        return None
     root = web.resolve()
     try:
         p = (root / rel).resolve()
