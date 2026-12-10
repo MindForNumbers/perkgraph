@@ -594,7 +594,8 @@ function creditIdea(sum) {
     askBtn('Ask Ember why', () => ({ q: `Does my ${nm(c.from_id)} pay for ${target}?`, tool: 'summary()', target, routes,
       a: [`Yes: ${nm(c.from_id)} includes the ${shortName(c.name)}, ${money(c.per_year)}/yr, and it applies to ${target}, which ${name} pays for directly at ${money(c.paid_per_year)}/yr.`,
         `It ${state}${c.deadline ? `, and this period's ${money(c.remaining)} lapses ${day(c.deadline)}` : ''}.${c.conditions ? ' ' + plain(c.conditions) : ''}`,
-        'Enrolling is something you do with the card issuer: PerkGraph never enrolls, cancels or buys anything.'] }))) };
+        'Enrolling is something you do with the card issuer: PerkGraph never enrolls, cancels or buys anything.'] })),
+    cypherBox({ file: 'q8_what_if', params: { add: [] } }, { file: 'q2_unused_expiring', params: { days: 30 } })) };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -616,7 +617,7 @@ screens.home = async () => {
     const d = dupAsk(g);
     ids.push(...d.ids);
     idea = ideaCard('The same thing, two ways', `That second route costs ${money(r.annual_cost, { round: true })}/yr`,
-      renderRoute(d.routes, d.target), sourceLine(d.ids), askBtn('Ask Ember why', d.ask));
+      renderRoute(d.routes, d.target), sourceLine(d.ids), askBtn('Ask Ember why', d.ask), cypherBox({ file: 'q1_duplicates' }));
   } else if ((credit = creditIdea(sum))) {
     ids.push(...credit.ids);
     idea = credit.el;
@@ -625,7 +626,7 @@ screens.home = async () => {
     ids.push(i.id, i.from_id);
     idea = ideaCard('Use it before it resets', `${money(i.remaining)} of your ${shortName(i.name)} resets ${day(i.deadline)}`,
       renderRoute([{ kind: 'due', label: `${i.status === 'not_activated' ? 'NOT ACTIVATED · ' : ''}RESETS ${day(i.deadline).toUpperCase()} · ${money(i.remaining)}`, via: [nm(i.from_id)], ids: i.route }], shortName(i.name)),
-      sourceLine([i.id, i.from_id]), askBtn('Ask Ember why', expiringMove(i).ask));
+      sourceLine([i.id, i.from_id]), askBtn('Ask Ember why', expiringMove(i).ask), cypherBox({ file: 'q2_unused_expiring', params: { days: 30 } }));
   }
   ids.push(...lapsing.flatMap((i) => [i.id, i.from_id]), ...dup.paid.flatMap((d) => [d.keep.item, ...d.redundant.map((x) => x.item)]));
   const door = (href, label, big, text) => h('a', { class: 'door', href },
@@ -649,10 +650,10 @@ screens.home = async () => {
     h('p', { class: 'fine' }, shortSources([...new Set(ids)])),
     emberFab());
 };
-function ideaCard(title, sub, route, src, ask) {
+function ideaCard(title, sub, route, src, ask, cy) {
   return h('section', { class: 'card lg idea', 'aria-labelledby': 'idea-title' },
     h('div', null, h('h2', { id: 'idea-title', class: 'h2 card-title' }, title), h('p', { class: 'body' }, sub)),
-    route, src, h('div', { class: 'idea-foot' }, ask, h('a', { class: 'fine graph-link', href: '#/graph' }, 'See the whole graph →')));
+    route, src, h('div', { class: 'idea-foot' }, ask, h('a', { class: 'fine graph-link', href: '#/graph' }, 'See the whole graph →')), cy);
 }
 /* A paid-twice group (dupGroups) as Home's idea and Ember's answer: keep vs paid routes, the ids they cite, and the
    ask (Home's idea card and Your graph give the same answer). */
@@ -799,7 +800,6 @@ screens.summary = async () => {
     ev.start && { date: ev.start, text: [h('a', { href: '#/trip', class: 'strong' }, eventLabel(evNode)), `: ${plural(ev.checklist.length, 'perk')} from your graph apply.`] },
   ].filter(Boolean).sort((a, b) => a.date.localeCompare(b.date));
 
-  const q1 = await api('query_text', { file: 'q1_duplicates' });
   return [
     head(`Full plan · ${day(wb.today, { year: true })}`,
       h('h1', { class: 'h1 big' }, headlineParts(sum)),
@@ -812,14 +812,13 @@ screens.summary = async () => {
       h('aside', { 'aria-labelledby': 'soon', class: 'side-col' },
         h('h2', { id: 'soon', class: 'h2' }, 'Coming up'),
         h('ol', { class: 'timeline' }, soon.map((s) => h('li', null,
-          h('span', { class: 'when' + (s.due ? ' due' : '') }, day(s.date)), h('span', { class: 'what' }, s.text)))),
-        behind(q1))),
+          h('span', { class: 'when' + (s.due ? ' due' : '') }, day(s.date)), h('span', { class: 'what' }, s.text)))))),
     emberFab(),
   ];
 };
 
 screens.duplicates = async () => {
-  const [dup, best, wb, q1] = await Promise.all([api('duplicates'), api('best_setup'), api('weekly_brief'), api('query_text', { file: 'q1_duplicates' })]);
+  const [dup, best, wb] = await Promise.all([api('duplicates'), api('best_setup'), api('weekly_brief')]);
   const groups = dupGroups(dup);
   const ripples = await Promise.all(groups.map((g) => api('cancel_ripple', { product: g.item })));
   const guarded = new Map(best.kept_to_avoid_losing.map((k) => [k.item, k]));
@@ -854,7 +853,8 @@ screens.duplicates = async () => {
           used.length ? `It also gives you ${listText(used.map((x) => `${shortName(x.name)} (you use it ${x.you_use})`))}, which nothing else covers: Cancel ripple shows what you'd lose.` : 'Nothing you use goes away if you drop it.',
           guard ? keepLine(nm(guard.item), guard.why, renews ? `, and it renews ${day(renews.renews_on)}` : '') : null] })),
       guard ? h('p', { class: 'notice warn' }, h('strong', null, 'Cancel one of these, not both.'),
-        ` ${nm(guard.item)} is your only other route to ${listText(svcNames)}${renews ? `, and it renews ${day(renews.renews_on)}` : ''}.`) : null);
+        ` ${nm(guard.item)} is your only other route to ${listText(svcNames)}${renews ? `, and it renews ${day(renews.renews_on)}` : ''}.`) : null,
+      cypherBox({ file: 'q1_duplicates' }));
   });
   const free = dup.free_overlaps.map((d) => h('div', { class: 'card' },
     h('strong', null, shortName(d.name)),
@@ -869,8 +869,8 @@ screens.duplicates = async () => {
       h('p', { class: 'fine' }, "Prices from each provider's public page, linked on each card. Usage is the demo persona's.")),
     cards,
     dup.free_overlaps.length ? h('section', { 'aria-labelledby': 'free', class: 'stack' },
-      h('h2', { id: 'free', class: 'h2' }, 'Covered twice, nothing to cancel'), h('div', { class: 'grid2' }, free)) : null,
-    behind(q1),
+      h('h2', { id: 'free', class: 'h2' }, 'Covered twice, nothing to cancel'), h('div', { class: 'grid2' }, free),
+      cypherBox({ file: 'q1_duplicates' })) : null,
   ];
 };
 
@@ -923,7 +923,8 @@ screens.useit = async () => {
       ...groups.map((g, k) => h('section', { 'aria-labelledby': `g${k}`, class: 'stack' },
         h('div', { class: 'group-head' }, h('h2', { id: `g${k}`, class: 'h2' }, k === 0 ? `By ${day(g.date)}` : `By ${day(g.date, { year: true })}`),
           h('span', { class: 'fine big-fine' }, `${plural(g.items.length, 'item')} · ${money(g.total)}`)),
-        h('ul', { class: 'xlist' }, g.items.map(expiringRow)))),
+        h('ul', { class: 'xlist' }, g.items.map(expiringRow)),
+        cypherBox({ file: 'q2_unused_expiring', params: { days: win } }))),
       groups.length ? null : h('p', { class: 'notice' }, 'Nothing lapses in this window.'),
       e.items.some((i) => !i.deadline) ? h('p', { class: 'notice' }, h('strong', null, 'Not activated, no deadline: '),
         `${listText(e.items.filter((i) => !i.deadline).map((i) => `${shortName(i.name)} from ${nm(i.from_id)}`))}. Activate it to start using it.`) : null,
@@ -1008,14 +1009,16 @@ screens.keep = async () => {
   const buttons = goalIds.map((g) => h('button', { type: 'button', class: 'toggle', 'aria-pressed': String(g === goal),
     onclick: () => { goal = g; fill(); } }, GOALS[g]));
   let items = [];
+  const cols = h('div', { class: 'cols' }, rows, why);
   const sync = () => history.replaceState(null, '', `#/keep-or-cancel?goal=${goal}${sel ? '&item=' + encodeURIComponent(sel) : ''}`);
   async function fill() {
     buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(goalIds[k] === goal)));
     items = (await api('keep_or_cancel', { goal })).items;
     if (!items.find((i) => i.item === sel)) sel = (items.find((i) => i.item === 'apple_one_individual') || items[0] || {}).item;
     rows.replaceChildren(...items.map((it) => h('button', { type: 'button', class: 'koc-row', 'aria-pressed': String(it.item === sel),
+      'data-item': it.item,
       onclick: (ev) => { sel = it.item; rows.querySelectorAll('.koc-row').forEach((b) => b.setAttribute('aria-pressed', String(b === ev.currentTarget))); showWhy(); sync();
-        if (matchMedia('(max-width: 760px)').matches) { const t = why.querySelector('h2'); t.setAttribute('tabindex', '-1'); t.focus(); t.scrollIntoView({ block: 'start' }); } } },
+        if (narrowKoc()) { const t = why.querySelector('h2'); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); ev.currentTarget.scrollIntoView({ block: 'start' }); } } },
       h('span', { class: 'koc-main' }, h('span', { class: 'koc-name' }, shortName(it.name)),
         h('span', { class: 'fine' }, `${money(it.fee)}/yr` + (it.owner && it.owner !== it.item ? ` · via ${nm(it.owner)}` : '')),
         cwBars(it),
@@ -1024,8 +1027,16 @@ screens.keep = async () => {
     showWhy(); sync();
     $('#status').textContent = `Scores for ${GOALS[goal]}`;
   }
+  // Phones: the Why panel opens inline, right under the row you tapped; wider screens keep it in the side column.
+  const narrowKoc = () => matchMedia('(max-width: 760px)').matches;
+  function placeWhy() {
+    const row = narrowKoc() && rows.querySelector(`.koc-row[data-item="${CSS.escape(sel || '')}"]`);
+    if (row) row.after(why);
+    else if (why.parentNode !== cols) cols.append(why);
+  }
   function showWhy() {
     const it = items.find((i) => i.item === sel);
+    placeWhy();
     if (!it) return why.replaceChildren();
     const ids = [...new Set(it.reasons.flatMap((r) => r.route))];
     why.replaceChildren(
@@ -1049,14 +1060,15 @@ screens.keep = async () => {
       }),
       h('ul', { class: 'reasons' }, it.reasons.map((r) => h('li', null, h('span', { class: 'reason' }, plain(r.text)),
         h('span', { class: 'fine' }, [shortName(me().name), ...r.route.slice(1).map(nm)].join(' → '))))),
-      h('p', { class: 'fine' }, "Close call = within $25 or 5% of the fee: you pay about what it's worth to you. Informational, not financial advice."));
+      h('p', { class: 'fine' }, "Close call = within $25 or 5% of the fee: you pay about what it's worth to you. Informational, not financial advice."),
+      cypherBox({ file: 'q7_keep_or_cancel' }));
   }
   await fill();
   return [
     head('Keep or cancel', h('h1', { class: 'h1' }, "What's each thing worth to you?"),
       h('p', { class: 'lede' }, "A score is what it's worth to you minus what it costs: perks you use and credits you spent, against the fee. Change your goal and the weights change.")),
     h('div', { class: 'toggles', role: 'group', 'aria-label': 'Your goal' }, buttons),
-    h('div', { class: 'cols' }, rows, why),
+    cols,
   ];
 };
 
@@ -1186,6 +1198,8 @@ screens.ripple = async () => {
             trip ? `Your ${tripName} ${tripText}.` : null,
             ...tips].filter(Boolean) };
       }),
+      cypherBox({ file: 'q3_cancel_ripple', params: { item } }, flips.length ? { file: 'q1_duplicates' } : null,
+        trip ? { file: 'q9_life_event', params: { event: trip.event } } : null),
     ].filter(Boolean));
     $('#status').textContent = `Showing what cancelling ${nm(item)} would change`;
   }
@@ -1247,7 +1261,9 @@ screens.trip = async () => {
             p.requires ? `It applies when you ${p.requires.replace(/^./, (x) => x.toLowerCase())}.` : null, p.conditions, p.notes],
           routes: [{ kind: 'keep', label: 'YOUR CARD PROVIDES', via: [nm(p.product)] }], ids: [c.id, p.product],
           follow: todoAsks.slice(0, 1) }));
-      }));
+      }),
+      cypherBox({ file: 'q9_life_event', params: { event: ev.event } },
+        ...[...new Set(needPay.map((c) => (prot.get(c.id) || {}).kind).filter(Boolean))].map((kind) => ({ file: 'q5_am_i_covered', params: { kind } }))));
   });
 
   // Do these first: use before it resets, activate, credits to use when booking, conditions to meet when paying
@@ -1500,10 +1516,84 @@ function shortSources(ids) {
   const range = asOfSpan(links.map((l) => l.as_of));
   return 'Source: ' + [...hosts, ...notes].join(', ') + (range ? ' · ' + range : '');
 }
-function behind(q) {
-  if (!q || !q.found) return null;
-  return h('details', { class: 'behind' }, h('summary', null, 'See the graph behind this'),
-    h('p', { class: 'fine' }, q.file), h('pre', null, q.cypher.trim()));
+/* The Cypher behind a finding card: a closed "Cypher" toggle that, when opened, loads each query file (query_text,
+   exported for every file), shows the parameters this card used, the query with its MATCH lines highlighted, and the
+   relate CLI line that runs it on graph.rl. CYPHER_PARAMS lists each file's $parameters in order;
+   tests/test_web.py checks it against queries/*.cypher. person and today are filled in here. */
+const CYPHER_PARAMS = {
+  q1_duplicates: ['person'],
+  q2_unused_expiring: ['person', 'today', 'days'],
+  q3_cancel_ripple: ['person', 'item'],
+  q4_best_setup: ['person', 'today'],
+  q5_am_i_covered: ['person', 'kind'],
+  q6_product_value: ['person', 'item', 'today'],
+  q7_keep_or_cancel: ['person', 'today'],
+  q8_what_if: ['person', 'add', 'today'],
+  q9_life_event: ['person', 'event', 'today'],
+};
+const CYPHER_WHAT = {
+  q1_duplicates: 'every route from you to each service, two or more of them = paid twice',
+  q2_unused_expiring: 'each credit and stipend, its period, deadline and what you used',
+  q3_cancel_ripple: 'every route through the item: what goes, what another route still covers',
+  q4_best_setup: 'the services you use and every route to each, so a drop never cuts the last one',
+  q5_am_i_covered: 'protections of one kind, their limits and what they require',
+  q6_product_value: 'what one product gives you that you use, against its fee',
+  q7_keep_or_cancel: 'one row per reason (fee, perk, credit), each with its route',
+  q8_what_if: 'today\'s routes plus what a change would add, for the before/after',
+  q9_life_event: 'from the trip\'s categories, up to 3 hops to the perks that apply',
+};
+let TODAY = null;                                                  // demo today, from weekly_brief (per person)
+async function demoToday() {
+  if (!TODAY || TODAY.person !== PERSON) TODAY = { person: PERSON, day: (await api('weekly_brief')).today };
+  return TODAY.day;
+}
+function cliArg(k, v) {
+  const bare = typeof v === 'number' || (typeof v === 'string' && /^[a-z_][a-z0-9_]*$/.test(v));
+  return `--param ${bare ? `${k}=${v}` : `'${k}=${JSON.stringify(v)}'`}`;
+}
+function cypherBox(...specs) {
+  specs = specs.filter(Boolean);
+  if (!specs.length) return null;
+  const body = h('div', { class: 'stack-sm' }, h('p', { class: 'fine' }, 'Loading the query…'));
+  let loaded = false;
+  async function load() {
+    if (loaded) return;
+    loaded = true;
+    const today = await demoToday();
+    const parts = await Promise.all(specs.map(async ({ file, params = {} }) => {
+      const q = await api('query_text', { file });
+      if (!q.found) return h('p', { class: 'fine' }, `queries/${file}.cypher is missing.`);
+      const all = { person: PERSON, today, ...params };
+      const names = CYPHER_PARAMS[file] || [];
+      const values = names.map((k) => [k, all[k]]);
+      const cli = ['relate --database ./graph.rl --read-only --mode table', ...values.map(([k, v]) => cliArg(k, v)),
+        `"$(cat ${q.file})"`].join(' ');
+      const copy = h('button', { type: 'button', class: 'btn ghost sm', onclick: async () => {
+        try { await navigator.clipboard.writeText(cli); copy.textContent = 'Copied'; }
+        catch { const r = document.createRange(); r.selectNodeContents(line); getSelection().removeAllRanges(); getSelection().addRange(r); copy.textContent = 'Selected: press Ctrl/⌘ C'; }
+        setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
+      } }, 'Copy');
+      const line = h('code', { class: 'cli-line' }, cli);
+      const isMatch = (l) => /^\s*(OPTIONAL\s+)?MATCH\b/.test(l);
+      return h('div', { class: 'stack-xs' },
+        h('p', { class: 'strong-sm' }, q.file, h('span', { class: 'fine' }, ` · ${CYPHER_WHAT[file] || ''}`)),
+        h('p', { class: 'fine mono' }, values.map(([k, v]) => `$${k} = ${JSON.stringify(v)}`).join(' · ')),
+        h('pre', { class: 'cypher-text', tabindex: '0', 'aria-label': `${q.file}; MATCH lines highlighted` },
+          q.cypher.trim().split('\n').map((l) => [isMatch(l) ? h('mark', null, l) : /^\s*\/\//.test(l) ? h('span', { class: 'cm' }, l) : l, '\n'])),
+        h('p', { class: 'fine' }, 'Run it yourself from a clone of the repo (Relate 1.5.0 CLI):'),
+        h('div', { class: 'cli' }, line, copy));
+    }));
+    body.replaceChildren(...parts, h('p', { class: 'fine' }, 'The page, the MCP tools and Ember run these same files on graph.rl through the PerkGraph API; Python then sorts, sums and words the rows.'));
+    for (const pre of body.querySelectorAll('pre.cypher-text')) {     // open at the first MATCH, past the comments
+      const m = pre.querySelector('mark');
+      // pre is position: relative, so the mark's offsetTop is measured inside it
+      if (m) requestAnimationFrame(() => { pre.scrollTop = Math.max(0, m.offsetTop - 28); });
+    }
+  }
+  const files = specs.map((x) => x.file).join(' + ');
+  const box = h('details', { class: 'behind cypher' }, h('summary', null, 'Cypher', h('span', { class: 'fine' }, ` · ${files}`)), body);
+  box.addEventListener('toggle', () => { if (box.open) load().catch((e) => { body.textContent = `Couldn't load the query: ${e.message}`; }); });
+  return box;
 }
 /* "Add to calendar" (web/ics.js): every deadline the API returns (lapses in the next 30 days, resets up to 120 days,
    renewals within a year, the trip) as one .ics, made in the browser, so it works on the static copy too. */
@@ -1686,11 +1776,11 @@ function showTour({ force = false, returnTo = null } = {}) {
     emberLine.textContent = `You get ${listText(g.services.map((d) => shortName(d.name)))} two ways: with ${listText(keeps)}, and again ${paidRouteText(g, { round: true })}.`;
   }).catch(() => {});
 }
-function moveCard({ title, amount, amountClass, body, routes, target, src, ask }) {
+function moveCard({ title, amount, amountClass, body, routes, target, src, ask, cy }) {
   return h('div', { class: 'card' },
     h('div', { class: 'card-row' }, h('span', { class: 'name' }, title), h('span', { class: 'amount ' + amountClass }, amount)),
     body ? h('div', { class: 'body' }, body) : null,
-    renderRoute(routes, target, { compact: true }), src, ask ? askBtn('Ask Ember why', ask) : null);
+    renderRoute(routes, target, { compact: true }), src, ask ? askBtn('Ask Ember why', ask) : null, cy);
 }
 function dropMove(d, groups) {
   const g = groups.find((x) => x.item === d.item);
@@ -1712,7 +1802,8 @@ function dropMove(d, groups) {
   const ask = out.ask = () => ({ follow: out.follow, q: `Why ${title.replace(/^./, (c) => c.toLowerCase())}?`, tool: g ? 'best_setup() + duplicates()' : 'best_setup()', target,
     a: [body, `In the best setup for "${GOALS[best_goal] || best_goal}" it scores ${money(d.score)} against a ${money(d.annual_fee)}/yr fee, so dropping it saves ${money(d.saving)}/yr.`],
     routes: routes.map((r, k) => ({ ...r, label: r.kind === 'keep' ? `KEEP · INCLUDED WITH ${r.via.join(' → ').toUpperCase()}` : `PAID · ${money(d.annual_fee / 12)}/MO` })) });
-  out.el = moveCard({ title, amount: `Save ${money(d.saving, { round: true })}/yr`, amountClass: 'save', body, routes, target, src: sourceLine(ids), ask });
+  out.el = moveCard({ title, amount: `Save ${money(d.saving, { round: true })}/yr`, amountClass: 'save', body, routes, target, src: sourceLine(ids), ask,
+    cy: cypherBox({ file: 'q7_keep_or_cancel' }, { file: 'q4_best_setup' }) });
   return out;
 }
 function expiringMove(i) {
@@ -1731,7 +1822,7 @@ function expiringMove(i) {
       `${money(i.remaining)} lapses ${day(i.deadline)}, ${plural(i.days_left, 'day')} from now.${i.status === 'not_activated' ? ` Activate it with ${nm(i.from_id)} first.` : ''}`],
     routes: routes.map((r) => ({ ...r, label: `LAPSES ${day(i.deadline).toUpperCase()} · ${money(i.remaining)}` })) });
   out.el = moveCard({ title, amount: `${money(i.remaining)} by ${day(i.deadline)}`, amountClass: 'due', body,
-    routes, target: shortName(i.name), src: sourceLine(ids), ask });
+    routes, target: shortName(i.name), src: sourceLine(ids), ask, cy: cypherBox({ file: 'q2_unused_expiring', params: { days: 30 } }) });
   return out;
 }
 
@@ -1745,7 +1836,7 @@ const G_GROUPS = [
   { label: 'Credits & stipends', kinds: ['credit', 'stipend'] }, { label: 'Discounts', kinds: ['discount'] },
 ];
 const G_AT_STAKE = new Set(['not_activated', 'unused', 'partly_used']);      // core.AT_STAKE: what at_stake_total sums
-const G_FILTERS = [['all', 'All'], ['paid', 'Paid twice'], ['useit', 'Use it or lose it'], ['protection', 'Protections']];
+const G_FILTERS = [['all', 'Show everything'], ['paid', 'Paid twice'], ['useit', 'Use it or lose it'], ['protection', 'Protections']];
 const G_ROW = 34, G_HEAD = 40, G_SRC_GAP = 42, G_X1 = 104, G_X2 = 450;
 const ekey = (a, b) => `${a}>${b}`;
 const G_VERB = { HAS: 'you have it', PAYS_FOR: 'you pay for it', WORKS_AT: 'your employer', MEMBER_OF: 'you are a member',
@@ -1898,13 +1989,24 @@ function graphCanvas(gv, L, hl, pick) {
     canvas.style.width = `${right + 8}px`;
     lines.setAttribute('width', right + 8); lines.setAttribute('height', L.height);
     const order = { undefined: 0, notchosen: 0, dispatch: 1, due: 2, keep: 3, paid: 4 };
+    const srcYs = gv.nodes.filter((n) => L.pos[n.id] && L.pos[n.id].col === 1).map((n) => L.pos[n.id].y).sort((a, b) => a - b);
+    let srcRight = G_X1;
+    for (const [id, b] of pills) if (L.pos[id] && L.pos[id].col === 1) srcRight = Math.max(srcRight, b.offsetLeft + b.offsetWidth);
+    const gaps = srcYs.length ? [srcYs[0] - G_ROW * 0.75, ...srcYs.slice(1).map((y, i) => (y + srcYs[i]) / 2), srcYs[srcYs.length - 1] + G_ROW * 0.75] : [0];
+    const gapNear = (y) => gaps.reduce((best, g) => (Math.abs(g - y) < Math.abs(best - y) ? g : best), gaps[0]);
     [...gv.edges].sort((a, b) => order[hl.edge.get(ekey(a.from, a.to))] - order[hl.edge.get(ekey(b.from, b.to))]).forEach((e) => {
       const a = pills.get(e.from), b = pills.get(e.to);
       if (!a || !b) return;
       const x1 = a.offsetLeft + a.offsetWidth, y1 = L.pos[e.from].y, x2 = b.offsetLeft, y2 = L.pos[e.to].y, mx = (x1 + x2) / 2;
       const kind = hl.edge.get(ekey(e.from, e.to)) || 'plain';
       const g = svg('g', { class: `ge ge-${kind}`, 'data-from': e.from, 'data-to': e.to });
-      const d = `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+      let d = `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+      if (L.pos[e.from].col === 0 && L.pos[e.to].col === 2) {
+        // you → a service you pay for directly: pass through the gap between source pills nearest the service, so
+        // the line never runs behind a source and reads as coming from it
+        const gy = gapNear(y2), xa = G_X1 - 30, xb = srcRight + 24;
+        d = `M ${x1} ${y1} C ${(x1 + xa) / 2} ${y1}, ${(x1 + xa) / 2} ${gy}, ${xa} ${gy} L ${xb} ${gy} C ${(xb + x2) / 2} ${gy}, ${(xb + x2) / 2} ${y2}, ${x2} ${y2}`;
+      }
       if (kind === 'dispatch') {
         const t = svg('title', {}); t.textContent = `dispatch only: ${nm(e.from)} sends help, you pay the provider`;
         g.append(t, svg('path', { d, class: 'ge-hit' }));
@@ -1972,44 +2074,62 @@ screens.graph = async () => {
   const name = shortName(me().name);
   const note = h('aside', { class: 'card g-note', 'aria-live': 'polite', 'aria-label': 'Selected item' },
     h('p', { class: 'body' }, 'Pick anything in the graph (or the list) to see every route that reaches it and where the data comes from.'));
-  let selected = null, filter = 'all', listOn = false;
+  // Opens on a Paid-twice focus: only the routes of what's paid twice, drawn on their own (a second, smaller
+  // graph); "Show everything" is the whole graph. With nothing paid twice it opens on everything.
+  const focusSet = dup.paid.length ? hl.sets.paid : null;
+  const fgv = focusSet && { ...gv, nodes: gv.nodes.filter((n) => focusSet.has(n.id)),
+    edges: gv.edges.filter((e) => focusSet.has(e.from) && focusSet.has(e.to)) };
+  const narrow = matchMedia('(max-width: 760px)').matches;     // phones open on the List view
+  let selected = null, filter = focusSet ? 'focus' : 'all', listOn = narrow;
   const pick = (id) => {
     selected = id;
-    for (const [k, b] of canvas.pills) b.setAttribute('aria-pressed', String(k === id));
+    for (const c of [canvas, focus].filter(Boolean)) for (const [k, b] of c.pills) b.setAttribute('aria-pressed', String(k === id));
     note.replaceChildren(...[graphNote(gv, L, hl, id)].flat(Infinity).filter(Boolean));
     if (note.getBoundingClientRect().top < 0 || note.getBoundingClientRect().top > innerHeight) note.scrollIntoView({ block: 'nearest' });
   };
   const canvas = graphCanvas(gv, L, hl, pick);
+  const focus = fgv ? graphCanvas(fgv, graphLayout(fgv), hl, pick) : null;
   const list = graphList(gv, L, hl, pick);
   const status = h('p', { class: 'fine', 'aria-live': 'polite' });
   const STATUS_TEXT = {
     all: `${plural(gv.nodes.length - 1, 'thing')} in ${name}'s graph.`,
     paid: dup.paid.length ? `${plural(dup.paid.length, 'service')} paid twice: the green route is the one to keep, the brick one costs ${money(dup.annual_waste_total, { round: true })}/yr.` : `Nothing ${name} pays for twice.`,
+    focus: dup.paid.length ? `Only what ${name} pays for twice: ${plural(dup.paid.length, 'service')}, each reached by two routes. Green is the one to keep; the brick one costs ${money(dup.annual_waste_total, { round: true })}/yr. Show everything for the rest of ${name}'s ${gv.nodes.length - 1} things.` : '',
     useit: hl.ring.size ? `${plural(hl.ring.size, 'item')} to use or activate in the next 30 days: ${money(e30.at_stake_total, { round: true })} at stake.` : 'Nothing lapses in the next 30 days.',
     protection: `${plural(gv.nodes.filter((n) => n.kind === 'protection').length, 'protection')}. Dashed: dispatch only, you pay the provider.`,
   };
+  const setOf = (f) => (f === 'all' ? null : hl.sets[f === 'focus' ? 'paid' : f]);
   function fadeEdges() {
-    const keep = filter === 'all' ? null : hl.sets[filter];
+    const keep = filter === 'focus' ? null : setOf(filter);
     for (const g of canvas.paths) g.classList.toggle('faded', !!keep && !(keep.has(g.dataset.from) && keep.has(g.dataset.to)));
   }
   canvas.after = fadeEdges;
   function apply() {
-    const keep = filter === 'all' ? null : hl.sets[filter];
+    const keep = setOf(filter);
     const on = (id) => !keep || keep.has(id);
-    for (const [k, b] of canvas.pills) b.classList.toggle('faded', !on(k));
+    for (const [k, b] of canvas.pills) b.classList.toggle('faded', filter !== 'focus' && !on(k));
     fadeEdges();
     for (const li of list.querySelectorAll('li[data-id]')) li.hidden = !on(li.dataset.id);
+    showCanvas();
     status.textContent = STATUS_TEXT[filter];
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.f === filter)));
   }
-  const chips = G_FILTERS.map(([f, label]) => h('button', { type: 'button', class: 'toggle', 'data-f': f, 'aria-pressed': String(f === 'all'),
+  const filters = focusSet ? [['focus', 'Paid twice'], ['all', 'Show everything'], ...G_FILTERS.filter(([f]) => f !== 'all' && f !== 'paid')]
+    : G_FILTERS.filter(([f]) => f !== 'paid');
+  const chips = filters.map(([f, label]) => h('button', { type: 'button', class: 'toggle', 'data-f': f, 'aria-pressed': String(f === filter),
     onclick: () => { filter = f; apply(); } }, label));
   const scroll = h('div', { class: 'g-scroll', tabindex: '0', role: 'group', 'aria-label': `${name}'s graph, drawn. Each item is a button; the list view has the same routes as text.` }, canvas.el);
-  const listWrap = h('div', { class: 'g-listwrap', hidden: true }, list);
-  const listBtn = h('button', { type: 'button', class: 'toggle', 'aria-pressed': 'false', onclick: () => {
+  const fscroll = focus ? h('div', { class: 'g-scroll', tabindex: '0', role: 'group', 'aria-label': `What ${name} pays for twice, drawn. Each item is a button; the list view has the same routes as text.` }, focus.el) : null;
+  const listWrap = h('div', { class: 'g-listwrap', hidden: !listOn }, list);
+  function showCanvas() {
+    const f = filter === 'focus' && focus;
+    scroll.hidden = listOn || f; if (fscroll) fscroll.hidden = listOn || !f;
+    listWrap.hidden = !listOn;
+    if (!listOn) (f ? focus : canvas).draw();
+  }
+  const listBtn = h('button', { type: 'button', class: 'toggle', 'aria-pressed': String(listOn), onclick: () => {
     listOn = !listOn; listBtn.setAttribute('aria-pressed', String(listOn));
-    scroll.hidden = listOn; listWrap.hidden = !listOn;
-    if (!listOn) canvas.draw();
+    showCanvas();
   } }, 'List view');
   setTimeout(apply, 0);
   const dropped = Object.entries(gv.dropped || {}).filter(([, v]) => v);
@@ -2025,7 +2145,7 @@ screens.graph = async () => {
       h('section', { class: 'card lg g-card', 'aria-label': `${name}'s graph` },
         h('p', { class: 'fine g-legend' }, h('span', { class: 'lg-keep' }, 'Green: the route to keep'), ' · ', h('span', { class: 'lg-paid' }, 'Brick: the route paid twice'),
           ' · ', h('span', { class: 'lg-due' }, 'Amber ring: use it or lose it'), ' · Dashed: dispatch only (you pay) · Dotted: not chosen'),
-        scroll, listWrap,
+        fscroll, scroll, listWrap,
         dropped.length ? h('p', { class: 'fine' }, `Not drawn, to keep it readable: ${listText(dropped.map(([k, v]) => `${v} ${{ not_held: 'not-chosen items', discounts: 'discounts', over_cap: 'more items' }[k]}`))}.`) : null,
         h('p', { class: 'fine' }, 'Drawn from your graph. The highlights are the same results as Paid twice and Use it or lose it.')),
       note),

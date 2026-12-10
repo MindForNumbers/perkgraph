@@ -64,3 +64,28 @@ def test_export_covers_every_api_call_in_the_page():
     js_list = lambda xs: json.dumps(list(xs)).replace('"', "'")                       # noqa: E731
     assert all(f"{who}: {js_list(items)}" in js for who, items in export_web.RIPPLE_ITEMS.items())
     assert f"const NO_PERSON = new Set({js_list(sorted(export_web.NO_PERSON))})" in js
+
+
+def test_cypher_toggles_match_the_query_files():
+    """Each finding card's Cypher toggle (web/app.js cypherBox, Dec 9) names a real queries/<file>.cypher, lists that
+    file's $parameters exactly (CYPHER_PARAMS, used for the params line and the relate CLI line), and make export
+    writes query_text for every query file so the static copy has them all."""
+    import re
+    import sys
+    from server import core
+    from server.main import WEB as web
+    sys.path.insert(0, str(web.parent / "scripts"))
+    import export_web
+    js = (web / "app.js").read_text()
+    block = re.search(r"const CYPHER_PARAMS = \{(.*?)\n\};", js, re.S).group(1)
+    declared = {f: re.findall(r"'(\w+)'", ps) for f, ps in re.findall(r"(\w+): \[([^\]]*)\]", block)}
+    for f, names in declared.items():
+        text = (core.QUERIES / f"{f}.cypher").read_text()
+        code = "\n".join(line.split("//")[0] for line in text.splitlines())        # params named in comments don't count
+        assert sorted(names) == sorted(set(re.findall(r"\$(\w+)", code))), f
+    used = set(re.findall(r"file: '(\w+)'", js))
+    assert used and used <= set(declared), used - set(declared)
+    assert {"q1_duplicates", "q2_unused_expiring", "q3_cancel_ripple", "q7_keep_or_cancel", "q9_life_event"} <= used
+    exported = {p["file"] for n, p in export_web.GETS if n == "query_text"}
+    assert exported == {f.stem for f in core.QUERIES.glob("*.cypher")}
+    assert "behind(" not in js                                   # the old page-level Q1 dump is gone

@@ -13,7 +13,7 @@ writes (source='user').
 | Home | `summary`, `duplicates`, `expiring?days=30`, `plan_event`, `weekly_brief`, `whatif_examples`; live only `holdings`, `what_if_summary?add=&remove=` |
 | Your graph (`#/graph`) | `graph_view`, `duplicates`, `expiring?days=30`, `nodes` (source_url, as_of in the side note) |
 | Full plan (`#/plan`) | `summary`, `duplicates`, `expiring?days=30`, `expiring?days=120`, `best_setup`, `weekly_brief`, `plan_event`, `my_perks` (count of sources), `nodes` |
-| Paid twice | `duplicates`, `nodes` (names, `source_url`, `as_of`), `query_text?file=q1_duplicates` |
+| Paid twice | `duplicates`, `nodes` (names, `source_url`, `as_of`); every finding card's Cypher toggle: `query_text?file=<q1…q9>` (loaded when opened) |
 | Use it or lose it | `expiring?days=30`, `expiring?days=120`, `nodes`; Add to calendar also `renewals?days=365`, `plan_event` |
 | Keep or cancel | `keep_or_cancel?goal=<save_most, keep_favorites, travel, fewest_products>`, `nodes` |
 | Cancel ripple | `holdings` (chips: the person's paid items plus every held card and membership), `cancel_ripple?product=<each chip>`, `best_setup`, `nodes` |
@@ -31,7 +31,8 @@ writes (source='user').
   page looks them up in `nodes` for the products, bundles, credits and services on each route. Providers and
   Stipends have no `source_url` (the employer is synthetic), so their source line comes from `synthetic`.
 - `plan_event` returns `start` but not `end`, `place` or `kind`: read from the LifeEvent in `nodes`.
-- `GET /api/query_text?file=q1_duplicates` returns the Cypher file behind "See the graph behind this".
+- `GET /api/query_text?file=q1_duplicates` returns the Cypher file behind a card's "Cypher" toggle; `make export` writes one
+  per `queries/*.cypher`.
 - `GET /api/sample_guide` returns the demo benefits text (`data/demo/northwind-benefits.txt`) for Intake.
 - Every read endpoint takes an optional `person=<id>` (default: the `is_me` Person, Alex); an unknown id is a 400.
   `GET /api/people` returns `{people: [{id, name, role, synthetic, is_me}]}`, the default first. The page adds

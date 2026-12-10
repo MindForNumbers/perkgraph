@@ -104,6 +104,19 @@ details.behind summary::-webkit-details-marker { display: none; }
 details.behind summary { list-style: none; }
 details.behind pre { margin: 10px 0 0; white-space: pre-wrap; font-family: var(--mono); font-size: 12px; line-height: 1.5;
   color: var(--text2); max-height: 360px; overflow: auto; }
+/* The Cypher toggle on each finding card (cypherBox): query, its MATCH lines marked, the relate CLI line to copy */
+details.cypher { padding: 10px 14px; border-radius: 14px; }
+details.cypher summary { margin: -8px 0; min-height: 40px; font-size: 13px; }
+details.cypher[open] > div { margin-top: 12px; }
+details.cypher .mono { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
+details.cypher pre.cypher-text { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+details.cypher pre mark { background: #FBF1DE; color: var(--ink); border-radius: 3px; }
+details.cypher pre .cm { color: var(--muted); }
+details.cypher pre.cypher-text { position: relative; }
+.cli { display: flex; align-items: flex-start; gap: 8px; }
+.cli-line { flex: 1; min-width: 0; display: block; padding: 8px 10px; border-radius: 10px; background: var(--ink); color: #F5EFE6;
+  font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.btn.sm { min-height: 36px; padding: 6px 12px; font-size: 13px; flex: 0 0 auto; }
 /* Route graph (docs/design/Route.dc.html) */
 .route { position: relative; width: 100%; }
 .route-scroll { width: 100%; overflow-x: auto; border-radius: 8px; }
@@ -179,9 +192,9 @@ main:has(.ember-fab) { padding-bottom: 120px; }
   .app { flex-direction: column; flex-wrap: nowrap; }
   .app > * { min-width: 0; max-width: 100%; }
   .nav { flex: 0 0 auto; min-width: 0; max-width: none; padding: 12px 12px 8px; gap: 8px; border-right: 0; border-bottom: 1px solid var(--border); }
-  .nav-list { min-width: 0; flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; scrollbar-width: thin; }
+  .nav-list { min-width: 0; flex-direction: row; flex-wrap: wrap; gap: 6px; padding-bottom: 4px; }   /* all 9 links in view, no hidden scroll */
   .nav-list li { flex: 0 0 auto; }
-  .nav-list a { white-space: nowrap; border: 1px solid var(--border); }
+  .nav-list a { white-space: nowrap; border: 1px solid var(--border); padding-top: 6px; padding-bottom: 6px; min-height: 36px; }
   .persona { display: none; }
   main { padding: 24px 16px 32px; gap: 20px; }
   .foot { padding: 16px 16px 104px; }
@@ -439,7 +452,7 @@ body.static .static-note { display: block; }
 .g-note { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow: auto; }
 .g-note .h2 { font-size: 20px; }
 .g-note-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
-@media (max-width: 1199px) {
+@media (max-width: 1439px) {      /* the note goes under the graph, so the right column's pills fit without scrolling */
   .g-layout { grid-template-columns: minmax(0, 1fr); }
   .g-note { top: auto; bottom: 0; max-height: 45dvh; box-shadow: 0 -6px 24px rgba(28, 25, 23, .12); }
 }

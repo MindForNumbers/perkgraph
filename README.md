@@ -16,7 +16,7 @@ Anthropic key: see [Ember with a model](#ember-with-a-model-optional)).
 ```bash
 git clone https://github.com/MindForNumbers/perkgraph.git && cd perkgraph
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # make uses .venv automatically
-make test     # 86 tests: one or more per core question, against the committed graph.rl (no key needed)
+make test     # 87 tests: one or more per core question, against the committed graph.rl (no key needed)
 make serve    # open http://127.0.0.1:8765/ (Ctrl-C to stop; it holds graph.rl while it runs)
 ```
 
@@ -89,7 +89,7 @@ the designs in `docs/design/` are layout references only. Response shapes: `docs
 | Cancel ripple | `#/cancel-ripple?product=` | cancel_ripple for paid items and every held card and membership (holdings): routes that stay vs are cut, lost / still covered / stops paying (and prices not in the data), a duplicate that flips to its paid route (cancel Sapphire Reserve: Apple Music and TV stay only through the paid Apple One), what the planned trip loses, plus best_setup's replacement and must-keep routes |
 | Hawaii trip | `#/trip` | plan_event?event=hawaii_trip_2027 (pay-with card, use before it resets, credits, conditions, uncovered categories) + am_i_covered for its protection kinds; Add to calendar |
 | Add a benefits guide | `#/add-guide` | sample_guide, then POST propose_perks (Ember's question), propose_perks again on yes, POST confirm_perks only after "Save to my graph". The browser has no model: for the sample text (`data/demo/northwind-benefits.txt`) the extraction is fixed; Ember in Claude Code reads any guide |
-| Your graph | `#/graph` | graph_view (the person's own nodes and edges, max 80), highlights from duplicates and expiring?days=30: paid-twice routes green (keep) / brick (paid), credits and stipends at stake ringed amber, roadside dispatch-only edges dashed; filter chips, a side note per node (routes, source, as_of, Ask Ember why) and a List view with the same routes as text |
+| Your graph | `#/graph` | graph_view (the person's own nodes and edges, max 80), highlights from duplicates and expiring?days=30: paid-twice routes green (keep) / brick (paid), credits and stipends at stake ringed amber, roadside dispatch-only edges dashed; opens on a Paid-twice focus (only those routes), then Show everything, Use it or lose it, Protections; a side note per node (routes, source, as_of, Ask Ember why) and a List view with the same routes as text (the default on phones) |
 | Paid twice | `#/duplicates` | duplicates (both routes, waste/yr), cancel_ripple (what the paid route also gives you), best_setup (which free route must stay) |
 
 Home (`#/`) is short: the headline ("Save $648/yr. Use $2,230 by Dec 31.", the same numbers as the full plan; "Use
@@ -139,7 +139,8 @@ screen readers get each route as a text list.
 The page reads route ids through `GET /api/nodes` (names, `source_url`, `as_of` of every node, plus the `ADD_ON` edge of
 each add-on Alex pays for through a product, so Apple One and the Disney bundle cite Verizon's add-on page and price, not
 their own) and shows the Cypher
-behind a finding through `GET /api/query_text?file=<query>`: read-only adapters in `server/api.py`.
+behind every finding card through `GET /api/query_text?file=<query>` (a "Cypher" toggle: the file, the params that card
+used, MATCH lines highlighted, and the `relate` CLI line to run it yourself): read-only adapters in `server/api.py`.
 
 ## How PerkGraph uses Relate, and why
 

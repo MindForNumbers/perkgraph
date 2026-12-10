@@ -427,7 +427,12 @@ Ember's coral→amber gradient appears only on the orb, the short nudge bubble a
 (side panel, Intake, tour step 2) are ink on #FDF1EA (15.9:1) with a 4px gradient bar on the left. Buttons are solid ink.
 Ember panel: a full-height column (100dvh): header, the answer and its path scroll, "Ask a follow-up" pinned at the bottom.
 Type: Bricolage Grotesque (display) + DM Sans (body), tabular digits. Mockups: `docs/design/`; `web/` implements them.
-Plain-language findings first; path/Cypher behind "See the graph behind this".
+Plain-language findings first; path on the card, Cypher behind a closed "Cypher" toggle on every finding card (Dec 9:
+the query file, the params the card used, MATCH lines highlighted, comments muted, and the `relate --database ./graph.rl
+--read-only` line to copy; `CYPHER_PARAMS` in web/app.js lists each file's parameters and tests/test_web.py checks it).
+Your graph (Dec 9) opens on a Paid-twice focus (only the paid-twice routes, drawn on their own; "Show everything" next);
+phones open on its List view; the side note sits under the graph below 1440px so pills never clip; a "you → service"
+edge passes between source pills. Narrow screens: the nav wraps (all 9 links), Keep or cancel's Why opens under the row.
 Home (`#/`, Dec 7; max 1100px): eyebrow "<person> · synthetic demo person · <today>", 52px headline "Save $X/yr. Use $Y
 by Dec 31." (summary's numbers, green/amber), a lede; one idea card ("The same thing, two ways": the top paid-twice item
 as keep vs paid route, "That second route costs $N/yr", Ask Ember why; no duplicates → "Use it before it resets" with
