@@ -20,6 +20,8 @@ def test_unused_expiring(conn, monkeypatch):
     assert by_id["csr_dining_credit"]["period_label"] == "2026-H2"
     assert all(r["days_left"] == 26 for r in e["items"])
     assert e["at_stake_total"] == 2230          # no_usage_logged items are not counted
+    # the headline's due total: at stake and lapsing within the window (all of Alex's are, so the same)
+    assert (e["due_total"], e["due_by"]) == (2230, date(2026, 12, 31))
     # the Peloton credit applies only to a Peloton membership Alex doesn't have: listed apart, not at stake
     pel, = e["available_if_you_subscribe"]
     assert (pel["id"], pel["remaining"], pel["needs"]) == ("csr_peloton_credit", 10, ["peloton_app_membership"])
@@ -49,3 +51,7 @@ def test_credit_for_something_you_dont_hold_is_not_at_stake(conn):
     ids = {x["id"] for x in e["items"]}
     assert {"amex_plat_uber_one", "amex_plat_digital_entertainment"} <= ids and "amex_plat_walmart_plus" not in ids
     assert e["at_stake_total"] == 495
+    assert (e["due_total"], e["due_by"]) == (495, date(2026, 12, 31))
+    assert core.summary(conn, person="taylor")["headline"] == "Use $495 by Dec 31"
+    j = core.summary(conn, person="jordan")
+    assert (j["headline"], j["use_amount"], j["use_by"]) == ("Save $156/yr", 0, None)

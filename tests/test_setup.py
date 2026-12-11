@@ -2,6 +2,7 @@
 change, the rebuild replays it, remove_setup deletes it, and make export / make pages never include it. Each test
 writes to its own copy of graph.rl, never the committed file."""
 import shutil
+from datetime import date
 import subprocess
 import sys
 
@@ -171,12 +172,17 @@ def test_export_excludes_you_and_pages_check(tmp_path, monkeypatch):
 
 
 def test_one_card_setup_reads_well(conn):
-    """A small setup: one card, no subscriptions. Nothing paid twice, nothing to save; the "Use" date says its year
-    when a not-activated perk runs past this year."""
+    """A small setup: one card, no subscriptions. Nothing paid twice, nothing to save. The "Use" headline counts only
+    what is at stake and lapses in the next 30 days (the lead group of Use it or lose it): the not-activated Apple
+    Music, Apple TV and DashPass perks run into 2027 and later, so they're listed under activate, not in the headline."""
     assert setup.setup_person(conn, items=["chase_sapphire_reserve"])["ok"]
     assert core.duplicates(conn, "you")["paid"] == []
+    e = core.expiring(conn, days=30, person="you")
+    later = {r["id"] for r in e["items"] if r["status"] == "not_activated" and r["deadline"]
+             and r["deadline"] > date(2026, 12, 31)}
+    assert {"apple_music", "apple_tv"} <= later                           # still listed on Use it or lose it
+    assert later.isdisjoint(e["due_ids"]) and e["due_total"] < e["at_stake_total"]
     s = core.summary(conn, person="you")
-    assert s["save_per_year"] == 0 and s["headline"].startswith("Use ")
-    if s["use_by"].year != core.today().year:
-        assert s["headline"].endswith(f", {s['use_by'].year}")
+    assert s["save_per_year"] == 0 and s["use_by"] == date(2026, 12, 31)
+    assert s["headline"] == f"Use {core.money(e['due_total'])} by Dec 31" and s["use_amount"] == e["due_total"]
     assert core.summary(conn, person="alex")["headline"] == "Save $648/yr · Use $2,230 by Dec 31"

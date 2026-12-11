@@ -57,7 +57,8 @@ save_per_year: number (647.88)
 goal: string ("save_most")
 use_amount: number (2230)
 use_by: string ("2026-12-31")
-today: string ("2026-12-05")   # Dec 9: the demo today; the headline adds use_by's year when it differs ("by Dec 31, 2029")
+today: string ("2026-12-05")   # Dec 9: the demo today; the headline adds use_by's year if it ever differs
+# Dec 10: use_amount / use_by = expiring?days=30 due_total / due_by (at stake and lapsing in 30 days)
 informational: string ("Not financial advice.")
 # Dec 9. With nothing to save the headline is only "Use $495 by Dec 31" (Taylor); "Save $0/yr" only when nothing is at stake either.
 save_breakdown:            # how save_per_year splits; paid_twice + barely_used - replacements == save_per_year
@@ -157,6 +158,10 @@ items:
     route:
       [string ("alex"), string ("chase_sapphire_reserve"), string ("csr_dining_credit")]
 at_stake_total: number (2390)
+# Dec 10: due = at stake AND lapsing within ?days; summary's "Use $X by <date>" is due_total / due_by
+due_total: number (2230)
+due_by: string ("2026-12-31") | null
+due_ids: [string]
 no_usage_logged:
   - [2 items, each]
     kind: string ("Stipend")

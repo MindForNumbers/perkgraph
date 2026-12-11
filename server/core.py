@@ -111,7 +111,13 @@ def expiring(conn, days: int = 30, person: str | None = None, on: date | None = 
     subscribe = [{**r, "needs_routes": [[*r["route"], t] for t in r["needs"]]} for r in rows if r["needs"]]
     rows = [{k: v for k, v in r.items() if k != "needs"} for r in rows if not r["needs"]]
     total = sum(r["remaining"] or 0 for r in rows if r["status"] in AT_STAKE)
+    # Due: at stake AND lapsing within the window. The headline's "Use $X by <date>" and Use it or lose it's lead
+    # group; a not-activated perk with a later deadline stays in items (under activate), not in the due total.
+    due = [r for r in rows if r["status"] in AT_STAKE and r["deadline"] and r["days_left"] is not None
+           and 0 <= r["days_left"] <= days]
     return {"items": rows, "at_stake_total": round(total, 2),
+            "due_total": round(sum(r["remaining"] or 0 for r in due), 2),
+            "due_by": max((r["deadline"] for r in due), default=None), "due_ids": [r["id"] for r in due],
             "no_usage_logged": [r for r in rows if r["status"] == "no_usage_logged"],
             "available_if_you_subscribe": subscribe}
 
@@ -615,19 +621,18 @@ def _day(d, ref: date | None = None) -> str:
 
 def summary(conn, person: str | None = None, on: date | None = None) -> dict:
     """Headline = two separate numbers, never summed: what the best setup saves per year (Q4) and what is at stake
-    before it lapses (Q2, next 30 days)."""
+    and lapses in the next 30 days (Q2's due_total; a not-activated perk with a later deadline isn't in it)."""
     b = best_setup(conn, person=person, on=on)
     e = expiring(conn, days=30, person=person, on=on)
-    counted = [r for r in e["items"] if r["status"] in AT_STAKE]
-    by = max((r["deadline"] for r in counted if r["deadline"]), default=None)
+    counted, by = e["due_ids"], e["due_by"]            # at stake and lapsing in the next 30 days
     parts = []
     if b["annual_saving"] or not counted:              # "Save $0/yr" only when there is nothing else to say
         parts.append(f"Save {money(b['annual_saving'])}/yr")
     if counted:
-        parts.append(f"Use {money(e['at_stake_total'])} by {_day(by, on or today())}")
+        parts.append(f"Use {money(e['due_total'])} by {_day(by, on or today())}")
     return {"headline": " · ".join(parts), "save_per_year": b["annual_saving"], "goal": b["goal"],
             "save_breakdown": save_breakdown(conn, b, person=person),
-            "use_amount": e["at_stake_total"], "use_by": by, "today": on or today(),
+            "use_amount": e["due_total"], "use_by": by, "today": on or today(),
             "credits_toward_what_you_pay": credits_toward_paid(conn, person=person, on=on, expiring_now=e),
             "informational": "Not financial advice."}
 

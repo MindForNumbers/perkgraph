@@ -382,8 +382,9 @@ the person says yes; never claim to cancel, buy or send anything; findings are i
   from the item that are lost); Cancel ripple's chips add every held card and membership (`holdings.kind`).
   Paid-twice waste is brick, "not enough data" names the perks with no price, function names stay in the Ember
   panel and the Cypher box, and the static banner has one date (the demo date).
-- Summary headline is two numbers, never summed: "Save $X/yr" (best setup saving) · "Use $Y by <date>" (Q2 at stake,
-  30 days; date = latest deadline among the counted items).
+- Summary headline is two numbers, never summed: "Save $X/yr" (best setup saving) · "Use $Y by <date>" (Q2 `due_total`:
+  at stake AND lapsing within 30 days; date = latest deadline among those. Decided Dec 10: a not-activated perk with a
+  later deadline is listed under activate, not counted. See "Build your setup".)
 - Intake is two tools: `propose_perks` validates agent-extracted items (type Service|Stipend|Credit|Discount|Protection,
   name, from = a product I hold or my employer/membership provider, plus type-specific fields: amount + period for
   Stipend/Credit, kind for Protection, category for a new Service) and returns a preview + proposal id; it writes
@@ -539,9 +540,12 @@ message and nothing is written. One transaction:
    - ACTIVATED;
    - LOGGED → Usage `{id: usage:you:<credit>:<year>, period: <year>, used_amount}` -OF-> Credit | Stipend.
 
-The "Use" headline (summary) counts every at-stake item, including a not-activated perk whose period runs past this
-year. `use_by` is the latest of those deadlines, so the headline shows its year when it isn't this year
-("Use $484 by Dec 31, 2029"); summary returns `today` for that.
+The "Use $X by <date>" headline (decided Dec 10) counts only at-stake items (not activated, unused, partly used)
+whose deadline is within the 30-day window: Q2's `due_total` / `due_by`, the same items Use it or lose it leads with.
+The nav badge, Home's Use-it door and Full plan's tile show the same number. A not-activated perk with a later deadline
+(Apple Music through Sapphire Reserve, resetting next June) stays listed on Use it or lose it under activate, not in
+the headline. `at_stake_total` (every at-stake item in the response) is unchanged for agents and the 120-day view.
+`use_by` shows its year if it isn't this year; summary returns `today` for that.
 
 Usage scale (strength, days before today for `last_used`): daily 8, 1 · weekly 5, 4 · monthly 3, 20 · rarely 1, 100 ·
 never 0, none.

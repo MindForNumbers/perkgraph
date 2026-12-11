@@ -312,7 +312,7 @@ function renderNav(active) {
 async function loadNav() {
   const [dup, e30, ev] = await Promise.all([api('duplicates'), api('expiring', { days: 30 }), api('plan_event')]);
   badges.duplicates = dup.annual_waste_total ? money(dup.annual_waste_total, { round: true }) + '/yr' : '';
-  badges.useit = e30.at_stake_total ? money(e30.at_stake_total, { round: true }) : '';
+  badges.useit = e30.due_total ? money(e30.due_total, { round: true }) : '';     // the headline's Use number
   badges.trip = ev.start ? day(ev.start) : '';
   const trip = SCREENS.find((s) => s.key === 'trip');
   trip.label = trip.title = ev.start ? eventLabel(N[ev.event]) : 'Trip';
@@ -639,7 +639,7 @@ screens.home = async () => {
   const [sum, dup, e30, ev, wb, ex] = await Promise.all([api('summary'), api('duplicates'), api('expiring', { days: 30 }),
     api('plan_event'), api('weekly_brief'), api('whatif_examples')]);
   const name = shortName(me().name);
-  const lapsing = e30.items.filter((i) => i.status !== 'no_usage_logged' && i.deadline);
+  const lapsing = e30.items.filter((i) => e30.due_ids.includes(i.id));   // at stake, lapsing in 30 days
   const ids = [];
   // The idea: the top paid-twice item (keep vs paid route); with none, the largest credit about to reset.
   let idea = null, credit = null;
@@ -674,7 +674,7 @@ screens.home = async () => {
     h('nav', { class: 'doors', 'aria-label': 'Findings' },
       door('#/duplicates', 'Paid twice', dup.annual_waste_total ? `${money(dup.annual_waste_total, { round: true })}/yr` : 'None',
         dup.paid.length ? `${plural(dup.paid.length, 'service')} you pay for twice.` : 'Nothing you pay for twice.'),
-      door('#/use-it', 'Use it or lose it', e30.at_stake_total ? money(e30.at_stake_total, { round: true }) : 'None',
+      door('#/use-it', 'Use it or lose it', e30.due_total ? money(e30.due_total, { round: true }) : 'None',
         lapsing.length ? `${plural(lapsing.length, 'credit or stipend', 'credits and stipends')} lapse by ${useBy(sum)}.` : 'Nothing lapses in the next 30 days.'),
       ev.start ? door('#/trip', 'Plan a trip', eventLabel(N[ev.event]), `${ev.checklist.length ? `${plural(ev.checklist.length, 'perk')} from your graph apply` : 'No perk in your graph covers it yet'}. Leaves ${day(ev.start)}.`) : null),
     whatIfSection(ex),
@@ -782,7 +782,7 @@ screens.summary = async () => {
     api('expiring', { days: 30 }), api('expiring', { days: 120 }), api('weekly_brief'), api('plan_event'), api('my_perks')]);
   const best = await api('best_setup', { goal: sum.goal });
   best_goal = best.goal;
-  const lapsing = e30.items.filter((i) => i.status !== 'no_usage_logged' && i.deadline);
+  const lapsing = e30.items.filter((i) => e30.due_ids.includes(i.id));   // at stake, lapsing in 30 days
   const needAct = lapsing.filter((i) => i.status === 'not_activated');
   const groups = dupGroups(dup);
   const evNode = N[ev.event] || {};
@@ -802,7 +802,7 @@ screens.summary = async () => {
       h('span', { class: 'body' }, dupText || 'Nothing you pay for twice.'),
       dupIds.length ? h('span', { class: 'fine' }, shortSources(dupIds)) : null),
     h('a', { class: 'finding', href: '#/use-it' },
-      h('span', { class: 'label' }, 'Use it or lose it'), e30.at_stake_total ? big(money(e30.at_stake_total, { round: true })) : big('None'),
+      h('span', { class: 'label' }, 'Use it or lose it'), e30.due_total ? big(money(e30.due_total, { round: true })) : big('None'),
       h('span', { class: 'body' }, (lapsing.length ? `${plural(lapsing.length, 'credit or stipend', 'credits and stipends')} lapse by ${useBy(sum)}. `
         + `${plural(daysBetween(wb.today, sum.use_by), 'day')} left.` : 'Nothing lapses in the next 30 days.')
         + (needAct.length ? ` ${needAct.length === 1 ? 'One still needs' : cap(numberWord(needAct.length)) + ' still need'} activating.` : '')),
