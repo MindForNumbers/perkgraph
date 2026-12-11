@@ -1,0 +1,101 @@
+{
+ "item": "amazon_prime",
+ "lost": [
+  {
+   "kind": "Service",
+   "id": "amazon_music_prime",
+   "name": "Amazon Music Prime",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "amazon_prime",
+     "amazon_music_prime"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": "never",
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "grubhub_plus",
+   "name": "Grubhub+",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "amazon_prime",
+     "grubhub_plus"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "prime_shipping",
+   "name": "Amazon Prime free shipping",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "amazon_prime",
+     "prime_shipping"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": "weekly",
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "prime_video_ads",
+   "name": "Prime Video (With Ads)",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "amazon_prime",
+     "prime_video_ads"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": "weekly",
+   "last_used": "2026-11-29",
+   "annual_amount": null
+  }
+ ],
+ "still_covered": [],
+ "stops_paying": [
+  {
+   "kind": "Cost",
+   "id": "amazon_prime",
+   "name": "Amazon Prime",
+   "status": "stops_paying",
+   "lost_routes": [
+    [
+     "alex",
+     "amazon_prime"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 139
+  }
+ ],
+ "annual_saving": 139,
+ "unknown_costs": [],
+ "flips_to_paid": [],
+ "trip": {
+  "event": "hawaii_trip_2027",
+  "start": "2027-03-12",
+  "protections_lost": [],
+  "credits_lost": []
+ }
+}

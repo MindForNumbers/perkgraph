@@ -120,5 +120,24 @@
   }
  ],
  "annual_saving": 395,
- "unknown_costs": []
+ "unknown_costs": [],
+ "flips_to_paid": [],
+ "trip": {
+  "event": "taylor_tokyo_trip_2027",
+  "start": "2027-02-08",
+  "protections_lost": [],
+  "credits_lost": [
+   {
+    "id": "venture_x_premier_collection",
+    "name": "Premier Collection hotel credit",
+    "category": "travel",
+    "route": [
+     "taylor",
+     "capital_one_venture_x",
+     "venture_x_premier_collection",
+     "travel"
+    ]
+   }
+  ]
+ }
 }

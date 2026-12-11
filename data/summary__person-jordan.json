@@ -2,7 +2,25 @@
  "headline": "Save $156/yr",
  "save_per_year": 155.88,
  "goal": "save_most",
+ "save_breakdown": {
+  "paid_twice": [
+   {
+    "item": "disney_hulu_ads",
+    "name": "Disney+ and Hulu Bundle (With Ads)",
+    "annual_fee": 155.88
+   }
+  ],
+  "barely_used": [],
+  "replacements": [],
+  "totals": {
+   "paid_twice": 155.88,
+   "barely_used": 0,
+   "replacements": 0
+  }
+ },
  "use_amount": 0,
  "use_by": null,
+ "today": "2026-12-05",
+ "credits_toward_what_you_pay": [],
  "informational": "Not financial advice."
 }

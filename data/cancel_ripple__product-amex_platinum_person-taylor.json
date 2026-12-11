@@ -347,5 +347,80 @@
   }
  ],
  "annual_saving": 895,
- "unknown_costs": []
+ "unknown_costs": [],
+ "flips_to_paid": [],
+ "trip": {
+  "event": "taylor_tokyo_trip_2027",
+  "start": "2027-02-08",
+  "protections_lost": [
+   {
+    "id": "amex_plat_car_rental",
+    "name": "Car rental loss and damage insurance",
+    "category": "rental_car",
+    "route": [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_car_rental",
+     "rental_car"
+    ]
+   }
+  ],
+  "credits_lost": [
+   {
+    "id": "amex_plat_resy",
+    "name": "Resy dining credit",
+    "category": "dining",
+    "route": [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_resy",
+     "dining"
+    ]
+   },
+   {
+    "id": "amex_plat_airline",
+    "name": "Airline fee credit",
+    "category": "travel",
+    "route": [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_airline",
+     "travel"
+    ]
+   },
+   {
+    "id": "amex_plat_clear",
+    "name": "CLEAR+ credit",
+    "category": "travel",
+    "route": [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_clear",
+     "travel"
+    ]
+   },
+   {
+    "id": "amex_plat_global_entry",
+    "name": "Global Entry / TSA PreCheck credit",
+    "category": "travel",
+    "route": [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_global_entry",
+     "travel"
+    ]
+   },
+   {
+    "id": "amex_plat_hotel",
+    "name": "Fine Hotels + Resorts / The Hotel Collection credit",
+    "category": "travel",
+    "route": [
+     "taylor",
+     "amex_platinum",
+     "amex_plat_hotel",
+     "travel"
+    ]
+   }
+  ]
+ }
 }

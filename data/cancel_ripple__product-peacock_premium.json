@@ -44,5 +44,12 @@
   }
  ],
  "annual_saving": 155.88,
- "unknown_costs": []
+ "unknown_costs": [],
+ "flips_to_paid": [],
+ "trip": {
+  "event": "hawaii_trip_2027",
+  "start": "2027-03-12",
+  "protections_lost": [],
+  "credits_lost": []
+ }
 }

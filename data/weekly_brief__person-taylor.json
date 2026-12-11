@@ -2,7 +2,7 @@
  "today": "2026-12-05",
  "window_days": 45,
  "nudge_style": "early",
- "headline": "Save $0/yr \u00b7 Use $495 by Dec 31",
+ "headline": "Use $495 by Dec 31",
  "activate": [
   {
    "kind": "Credit",

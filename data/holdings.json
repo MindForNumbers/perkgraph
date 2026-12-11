@@ -1,0 +1,132 @@
+{
+ "held": [
+  {
+   "id": "amazon_prime",
+   "name": "Amazon Prime",
+   "label": "Product",
+   "kind": "membership"
+  },
+  {
+   "id": "apple_one_individual",
+   "name": "Apple One Individual",
+   "label": "Bundle",
+   "kind": null
+  },
+  {
+   "id": "chase_sapphire_reserve",
+   "name": "Chase Sapphire Reserve",
+   "label": "Product",
+   "kind": "credit_card"
+  },
+  {
+   "id": "costco_gold_star",
+   "name": "Costco Gold Star",
+   "label": "Product",
+   "kind": "membership"
+  },
+  {
+   "id": "disney_hulu_espn_select_ads",
+   "name": "Disney+, Hulu, ESPN Select Bundle (With Ads)",
+   "label": "Bundle",
+   "kind": null
+  },
+  {
+   "id": "kaiser_health_plan",
+   "name": "Kaiser Permanente health plan (member extras)",
+   "label": "Product",
+   "kind": "health_plan"
+  },
+  {
+   "id": "local_gym_membership",
+   "name": "Neighborhood gym membership (synthetic)",
+   "label": "Service",
+   "kind": null
+  },
+  {
+   "id": "netflix_standard",
+   "name": "Netflix Standard",
+   "label": "Service",
+   "kind": null
+  },
+  {
+   "id": "peacock_premium",
+   "name": "Peacock Premium (With Ads)",
+   "label": "Service",
+   "kind": null
+  },
+  {
+   "id": "sjpl_card",
+   "name": "San Jos\u00e9 Public Library card",
+   "label": "Product",
+   "kind": "library_card"
+  },
+  {
+   "id": "spotify_premium",
+   "name": "Spotify Premium",
+   "label": "Service",
+   "kind": null
+  },
+  {
+   "id": "verizon_unlimited_plus",
+   "name": "Verizon Unlimited Plus (myPlan)",
+   "label": "Product",
+   "kind": "phone_plan"
+  },
+  {
+   "id": "walmart_plus",
+   "name": "Walmart+",
+   "label": "Product",
+   "kind": "membership"
+  }
+ ],
+ "addable": [
+  {
+   "id": "aaa_classic",
+   "name": "AAA Classic"
+  },
+  {
+   "id": "aaa_plus",
+   "name": "AAA Plus"
+  },
+  {
+   "id": "aaa_premier",
+   "name": "AAA Premier"
+  },
+  {
+   "id": "amex_platinum",
+   "name": "American Express Platinum Card"
+  },
+  {
+   "id": "boa_premium_rewards",
+   "name": "Bank of America Premium Rewards"
+  },
+  {
+   "id": "capital_one_venture_x",
+   "name": "Capital One Venture X"
+  },
+  {
+   "id": "costco_executive",
+   "name": "Costco Executive"
+  },
+  {
+   "id": "first_tech_choice_rewards",
+   "name": "First Tech Choice Rewards World Mastercard"
+  },
+  {
+   "id": "instacart_plus",
+   "name": "Instacart+"
+  },
+  {
+   "id": "uber_one",
+   "name": "Uber One"
+  },
+  {
+   "id": "verizon_unlimited_ultimate",
+   "name": "Verizon Unlimited Ultimate (myPlan)"
+  },
+  {
+   "id": "verizon_unlimited_welcome",
+   "name": "Verizon Unlimited Welcome (myPlan)"
+  }
+ ]
+}

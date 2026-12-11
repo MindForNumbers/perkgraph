@@ -182,6 +182,17 @@
   }
  ],
  "at_stake_total": 2230,
+ "due_total": 2230,
+ "due_by": "2026-12-31",
+ "due_ids": [
+  "csr_dining_credit",
+  "csr_doordash_promos",
+  "csr_lyft_credit",
+  "csr_stubhub_credit",
+  "nw_fsa",
+  "nw_learning_budget",
+  "nw_wellness_stipend"
+ ],
  "no_usage_logged": [
   {
    "kind": "Stipend",

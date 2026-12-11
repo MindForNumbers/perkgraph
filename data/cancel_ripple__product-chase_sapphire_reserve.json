@@ -1,0 +1,485 @@
+{
+ "item": "chase_sapphire_reserve",
+ "lost": [
+  {
+   "kind": "Credit",
+   "id": "csr_dining_credit",
+   "name": "Exclusive Tables dining credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_dining_credit"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 150
+  },
+  {
+   "kind": "Credit",
+   "id": "csr_doordash_promos",
+   "name": "DoorDash promos",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_doordash_promos"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 35
+  },
+  {
+   "kind": "Credit",
+   "id": "csr_global_entry_credit",
+   "name": "Global Entry / TSA PreCheck / NEXUS fee credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_global_entry_credit"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 120
+  },
+  {
+   "kind": "Credit",
+   "id": "csr_lyft_credit",
+   "name": "Lyft credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_lyft_credit"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 10
+  },
+  {
+   "kind": "Credit",
+   "id": "csr_peloton_credit",
+   "name": "Peloton membership credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_peloton_credit"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 10
+  },
+  {
+   "kind": "Credit",
+   "id": "csr_stubhub_credit",
+   "name": "StubHub / viagogo credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_stubhub_credit"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 150
+  },
+  {
+   "kind": "Credit",
+   "id": "csr_the_edit_credit",
+   "name": "The Edit hotel credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_the_edit_credit"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 250
+  },
+  {
+   "kind": "Credit",
+   "id": "csr_travel_credit",
+   "name": "Annual travel credit",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_travel_credit"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 300
+  },
+  {
+   "kind": "Discount",
+   "id": "csr_apple_one_discount",
+   "name": "Apple One discount for cardmembers",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_apple_one_discount"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Protection",
+   "id": "csr_extended_warranty",
+   "name": "Extended warranty",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_extended_warranty"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Protection",
+   "id": "csr_purchase",
+   "name": "Purchase protection",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_purchase"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Protection",
+   "id": "csr_rental_car",
+   "name": "Auto rental collision damage waiver",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_rental_car"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Protection",
+   "id": "csr_roadside",
+   "name": "Roadside assistance",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_roadside"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Protection",
+   "id": "csr_trip_delay",
+   "name": "Trip delay reimbursement",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_trip_delay"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Protection",
+   "id": "csr_trip_insurance",
+   "name": "Trip cancellation, interruption and lost luggage",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_trip_insurance"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "dashpass",
+   "name": "DashPass",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "dashpass"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": "weekly",
+   "last_used": "2026-12-03",
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "priority_pass_select",
+   "name": "Priority Pass Select",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "priority_pass_select"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": "rarely",
+   "last_used": "2026-06-10",
+   "annual_amount": null
+  }
+ ],
+ "still_covered": [
+  {
+   "kind": "Service",
+   "id": "apple_music",
+   "name": "Apple Music",
+   "status": "still_covered",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "apple_music"
+    ]
+   ],
+   "remaining_routes": [
+    [
+     "alex",
+     "apple_one_individual",
+     "apple_music"
+    ]
+   ],
+   "you_use": "daily",
+   "last_used": "2026-12-05",
+   "annual_amount": null
+  },
+  {
+   "kind": "Service",
+   "id": "apple_tv",
+   "name": "Apple TV",
+   "status": "still_covered",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve",
+     "apple_tv"
+    ]
+   ],
+   "remaining_routes": [
+    [
+     "alex",
+     "apple_one_individual",
+     "apple_tv"
+    ]
+   ],
+   "you_use": "weekly",
+   "last_used": "2026-12-02",
+   "annual_amount": null
+  }
+ ],
+ "stops_paying": [
+  {
+   "kind": "Cost",
+   "id": "chase_sapphire_reserve",
+   "name": "Chase Sapphire Reserve",
+   "status": "stops_paying",
+   "lost_routes": [
+    [
+     "alex",
+     "chase_sapphire_reserve"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 795
+  }
+ ],
+ "annual_saving": 795,
+ "unknown_costs": [],
+ "flips_to_paid": [
+  {
+   "id": "apple_music",
+   "name": "Apple Music",
+   "was_free_via": "chase_sapphire_reserve",
+   "now_paid": [
+    {
+     "item": "apple_one_individual",
+     "item_name": "Apple One Individual",
+     "annual_cost": 204.0,
+     "via_product": "verizon_unlimited_plus",
+     "route": [
+      "alex",
+      "apple_one_individual",
+      "apple_music"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "apple_tv",
+   "name": "Apple TV",
+   "was_free_via": "chase_sapphire_reserve",
+   "now_paid": [
+    {
+     "item": "apple_one_individual",
+     "item_name": "Apple One Individual",
+     "annual_cost": 204.0,
+     "via_product": "verizon_unlimited_plus",
+     "route": [
+      "alex",
+      "apple_one_individual",
+      "apple_tv"
+     ]
+    }
+   ]
+  }
+ ],
+ "trip": {
+  "event": "hawaii_trip_2027",
+  "start": "2027-03-12",
+  "protections_lost": [
+   {
+    "id": "csr_rental_car",
+    "name": "Auto rental collision damage waiver",
+    "category": "rental_car",
+    "route": [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_rental_car",
+     "rental_car"
+    ]
+   },
+   {
+    "id": "csr_trip_delay",
+    "name": "Trip delay reimbursement",
+    "category": "travel",
+    "route": [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_trip_delay",
+     "travel"
+    ]
+   },
+   {
+    "id": "csr_trip_insurance",
+    "name": "Trip cancellation, interruption and lost luggage",
+    "category": "travel",
+    "route": [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_trip_insurance",
+     "travel"
+    ]
+   }
+  ],
+  "credits_lost": [
+   {
+    "id": "csr_dining_credit",
+    "name": "Exclusive Tables dining credit",
+    "category": "dining",
+    "route": [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_dining_credit",
+     "dining"
+    ]
+   },
+   {
+    "id": "csr_global_entry_credit",
+    "name": "Global Entry / TSA PreCheck / NEXUS fee credit",
+    "category": "travel",
+    "route": [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_global_entry_credit",
+     "travel"
+    ]
+   },
+   {
+    "id": "csr_the_edit_credit",
+    "name": "The Edit hotel credit",
+    "category": "travel",
+    "route": [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_the_edit_credit",
+     "travel"
+    ]
+   },
+   {
+    "id": "csr_travel_credit",
+    "name": "Annual travel credit",
+    "category": "travel",
+    "route": [
+     "alex",
+     "chase_sapphire_reserve",
+     "csr_travel_credit",
+     "travel"
+    ]
+   }
+  ]
+ }
+}

@@ -79,5 +79,30 @@
   }
  ],
  "annual_saving": 98,
- "unknown_costs": []
+ "unknown_costs": [],
+ "flips_to_paid": [
+  {
+   "id": "peacock_premium",
+   "name": "Peacock Premium (With Ads)",
+   "was_free_via": "walmart_plus",
+   "now_paid": [
+    {
+     "item": "peacock_premium",
+     "item_name": "Peacock Premium (With Ads)",
+     "annual_cost": 155.88,
+     "via_product": null,
+     "route": [
+      "alex",
+      "peacock_premium"
+     ]
+    }
+   ]
+  }
+ ],
+ "trip": {
+  "event": "hawaii_trip_2027",
+  "start": "2027-03-12",
+  "protections_lost": [],
+  "credits_lost": []
+ }
 }

@@ -1,0 +1,84 @@
+{
+ "item": "aaa_plus",
+ "lost": [
+  {
+   "kind": "Discount",
+   "id": "aaa_plus_hertz",
+   "name": "Hertz, up to 20% off the base rate",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "aaa_plus",
+     "aaa_plus_hertz"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Discount",
+   "id": "aaa_plus_hotels",
+   "name": "Hotels, up to 10% off rates",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "aaa_plus",
+     "aaa_plus_hotels"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  },
+  {
+   "kind": "Protection",
+   "id": "aaa_plus_roadside",
+   "name": "Roadside assistance",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "taylor",
+     "aaa_plus",
+     "aaa_plus_roadside"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  }
+ ],
+ "still_covered": [],
+ "stops_paying": [
+  {
+   "kind": "Cost",
+   "id": "aaa_plus",
+   "name": "AAA Plus",
+   "status": "stops_paying",
+   "lost_routes": [
+    [
+     "taylor",
+     "aaa_plus"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 99.99
+  }
+ ],
+ "annual_saving": 99.99,
+ "unknown_costs": [],
+ "flips_to_paid": [],
+ "trip": {
+  "event": "taylor_tokyo_trip_2027",
+  "start": "2027-02-08",
+  "protections_lost": [],
+  "credits_lost": []
+ }
+}

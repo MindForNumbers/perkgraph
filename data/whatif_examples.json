@@ -200,7 +200,11 @@
        "peacock_premium"
       ],
       "netted": 155.88,
-      "status": "counted (needs enrollment/activation)"
+      "status": "counted (needs enrollment/activation)",
+      "paid_per_year": 155.88,
+      "pays_for_ids": [
+       "peacock_premium"
+      ]
      },
      {
       "credit": "amex_plat_walmart_plus",
@@ -220,7 +224,11 @@
        "walmart_plus"
       ],
       "status": "not counted: requires monthly billing, yours is annual",
-      "netted": 0.0
+      "netted": 0.0,
+      "paid_per_year": 0,
+      "pays_for_ids": [
+       "walmart_plus"
+      ]
      }
     ],
     "net_cost": {

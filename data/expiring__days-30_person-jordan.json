@@ -1,6 +1,9 @@
 {
  "items": [],
  "at_stake_total": 0,
+ "due_total": 0,
+ "due_by": null,
+ "due_ids": [],
  "no_usage_logged": [],
  "available_if_you_subscribe": []
 }

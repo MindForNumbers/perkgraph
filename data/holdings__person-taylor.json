@@ -1,0 +1,96 @@
+{
+ "held": [
+  {
+   "id": "aaa_plus",
+   "name": "AAA Plus",
+   "label": "Product",
+   "kind": "membership"
+  },
+  {
+   "id": "amex_platinum",
+   "name": "American Express Platinum Card",
+   "label": "Product",
+   "kind": "credit_card"
+  },
+  {
+   "id": "clear_plus",
+   "name": "CLEAR+",
+   "label": "Service",
+   "kind": null
+  },
+  {
+   "id": "capital_one_venture_x",
+   "name": "Capital One Venture X",
+   "label": "Product",
+   "kind": "credit_card"
+  },
+  {
+   "id": "uber_one",
+   "name": "Uber One",
+   "label": "Product",
+   "kind": "membership"
+  }
+ ],
+ "addable": [
+  {
+   "id": "aaa_classic",
+   "name": "AAA Classic"
+  },
+  {
+   "id": "aaa_premier",
+   "name": "AAA Premier"
+  },
+  {
+   "id": "amazon_prime",
+   "name": "Amazon Prime"
+  },
+  {
+   "id": "boa_premium_rewards",
+   "name": "Bank of America Premium Rewards"
+  },
+  {
+   "id": "chase_sapphire_reserve",
+   "name": "Chase Sapphire Reserve"
+  },
+  {
+   "id": "costco_executive",
+   "name": "Costco Executive"
+  },
+  {
+   "id": "costco_gold_star",
+   "name": "Costco Gold Star"
+  },
+  {
+   "id": "first_tech_choice_rewards",
+   "name": "First Tech Choice Rewards World Mastercard"
+  },
+  {
+   "id": "instacart_plus",
+   "name": "Instacart+"
+  },
+  {
+   "id": "kaiser_health_plan",
+   "name": "Kaiser Permanente health plan (member extras)"
+  },
+  {
+   "id": "sjpl_card",
+   "name": "San Jos\u00e9 Public Library card"
+  },
+  {
+   "id": "verizon_unlimited_plus",
+   "name": "Verizon Unlimited Plus (myPlan)"
+  },
+  {
+   "id": "verizon_unlimited_ultimate",
+   "name": "Verizon Unlimited Ultimate (myPlan)"
+  },
+  {
+   "id": "verizon_unlimited_welcome",
+   "name": "Verizon Unlimited Welcome (myPlan)"
+  },
+  {
+   "id": "walmart_plus",
+   "name": "Walmart+"
+  }
+ ]
+}

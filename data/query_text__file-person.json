@@ -1,0 +1,5 @@
+{
+ "file": "queries/person.cypher",
+ "found": true,
+ "cypher": "// A person's settings: goal, nudge_style and the first life event they plan (earliest start).\n// Used by core.person_settings for the defaults of keep_or_cancel / best_setup, weekly_brief and plan_event.\n// Params: $person\nMATCH (p:Person {id: $person})\nOPTIONAL MATCH (p)-[:PLANS]->(e:LifeEvent)\nWITH p, e\nORDER BY e.start, e.id\nRETURN p.id AS id, p.name AS name, p.goal AS goal, p.nudge_style AS nudge_style, collect(e.id)[0] AS first_event\nLIMIT 1\n"
+}

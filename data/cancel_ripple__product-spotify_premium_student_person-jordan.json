@@ -63,5 +63,31 @@
   }
  ],
  "annual_saving": 83.88,
- "unknown_costs": []
+ "unknown_costs": [],
+ "flips_to_paid": [
+  {
+   "id": "hulu_ads",
+   "name": "Hulu (With Ads)",
+   "was_free_via": "spotify_premium_student",
+   "now_paid": [
+    {
+     "item": "disney_hulu_ads",
+     "item_name": "Disney+ and Hulu Bundle (With Ads)",
+     "annual_cost": 155.88,
+     "via_product": null,
+     "route": [
+      "jordan",
+      "disney_hulu_ads",
+      "hulu_ads"
+     ]
+    }
+   ]
+  }
+ ],
+ "trip": {
+  "event": "jordan_spring_break_2027",
+  "start": "2027-03-20",
+  "protections_lost": [],
+  "credits_lost": []
+ }
 }

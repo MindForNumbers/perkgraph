@@ -142,6 +142,16 @@
   }
  ],
  "at_stake_total": 495,
+ "due_total": 495,
+ "due_by": "2026-12-31",
+ "due_ids": [
+  "amex_plat_digital_entertainment",
+  "amex_plat_lululemon",
+  "amex_plat_oura",
+  "amex_plat_resy",
+  "amex_plat_uber_cash",
+  "amex_plat_uber_one"
+ ],
  "no_usage_logged": [],
  "available_if_you_subscribe": [
   {

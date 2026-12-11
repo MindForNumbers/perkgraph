@@ -2,7 +2,47 @@
  "headline": "Save $648/yr \u00b7 Use $2,230 by Dec 31",
  "save_per_year": 647.88,
  "goal": "save_most",
+ "save_breakdown": {
+  "paid_twice": [
+   {
+    "item": "peacock_premium",
+    "name": "Peacock Premium (With Ads)",
+    "annual_fee": 155.88
+   },
+   {
+    "item": "apple_one_individual",
+    "name": "Apple One Individual",
+    "annual_fee": 204.0
+   }
+  ],
+  "barely_used": [
+   {
+    "item": "disney_hulu_espn_select_ads",
+    "name": "Disney+, Hulu, ESPN Select Bundle (With Ads)",
+    "annual_fee": 144.0
+   },
+   {
+    "item": "spotify_premium",
+    "name": "Spotify Premium",
+    "annual_fee": 155.88
+   }
+  ],
+  "replacements": [
+   {
+    "for": "apple_one_individual",
+    "service": "iCloud+ 50GB",
+    "annual": 11.88
+   }
+  ],
+  "totals": {
+   "paid_twice": 359.88,
+   "barely_used": 299.88,
+   "replacements": 11.88
+  }
+ },
  "use_amount": 2230,
  "use_by": "2026-12-31",
+ "today": "2026-12-05",
+ "credits_toward_what_you_pay": [],
  "informational": "Not financial advice."
 }

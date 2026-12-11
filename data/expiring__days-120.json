@@ -202,6 +202,18 @@
   }
  ],
  "at_stake_total": 2390,
+ "due_total": 2390,
+ "due_by": "2027-03-10",
+ "due_ids": [
+  "csr_dining_credit",
+  "csr_doordash_promos",
+  "csr_lyft_credit",
+  "csr_stubhub_credit",
+  "nw_fsa",
+  "nw_learning_budget",
+  "nw_wellness_stipend",
+  "csr_travel_credit"
+ ],
  "no_usage_logged": [
   {
    "kind": "Stipend",

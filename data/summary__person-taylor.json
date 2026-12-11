@@ -1,8 +1,77 @@
 {
- "headline": "Save $0/yr \u00b7 Use $495 by Dec 31",
+ "headline": "Use $495 by Dec 31",
  "save_per_year": 0,
  "goal": "travel",
+ "save_breakdown": {
+  "paid_twice": [],
+  "barely_used": [],
+  "replacements": [],
+  "totals": {
+   "paid_twice": 0,
+   "barely_used": 0,
+   "replacements": 0
+  }
+ },
  "use_amount": 495,
  "use_by": "2026-12-31",
+ "today": "2026-12-05",
+ "credits_toward_what_you_pay": [
+  {
+   "credit": "amex_plat_uber_one",
+   "name": "Uber One membership credit",
+   "from": "American Express Platinum Card",
+   "from_id": "amex_platinum",
+   "conditions": null,
+   "needs_activation": true,
+   "per_year": 120,
+   "pays_for": [
+    "Uber One"
+   ],
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "amex_plat_uber_one",
+    "uber_one"
+   ],
+   "netted": 119.88,
+   "status": "counted (needs enrollment/activation)",
+   "paid_per_year": 119.88,
+   "pays_for_ids": [
+    "uber_one"
+   ],
+   "status_now": "not_activated",
+   "remaining": 120,
+   "deadline": "2026-12-31",
+   "at_stake": true
+  },
+  {
+   "credit": "amex_plat_clear",
+   "name": "CLEAR+ credit",
+   "from": "American Express Platinum Card",
+   "from_id": "amex_platinum",
+   "conditions": null,
+   "needs_activation": false,
+   "per_year": 219,
+   "pays_for": [
+    "CLEAR+"
+   ],
+   "route": [
+    "taylor",
+    "amex_platinum",
+    "amex_plat_clear",
+    "clear_plus"
+   ],
+   "netted": 219,
+   "status": "counted",
+   "paid_per_year": 219.0,
+   "pays_for_ids": [
+    "clear_plus"
+   ],
+   "status_now": null,
+   "remaining": null,
+   "deadline": null,
+   "at_stake": false
+  }
+ ],
  "informational": "Not financial advice."
 }

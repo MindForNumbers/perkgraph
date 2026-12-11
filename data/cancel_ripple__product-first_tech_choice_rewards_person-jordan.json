@@ -1,0 +1,50 @@
+{
+ "item": "first_tech_choice_rewards",
+ "lost": [
+  {
+   "kind": "Protection",
+   "id": "first_tech_cell_phone",
+   "name": "Cell phone protection",
+   "status": "lost",
+   "lost_routes": [
+    [
+     "jordan",
+     "first_tech_choice_rewards",
+     "first_tech_cell_phone"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": null
+  }
+ ],
+ "still_covered": [],
+ "stops_paying": [
+  {
+   "kind": "Cost",
+   "id": "first_tech_choice_rewards",
+   "name": "First Tech Choice Rewards World Mastercard",
+   "status": "stops_paying",
+   "lost_routes": [
+    [
+     "jordan",
+     "first_tech_choice_rewards"
+    ]
+   ],
+   "remaining_routes": [],
+   "you_use": null,
+   "last_used": null,
+   "annual_amount": 0
+  }
+ ],
+ "annual_saving": 0,
+ "unknown_costs": [],
+ "flips_to_paid": [],
+ "trip": {
+  "event": "jordan_spring_break_2027",
+  "start": "2027-03-20",
+  "protections_lost": [],
+  "credits_lost": []
+ }
+}

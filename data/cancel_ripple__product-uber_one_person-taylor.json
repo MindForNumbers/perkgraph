@@ -39,5 +39,12 @@
   }
  ],
  "annual_saving": 119.88,
- "unknown_costs": []
+ "unknown_costs": [],
+ "flips_to_paid": [],
+ "trip": {
+  "event": "taylor_tokyo_trip_2027",
+  "start": "2027-02-08",
+  "protections_lost": [],
+  "credits_lost": []
+ }
 }

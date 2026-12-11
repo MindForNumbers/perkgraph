@@ -63,5 +63,12 @@
   }
  ],
  "annual_saving": 155.88,
- "unknown_costs": []
+ "unknown_costs": [],
+ "flips_to_paid": [],
+ "trip": {
+  "event": "jordan_spring_break_2027",
+  "start": "2027-03-20",
+  "protections_lost": [],
+  "credits_lost": []
+ }
 }
