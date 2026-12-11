@@ -302,7 +302,7 @@ env (README names provider, model, where to enter key; video shows it working). 
   messages: [{role, content}]}` → `{answer, tools_called: [{name, input}], paths, ids}` (ids feed the page's source line).
 - Tool-use loop over read-only registry entries only: summary, my_perks, duplicates, expiring, cancel_ripple,
   best_setup, am_i_covered, product_value, keep_or_cancel, what_if, what_if_summary, plan_event (event id only, never
-  creates), weekly_brief, run_cypher (`$person` bound). confirm_perks, log_usage, propose_perks and plan_event creation are
+  creates), graph_view (read-only), weekly_brief, run_cypher (`$person` bound). confirm_perks, log_usage, propose_perks and plan_event creation are
   never offered; a call to any other name is refused. Every call gets the request's person.
 - System prompt = the MCP INSTRUCTIONS + "the person is a synthetic demo persona". Limits: 6 tool rounds, max_tokens
   1024, last 10 messages of ≤ 2,000 chars each, 60 s overall; tool calls go through the worker queue. Errors return a
@@ -382,7 +382,7 @@ the person says yes; never claim to cancel, buy or send anything; findings are i
   from the item that are lost); Cancel ripple's chips add every held card and membership (`holdings.kind`).
   Paid-twice waste is brick, "not enough data" names the perks with no price, function names stay in the Ember
   panel and the Cypher box, and the static banner has one date (the demo date).
-- Summary headline is two numbers, never summed: "Save $X/yr" (best setup saving) · "Use $Y by <date>" (Q2 `due_total`:
+- Full plan headline is two numbers, never summed: "Save $X/yr" (best setup saving) · "Use $Y by <date>" (Q2 `due_total`:
   at stake AND lapsing within 30 days; date = latest deadline among those. Decided Dec 10: a not-activated perk with a
   later deadline is listed under activate, not counted. See "Build your setup".)
 - Intake is two tools: `propose_perks` validates agent-extracted items (type Service|Stipend|Credit|Discount|Protection,

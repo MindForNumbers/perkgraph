@@ -90,6 +90,18 @@ def check_public() -> int:
     return 0
 
 
+STATIC_META = '<meta name="perkgraph-static" content="1">'
+
+
+def mark_static(html: str) -> str:
+    """dist/index.html: add the meta tag web/app.js reads to go static without asking the API (the live page has none)."""
+    if STATIC_META in html:
+        return html
+    head = '<meta charset="utf-8">'
+    assert head in html, "web/index.html has no <meta charset> to put the static marker after"
+    return html.replace(head, head + "\n" + STATIC_META, 1)
+
+
 def main() -> int:
     if "--check-public" in sys.argv[1:]:
         return check_public()
@@ -148,6 +160,8 @@ def main() -> int:
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(WEB, DIST)
+    index = DIST / "index.html"
+    index.write_text(mark_static(index.read_text()))
     print(f"wrote {len(written)} responses to {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}/ and copied "
           f"web/ to dist/ (demo today {today})")
     return 0

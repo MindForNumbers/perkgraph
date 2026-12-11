@@ -28,7 +28,8 @@ def test_static_file_stays_inside_web(tmp_path):
 def test_real_web_dir_has_the_page():
     assert static_file(WEB, "/").name == "index.html"
     assert static_file(WEB, "/app.js") and static_file(WEB, "/app.css")
-    assert static_file(WEB, "/data/meta.json") is None          # live: the page must not take the static path
+    assert static_file(WEB, "/data/meta.json") is None
+    assert "perkgraph-static" not in (WEB / "index.html").read_text()   # live: the page must not take the static path
     assert static_file(WEB, "/../graph.rl") is None and static_file(WEB, "/../server/main.py") is None
 
 
@@ -89,3 +90,16 @@ def test_cypher_toggles_match_the_query_files():
     exported = {p["file"] for n, p in export_web.GETS if n == "query_text"}
     assert exported == {f.stem for f in core.QUERIES.glob("*.cypher")}
     assert "behind(" not in js                                   # the old page-level Q1 dump is gone
+
+
+def test_export_marks_dist_index_static():
+    """make export puts <meta name="perkgraph-static"> in dist/index.html (web/app.js goes static on it), once."""
+    import sys
+    from server.core import ROOT
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import export_web
+    html = (WEB / "index.html").read_text()
+    marked = export_web.mark_static(html)
+    assert marked.count(export_web.STATIC_META) == 1 and export_web.mark_static(marked) == marked
+    assert marked.index("<meta charset") < marked.index(export_web.STATIC_META) < marked.index("</head>")
+    assert 'meta[name="perkgraph-static"]' in (WEB / "app.js").read_text()

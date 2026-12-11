@@ -327,14 +327,18 @@ def remove_setup(conn) -> dict:
 
 
 def _keep(ops: list[dict] | None, given: dict | None = None) -> tuple[str | None, dict]:
-    """Replace (or, with None, drop) the `setup:` entry of private/user_perks.yaml; Intake's `confirmed:` stays."""
+    """Replace (or, with None, drop) the `setup:` entry of private/user_perks.yaml; Intake's `confirmed:` stays.
+    Dropping it deletes the file when nothing but empty sections would be left."""
     path = user_perks_path()
     try:
         doc = (yaml.safe_load(path.read_text()) if path.exists() else None) or {}
         if ops is None:
-            if "setup" not in doc:
-                return (str(path) if path.exists() else None), {}
-            doc.pop("setup")
+            doc.pop("setup", None)
+            if not any(doc.values()):                # nothing left but empty sections: no file, so make pages works
+                path.unlink(missing_ok=True)
+                return None, {}
+            if not path.exists():
+                return None, {}
         else:
             doc["setup"] = {"person": YOU, "saved_on": core.today(), "input": given, "ops": ops}
         path.parent.mkdir(parents=True, exist_ok=True)

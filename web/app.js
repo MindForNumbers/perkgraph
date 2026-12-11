@@ -65,9 +65,8 @@ function savePerson(id) {
 }
 async function loadPeople() {
   if (PEOPLE.length) return;
-  if (!STATIC) {                              // the static copy has data/meta.json (make serve never serves data/): skip the API
-    try { if ((await fetch('data/meta.json')).ok) goStatic(); } catch { /* no file: live */ }
-  }
+  // make export marks dist/index.html with <meta name="perkgraph-static">: skip the API (the /api fallback stays)
+  if (!STATIC && document.querySelector('meta[name="perkgraph-static"]')) goStatic();
   PEOPLE = (await api('people')).people;
   API_DEFAULT = (PEOPLE.find((p) => p.is_me) || PEOPLE[0] || { id: 'alex' }).id;
   DEFAULT_PERSON = PEOPLE.some((p) => p.id === YOU) ? YOU : API_DEFAULT;
@@ -1257,6 +1256,10 @@ const the = (name) => /^the /i.test(name) ? name : 'the ' + name;
 const catName = (id) => (N[id] && N[id].name) || String(id).replace(/_/g, ' ');
 screens.trip = async () => {
   const [ev, wb] = await Promise.all([api('plan_event'), api('weekly_brief')]);
+  if (!ev.start) {                            // no planned trip (e.g. your own setup): the nav hides Trip, a URL can still land here
+    return [head('Plan a trip', h('h1', { class: 'h1' }, 'No trip planned in your graph yet.')),
+      h('p', { class: 'notice' }, h('a', { href: '#/' }, 'Back to Home'))];
+  }
   const E = N[ev.event] || { start: ev.start };
   const covered = await Promise.all(ev.categories.filter((c) => PROTECTION_KINDS.includes(c)).map((kind) => api('am_i_covered', { kind })));
   const prot = new Map(covered.flatMap((c) => c.covered).map((p) => [p.protection, p]));

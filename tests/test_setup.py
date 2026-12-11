@@ -134,8 +134,19 @@ def test_kept_in_user_perks_rebuild_replays_and_remove(conn, tmp_path):
         assert c2.execute("MATCH (p:Person {id: 'you'}) RETURN p.source AS s").single()["s"] == "user"
     rm = setup.remove_setup(conn)
     assert rm["removed"] and not list(conn.execute("MATCH (p:Person {id: 'you'}) RETURN p.id AS id"))
-    assert "setup" not in (yaml.safe_load(path.read_text()) or {})
+    assert rm["kept_in"] is None and not path.exists()           # nothing else in it: deleted, so make pages works
     assert _demo_numbers(conn)["alex"][:2] == (647.88, 2230)
+
+
+def test_remove_setup_keeps_intake_perks(conn, tmp_path):
+    path = api.user_perks_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(yaml.safe_dump({"confirmed": [{"proposal_id": "x", "ops": []}], "setup": {"person": "you"}}))
+    rm = setup.remove_setup(conn)
+    assert rm["kept_in"] == str(path)
+    assert yaml.safe_load(path.read_text()) == {"confirmed": [{"proposal_id": "x", "ops": []}]}
+    path.write_text(yaml.safe_dump({"confirmed": [], "setup": {"person": "you"}}))   # only empty sections left
+    assert setup.remove_setup(conn)["kept_in"] is None and not path.exists()
 
 
 def test_export_excludes_you_and_pages_check(tmp_path, monkeypatch):

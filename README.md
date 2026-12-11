@@ -16,7 +16,7 @@ Anthropic key: see [Ember with a model](#ember-with-a-model-optional)).
 ```bash
 git clone https://github.com/MindForNumbers/perkgraph.git && cd perkgraph
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # make uses .venv automatically
-make test     # 87 tests: one or more per core question, against the committed graph.rl (no key needed)
+make test     # 96 tests: one or more per core question, against the committed graph.rl (no key needed)
 make serve    # open http://127.0.0.1:8765/ (Ctrl-C to stop; it holds graph.rl while it runs)
 ```
 
@@ -33,7 +33,7 @@ The `relate` CLI is optional (only for the direct Cypher queries below and `make
 | Importer (`make graph` → `graph.rl`) | done: 240 nodes, 452 relationships (3 synthetic demo people; AAA added Dec 8) |
 | Queries 1–9 + tests (`make test`) | done: duplicates, use it or lose it, cancel ripple, best setup, am I covered, product value, keep or cancel, what-if, life event |
 | Server: one worker thread + queue, HTTP JSON, MCP stdio tools, Intake (`make serve`, `make demo`) | done |
-| Web page (`web/`, served by `make serve` at `/`; `make export` → static `dist/`; `make pages` → `gh-pages`) | done: Home (with What if…), Full plan, onboarding tour, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple, Hawaii trip, Add a benefits guide, Ember side panel |
+| Web page (`web/`, served by `make serve` at `/`; `make export` → static `dist/`; `make pages` → `gh-pages`) | done: Home (with What if…), Full plan, onboarding tour, Your graph, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple, Trip, Add a benefits guide, Build your setup (live only), Ember side panel |
 | Query 10 and example community Stacks | not started |
 
 ## All commands
@@ -88,7 +88,7 @@ the designs in `docs/design/` are layout references only. Response shapes: `docs
 | Keep or cancel | `#/keep-or-cancel` (`?goal=`, `&item=`) | keep_or_cancel per goal: score, verdict, cost (negative reason points) vs worth (positive ones), each reason with its path |
 | Cancel ripple | `#/cancel-ripple?product=` | cancel_ripple for paid items and every held card and membership (holdings): routes that stay vs are cut, lost / still covered / stops paying (and prices not in the data), a duplicate that flips to its paid route (cancel Sapphire Reserve: Apple Music and TV stay only through the paid Apple One), what the planned trip loses, plus best_setup's replacement and must-keep routes |
 | Build your setup | `#/setup` | live only: setup_catalog, then POST setup_person (dry_run preview, then save) / POST remove_setup. The published copy says "Run locally to build your own" |
-| Hawaii trip | `#/trip` | plan_event?event=hawaii_trip_2027 (pay-with card, use before it resets, credits, conditions, uncovered categories) + am_i_covered for its protection kinds; Add to calendar |
+| Trip (the person's planned trip) | `#/trip` | plan_event?event=hawaii_trip_2027 (pay-with card, use before it resets, credits, conditions, uncovered categories) + am_i_covered for its protection kinds; Add to calendar |
 | Add a benefits guide | `#/add-guide` | sample_guide, then POST propose_perks (Ember's question), propose_perks again on yes, POST confirm_perks only after "Save to my graph". The browser has no model: for the sample text (`data/demo/northwind-benefits.txt`) the extraction is fixed; Ember in Claude Code reads any guide |
 | Your graph | `#/graph` | graph_view (the person's own nodes and edges, max 80), highlights from duplicates and expiring?days=30: paid-twice routes green (keep) / brick (paid), credits and stipends at stake ringed amber, roadside dispatch-only edges dashed; opens on a Paid-twice focus (only those routes), then Show everything, Use it or lose it, Protections; a side note per node (routes, source, as_of, Ask Ember why) and a List view with the same routes as text (the default on phones) |
 | Paid twice | `#/duplicates` | duplicates (both routes, waste/yr), cancel_ripple (what the paid route also gives you), best_setup (which free route must stay) |
