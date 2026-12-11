@@ -7,6 +7,17 @@ Formerly PerkGraph; the repo and URLs keep that name.
 
 **Live demo:** https://mindfornumbers.github.io/perkgraph/ (static copy: three synthetic demo people, nothing to install)
 
+### How to try it
+
+| | Demo screens & Cypher boxes | Build your setup | Live what-if | Intake (paste any guide) | Ember chat | MCP tools |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Live link** (no install) | ✓ | — ("Run locally") | — (3 fixed examples) | — (sample guide, read-only) | — ("Ask Ember why" answers, no chat) | — |
+| **Local** (`make serve`) | ✓ | ✓ | ✓ | — (sample guide only) | — (follow-ups copied for Claude Code) | — |
+| **Local + Anthropic key** (`ANTHROPIC_API_KEY`) | ✓ | ✓ | ✓ | ✓ (up to 20,000 characters) | ✓ (read-only tools) | — |
+| **Claude Desktop / Code** (MCP) | ✓ (with `--http`) | ✓ (with `--http`) | ✓ | ✓ (Claude reads it, saves after your yes) | ✓ (your Claude client is Ember) | ✓ (answer for Alex) |
+
+MCP setup: [Server and MCP](#server-and-mcp-claude-desktop). The key's details: [Ember with a model](#ember-with-a-model-optional).
+
 Every finding shows the graph path that proves it, the Cypher query behind it and the source page it came from.
 Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/) ("Context, connected").
 
