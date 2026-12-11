@@ -1,6 +1,6 @@
 {
  "ok": true,
- "proposal_id": "d67d415af6f6",
+ "proposal_id": "9753f5274fb2",
  "preview": [
   "create Service 'Gym membership at partner gyms' (user_service_gym_membership_at_partner_gyms) from northwind_labs, category fitness (you said 'gym')"
  ],
