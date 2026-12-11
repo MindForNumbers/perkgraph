@@ -1,17 +1,21 @@
 # PerkGraph
 
-Everything you're entitled to (from your cards, your job, your phone plan, your memberships, your insurer and your
-library) in one private graph. PerkGraph finds what you pay for twice, what you're leaving unused, what expires soon,
-and what you'd lose if you cancel something. Every finding shows the graph path that proves it.
+**Everything you're entitled to — cards, phone plan, memberships, employer — in one private graph that finds what you
+pay for twice and what you're about to lose.**
 
-Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/).
+**Live demo:** https://mindfornumbers.github.io/perkgraph/ (static copy: three synthetic demo people, nothing to install)
 
-> Findings are informational, not financial advice. Demo data is a synthetic persona.
+Every finding shows the graph path that proves it, the Cypher query behind it and the source page it came from.
+Built for the [Relate by Neo4j hackathon](https://relate.devpost.com/) ("Context, connected").
 
-## Quick start (from a clean clone)
+> Findings are informational, not financial advice. Alex, Jordan and Taylor are synthetic demo people built from real,
+> cited prices; no real person's data is in the graph.
 
-Needs Python 3.11+ and `git`. No account, API key or paid service (an optional model chat in the page needs an
-Anthropic key: see [Ember with a model](#ember-with-a-model-optional)).
+![Home for Alex: Save $648/yr. Use $2,230 by Dec 31, with the saving split and the top paid-twice route drawn as two paths to Apple Music and Apple TV](docs/img/home-alex.png)
+
+## Try it in 60 seconds
+
+Needs Python 3.11+ and `git`. No account, API key or paid service.
 
 ```bash
 git clone https://github.com/MindForNumbers/perkgraph.git && cd perkgraph
@@ -21,20 +25,199 @@ make serve    # open http://127.0.0.1:8765/ (Ctrl-C to stop; it holds graph.rl w
 ```
 
 `graph.rl` is committed, so there is nothing to build first; `make graph` rebuilds it from `data/` if you want to.
-The `relate` CLI is optional (only for the direct Cypher queries below and `make smoke`):
+The `relate` CLI is optional (for running the Cypher files yourself and `make smoke`):
 `curl -sSfL https://relatedb.ai/install.sh | bash`, then use Relate **1.5.0** (see [Relate version](#relate-version)).
+
+## What it finds
+
+Figures are for the demo date, Dec 5, 2026, from the committed `graph.rl`.
+
+- **Paid twice.** Alex pays **$360/yr** for things they already get another way: Apple One ($204/yr, billed through
+  Verizon) repeats Apple Music and Apple TV that Chase Sapphire Reserve includes, and Peacock Premium ($155.88/yr)
+  also comes with Walmart+. Each duplicate is two routes from Alex to one service; PerkGraph keeps the cheaper one.
+- **Use it or lose it.** **$2,230** of Alex's card credits and stipends lapses **by Dec 31**: used vs left per credit,
+  what needs activating first, and an "Add to calendar" file with every deadline.
+- **Cancel ripple.** Cancel Chase Sapphire Reserve and the Apple duplicate *flips*: Apple Music and Apple TV stay, but
+  only through the paid Apple One route ($204/yr). The planned Hawaii trip loses the card's auto rental collision
+  damage waiver, trip delay and trip cancellation cover, plus 4 credits that apply to it.
+- **Keep or cancel, with reasons.** Each paid item gets a score of worth minus cost, and each reason has its own path:
+  Chase Sapphire Reserve scores **+$313** (−$795 fee, +$285 DoorDash promos used, +$162 Apple Music used daily…);
+  Spotify Premium scores −$126 (−$156 fee, +$30: not used in 95 days).
+- **A card credit that already pays for something.** Taylor's Amex Platinum has a $120/yr Uber One credit that covers
+  the Uber One they pay $119.88/yr for. It isn't enrolled yet, so it counts toward Taylor's **$495 to use by Dec 31**.
+
+Also:
+- **Build your setup** (live app): tick your own cards, plan, memberships and subscriptions, and every screen is about
+  you. It stays on your computer ([details](#build-your-setup-live-only)).
+- **Intake with Ember:** paste a benefits guide; Ember proposes the perks it found and asks before linking one to
+  something you already have ("Is your current gym the same as…?"). Nothing is saved until you click Save.
+- **Roadside, covered vs dispatch only:** AAA's tows (paid up to a limit) count as coverage; a card's roadside hotline
+  that only sends help while you pay is drawn dashed and never counts as "covered twice".
+
+![Cancel ripple for Chase Sapphire Reserve: the free route to Apple Music and Apple TV is cut, the paid Apple One route stays, and the Hawaii trip loses rental-car and trip cover](docs/img/cancel-sapphire.png)
+
+![Your graph, Paid-twice focus: Alex's three services reached by two routes, green to keep and brick for the route paid twice](docs/img/graph-focus.png)
+
+![Taylor's Home: Use $495 by Dec 31, and the Amex Platinum Uber One credit that already pays for Uber One](docs/img/taylor-home.png)
+
+## Why a graph
+
+A duplicate is two different paths from you to the same service, through different providers. In Cypher that is one
+pattern (trimmed from `queries/q1_duplicates.cypher`):
+
+```cypher
+MATCH p = (me:Person {id: $person})
+          -[:HAS|INCLUDES|PAYS_FOR|CONTAINS|WORKS_AT|PROVIDES|SUPERSET_OF*1..4]->(s:Service)
+WHERE type(relationships(p)[0]) IN ['HAS', 'PAYS_FOR', 'WORKS_AT']
+  AND all(r IN relationships(p) WHERE r.choice_group IS NULL
+      OR EXISTS { MATCH (me)-[c:CHOSE]->(x:Service) WHERE c.choice_group = r.choice_group AND x = endNode(r) })
+WITH s, p, reduce(c = 0.0, r IN relationships(p) | c + coalesce(r.monthly, 0)) * 12 AS cost
+ORDER BY cost
+WITH s, collect({route: [n IN nodes(p) | n.id], annual_cost: cost}) AS routes
+WHERE size(routes) >= 2
+RETURN s.name, routes[0] AS keep, routes[1..] AS redundant
+```
+
+The same question in SQL (a sketch, not run) needs one join chain per route shape, UNIONed, plus a recursive CTE for
+tiers and a subquery for pick-one perks:
+
+```sql
+WITH RECURSIVE tiers(svc, covers) AS (                       -- a bigger tier covers the smaller ones
+  SELECT id, id FROM service
+  UNION SELECT t.svc, s.smaller FROM tiers t JOIN superset_of s ON s.bigger = t.covers),
+routes AS (
+  SELECT h.product AS item, i.service, 0 AS cost              -- a perk of a product I hold
+    FROM has h JOIN includes i ON i.product = h.product
+   WHERE h.person = :p AND (i.choice_group IS NULL OR EXISTS (  -- pick-one perks: only the one I chose
+         SELECT 1 FROM chose c WHERE c.person = :p AND c.choice_group = i.choice_group AND c.service = i.service))
+  UNION ALL SELECT pf.item, pf.item, pf.monthly * 12           -- a direct subscription
+    FROM pays_for pf WHERE pf.person = :p AND pf.item IN (SELECT id FROM service)
+  UNION ALL SELECT pf.item, bc.service, pf.monthly * 12        -- a bundle, or a carrier add-on
+    FROM pays_for pf JOIN bundle_contains bc ON bc.bundle = pf.item WHERE pf.person = :p
+  UNION ALL SELECT w.employer, pv.service, 0                   -- my employer
+    FROM works_at w JOIN provides pv ON pv.provider = w.employer WHERE w.person = :p)
+SELECT t.covers AS service, count(*) AS n_routes, min(r.cost) AS keep_cost
+  FROM routes r JOIN tiers t ON t.svc = r.service
+ GROUP BY t.covers HAVING count(*) >= 2;
+```
+
+Every new kind of route (a membership that includes a bundle, an employer stipend) is one more UNION branch in SQL,
+and a new relationship type in the Cypher pattern. Effects are multi-hop too. Cancelling a card in Cancel ripple
+removes one `Product` and re-checks every path: `Alex → Chase Sapphire Reserve → Apple Music` disappears, so
+`Alex → Apple One → Apple Music` (paid, billed through Verizon) becomes the only route (the duplicate flips to the paid one),
+and `Chase Sapphire Reserve → Auto rental collision damage waiver → rental car ← Hawaii trip` goes too, so the trip
+loses its rental-car cover. No query names Apple Music or Hawaii; the paths do.
+
+## Why Relate (and how PerkGraph uses it)
+
+- **One private file: `graph.rl`.** Storage mode is single file. Not in-memory, because the graph has to outlive a
+  process: Build your setup, Intake and `log_usage` write to it, and the page and the agent must see the same data. Not
+  a directory, because one file is the product's promise: everything you're entitled to, in one file you can keep
+  local, back up or delete. It's committed, so judges open exactly the store the tests run against.
+- **Embedded: no database server and no account.** `pip install relate-db` and open the file. One process owns it: one
+  worker thread holds the only connection and every request goes through a queue to it.
+- **One store, three ways in.** The same `graph.rl` and the same functions serve the page (HTTP JSON), Claude over MCP
+  (Claude Desktop or Claude Code: Ember's tools) and the optional in-app chat with a model.
+- **Cypher 25 features used:** bounded variable-length paths (`*1..4`), `CALL () { … UNION ALL … }` subqueries,
+  `EXISTS { }` and `COUNT { }` subqueries, `reduce()` for route costs and list comprehensions over `nodes(p)`. Each
+  core question is one file in `queries/`.
+- **Every finding shows its query.** Each finding card has a "Cypher" toggle: the query file with its MATCH lines
+  highlighted, the parameters that card used, and the `relate` CLI line to run it yourself on the committed graph.
+
+![A Paid twice card with its Cypher box open: queries/q1_duplicates.cypher with the MATCH line highlighted and the relate CLI command to run it](docs/img/paid-twice-cypher.png)
+
+## Schema
+
+Node labels and relationship types, as they are in the committed `graph.rl` (240 nodes, 452 relationships):
+
+```mermaid
+flowchart LR
+  Person -->|HAS| Product
+  Person -->|PAYS_FOR| Bundle
+  Person -->|PAYS_FOR| Service
+  Person -->|WORKS_AT| Provider
+  Person -->|MEMBER_OF| Provider
+  Person -->|CHOSE| Service
+  Person -->|USES| Service
+  Person -->|ACTIVATED| Credit
+  Person -->|ACTIVATED| Service
+  Person -->|LOGGED| Usage
+  Person -->|PLANS| LifeEvent
+  Provider -->|OFFERS| Product
+  Provider -->|PROVIDES| Service
+  Provider -->|PROVIDES| Stipend
+  Provider -->|PROVIDES| Discount
+  Product -->|INCLUDES| Service
+  Product -->|INCLUDES| Credit
+  Product -->|INCLUDES| Protection
+  Product -->|INCLUDES| Discount
+  Product -->|ADD_ON| Bundle
+  Product -->|ADD_ON| Service
+  Bundle -->|CONTAINS| Service
+  Service -->|SUPERSET_OF| Service
+  Usage -->|OF| Credit
+  Usage -->|OF| Stipend
+  Credit -->|APPLIES_TO| Service
+  Credit -->|APPLIES_TO| Product
+  Credit -->|APPLIES_TO| Category
+  Stipend -->|APPLIES_TO| Category
+  Discount -->|APPLIES_TO| Category
+  Discount -->|APPLIES_TO| Bundle
+  Protection -->|REQUIRES| Product
+  Protection -->|IN_CATEGORY| Category
+  Service -->|IN_CATEGORY| Category
+  LifeEvent -->|IN_CATEGORY| Category
+```
+
+Full model, properties and rules: `docs/perkgraph-spec.md` (Graph model). On the page: Paid twice is two paths from
+`Person` to one `Service`; Use it or lose it is each `Credit`/`Stipend` with its `Usage` this period; Cancel ripple
+removes one `Product`/`Bundle` and re-checks every path; Keep or cancel scores each paid item from the services it
+reaches and how often you use them (`USES`); the trip follows a `LifeEvent`'s `IN_CATEGORY` links to the credits and
+`Protection`s that apply.
 
 ## Status
 
-| Step | State |
+| Part | Done |
 | --- | --- |
-| Relate smoke tests (`make smoke`) | done: all pass on Relate 1.5.0, see `docs/smoke-test-results.md` |
-| Curated providers (`data/providers/`, 12 files) | Chase Sapphire Reserve, Amex Platinum, other cards, Verizon perks, Apple One, Disney bundles, direct streaming, memberships, AAA (Classic / Plus / Premier, from AAA Mountain West Group's pages; prices vary by club and ZIP), Kaiser, San José library, synthetic employer |
-| Importer (`make graph` → `graph.rl`) | done: 240 nodes, 452 relationships (3 synthetic demo people; AAA added Dec 8) |
-| Queries 1–9 + tests (`make test`) | done: duplicates, use it or lose it, cancel ripple, best setup, am I covered, product value, keep or cancel, what-if, life event |
-| Server: one worker thread + queue, HTTP JSON, MCP stdio tools, Intake (`make serve`, `make demo`) | done |
-| Web page (`web/`, served by `make serve` at `/`; `make export` → static `dist/`; `make pages` → `gh-pages`) | done: Home (with What if…), Full plan, onboarding tour, Your graph, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple, Trip, Add a benefits guide, Build your setup (live only), Ember side panel |
-| Query 10 and example community Stacks | not started |
+| Data | 12 curated provider files (`data/providers/`): Chase Sapphire Reserve, Amex Platinum, other cards, Verizon perks, Apple One, Disney bundles, direct streaming, memberships, AAA (Classic / Plus / Premier), Kaiser, San José library, a synthetic employer. Every perk has `source_url` and `as_of` |
+| Graph | `make graph` → `graph.rl`: 240 nodes, 452 relationships, 3 synthetic demo people |
+| Questions | 9 core questions, one Cypher file each: duplicates, use it or lose it, cancel ripple, best setup, am I covered, product value, keep or cancel, what-if, life event (trip). 96 tests (`make test`) |
+| Server | one process: one worker thread + queue, HTTP JSON on 127.0.0.1, MCP tools over stdio, Intake (propose, then confirm) |
+| Page | Home (with What if…), Full plan, Your graph, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple, Trip, Add a benefits guide, Build your setup (live only), Ember side panel, onboarding tour; works at phone width |
+| Static copy | `make export` → `dist/`, published at https://mindfornumbers.github.io/perkgraph/ (`make pages`) |
+| Optional chat | Ember with a Claude model when `ANTHROPIC_API_KEY` is set (read-only tools) |
+| Relate | smoke tests pass on Relate 1.5.0 (`make smoke`, `docs/smoke-test-results.md`) |
+
+## Questions a judge might ask
+
+**My card isn't listed.** The catalog is hand-curated: 12 provider files, 19 products, each value read from a public
+page. To add one, write a YAML file in `data/providers/` with `source_url` and `as_of` on every perk, then
+`make check && make graph`. Or paste its benefits guide into Add a benefits guide: Ember proposes the perks it finds
+(live with a key, or from Claude Code over MCP) and saves them only after you confirm.
+
+**How fresh is the data?** Every product, bundle and perk carries `source_url` and `as_of`, the date the page was read
+(Oct 23 – Dec 8, 2026), and every card on the page shows them. Nine values come from a third-party page rather than the
+provider's own; those are marked `third_party: true` and shown as "(third-party source)".
+Prices change: values are correct only as of the date shown. There is no live price tracking (see Roadmap).
+
+**Where does my data go?** Nowhere by default. Build your setup and Intake write only to `graph.rl` and
+`private/user_perks.yaml` (gitignored) on your computer; the server listens on 127.0.0.1 only. The graph holds which
+products you have and how often you use them: no account numbers, balances or personal details. The published static
+copy holds only the synthetic demo people (`make export` leaves out anyone else, and `make pages` refuses while
+`graph.rl` holds your data). Only if you set `ANTHROPIC_API_KEY`: your question or pasted text, and the tool results the
+model asks for, go to Anthropic ([details](#ember-with-a-model-optional)).
+
+**Can I use my own setup?** Yes, locally: `make serve`, open `#/setup` (Build your setup), tick what you have, preview,
+save. Every screen then answers for you. "Remove my setup" or `make reset` deletes it. The published copy can't save.
+
+**Why is AAA not "covered twice" with a card's roadside hotline?** Because a hotline isn't coverage. Roadside
+protections carry `coverage`: `covered` (pays up to a limit: AAA's tows, Sapphire Reserve's $50 per incident) or
+`dispatch_only` (a number that sends help while you pay: Amex's and Bank of America's hotlines). A dispatch-only route
+never counts as coverage, so AAA plus a hotline is one real cover, not a duplicate.
+
+---
+
+# Reference
 
 ## All commands
 
@@ -98,7 +281,7 @@ $495 by Dec 31." when there is nothing to save) with one line that splits the sa
 for things you barely use (…) − $12 to keep iCloud+ 50GB on its own"), one idea (the person's top paid-twice item as a
 keep-vs-paid route; with none, a card credit that pays for something they already pay for, as for Taylor's Uber One;
 else their largest credit about to reset), three doors (Paid twice, Use it or lose it, Plan a trip; the trip door is hidden when the person has no trip),
-What if… and "See your full plan" (`#/plan`, the former Summary). The idea card links to Your graph (`#/graph`):
+What if… and "See your full plan" (`#/plan`). The idea card links to Your graph (`#/graph`):
 the whole graph drawn in plain SVG (no libraries), which works on the static copy too.
 
 What if… on Home: three fixed cases, each computed by `what_if()` (`GET /api/whatif_examples`, exported to
@@ -114,14 +297,15 @@ sidebar by question), shown once per browser (`localStorage` `pg_tour_done`); "H
 the tour is finished, "New here? Take the 1-minute tour" on Home reopen it. Esc skips; focus stays in the
 card and returns to the page when it closes. Ember's tip bubble waits until the tour is closed.
 
-"Add to calendar" (Use it or lose it, Hawaii trip) downloads one `.ics` with every deadline the API returns: lapses
+"Add to calendar" (Use it or lose it, Trip) downloads one `.ics` with every deadline the API returns: lapses
 in the next 30 days, resets up to 120 days, renewals within a year (`renewals`) and the trip. Each event names its
 path ("Alex → Chase Sapphire Reserve → StubHub / viagogo credit") and its source URL with `as_of`. `web/ics.js` builds
 it in the browser, so the static copy has it too; `tests/test_calendar.py` checks it in Node (skipped without Node).
 
 "Ask Ember why" opens Ember's side panel: the question, an answer written from the same API result the screen shows,
-the path behind it, and the tool it came from ("Called duplicates() on graph.rl"). The page makes no model calls:
-follow-up questions go to Ember in Claude Code (the PerkGraph MCP server), which answers from the same tools.
+the path behind it, and the tool it came from ("Called duplicates() on graph.rl"). Without a key the page makes no
+model calls: follow-up questions go to Ember in Claude Code (the PerkGraph MCP server), which answers from the same
+tools; with a key, see [Ember with a model](#ember-with-a-model-optional).
 
 Demo person: the sidebar switcher (a row under the links on narrow screens) shows Alex, Jordan or Taylor; the choice
 stays for the browser session and can be linked with `?person=<id>`. Every read endpoint takes an optional
@@ -162,30 +346,6 @@ create or change a setup.
 
 Verify: `make test` (`tests/test_setup.py`), or
 `curl -s -X POST -d '{"items":["chase_sapphire_reserve",{"id":"verizon_unlimited_plus","add_ons":["apple_one_individual"]}],"dry_run":true}' http://127.0.0.1:8765/api/setup_person`.
-
-## How PerkGraph uses Relate, and why
-
-Overlaps sit *between* providers: a duplicate is two different paths from you to the same service. That's a graph
-question. Every core question is one Cypher query (`queries/*.cypher`) run by the embedded Relate engine through the
-Python client; the page and the agent's MCP tools call the same functions.
-
-**Storage mode: single file (`graph.rl`).** Not in-memory, because the graph has to outlive a process: the Intake
-writes perks you confirm, `log_usage` records use, and the page and agent must see the same data. Not a directory,
-because one file is the product's promise ("everything you're entitled to, in one private file"): easy to keep
-local, back up or delete, and easy to commit, so judges open exactly the store the tests run against. Relate is
-embedded, so there is no database server to run; one process opens the file, and everything goes through it.
-
-## What the graph models
-
-See `docs/perkgraph-spec.md` (Graph model). In short: `Person`, `Provider`, `Product`, `Bundle`, `Service`,
-`Protection`, `Credit`, `Stipend`, `Discount`, `Category`, `Usage`, linked by `HAS`, `PAYS_FOR`, `INCLUDES`,
-`ADD_ON`, `CONTAINS`, `APPLIES_TO`, `SUPERSET_OF` and others.
-
-On the page: Paid twice is two paths from `Person` to one `Service` (through `HAS`/`PAYS_FOR`, `INCLUDES`,
-`CONTAINS`, `WORKS_AT`/`PROVIDES`); Use it or lose it is each `Credit`/`Stipend` with its `Usage` this period; Cancel
-ripple removes one `Product`/`Bundle` and re-checks every path; Keep or cancel scores each paid item from the
-services it reaches and how you use them (`USES`); the trip follows a `LifeEvent`'s `IN_CATEGORY` links to the
-credits and `Protection`s that apply. Every screen shows the path (node ids from the API, named via `nodes`).
 
 ## Where the data lives
 
@@ -335,13 +495,15 @@ to your own Claude Code or Claude Desktop (see above); that is optional. The pag
 
 ## Roadmap (after the hackathon)
 
-- **Build your setup** (live app only): tick what you hold from the catalog, grouped by kind (cards, phone plan
-  perks, memberships, subscriptions), and see Paid twice, Keep or cancel and what you'd lose for exactly those
-  holdings, computed read-only over the same queries (`what_if`), without writing `graph.rl`; selections stay in the
-  browser. Planned, not built: the feature freeze came first.
-- Ember in Claude Code (MCP) for any demo person: the HTTP API takes `person`, the MCP tools still answer for Alex.
-- From the spec's out-of-scope list: bank/card account linking, automatic usage detection, auto-cancel, multi-user
-  households, live price tracking, a freshness checker that re-reads each `source_url` and flags changed perks.
+- Query 10 and example community Stacks (labeled examples of setups people use, with "Try on my graph"): specified in
+  `docs/perkgraph-spec.md`, not built.
+- Live usage: read card transactions or credit-confirmation emails to fill in `Usage`, instead of entering it.
+- Households: several people sharing one graph, so a family plan or a spouse's card counts once.
+- A freshness checker that re-reads each `source_url` and flags perks and prices that changed since `as_of`.
+- The weekly brief (`weekly_brief`) as an email.
+- Ember in Claude Code (MCP) for any person: the HTTP API takes `person`; the MCP tools still answer for the default
+  demo person, Alex.
+- From the spec's out-of-scope list: bank/card account linking, auto-cancel, live price tracking.
 
 ## License
 
