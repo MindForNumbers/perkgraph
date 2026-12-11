@@ -1,4 +1,4 @@
-"""PerkGraph API: every function the server exposes over HTTP JSON and MCP, each taking the worker's connection first.
+"""Doubletake API: every function the server exposes over HTTP JSON and MCP, each taking the worker's connection first.
 
 Reads come from server/core.py. Two things here touch the store:
 - run_cypher: agent-written Cypher, checked (labeled node patterns, bounded var-length, one statement), LIMIT 100

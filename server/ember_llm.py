@@ -1,4 +1,4 @@
-"""Optional Ember chat in the page (spec: Agent → Layers (2)): a Claude model answers follow-ups by calling PerkGraph's
+"""Optional Ember chat in the page (spec: Agent → Layers (2)): a Claude model answers follow-ups by calling Doubletake's
 read-only tools on graph.rl.
 
 - Off unless ANTHROPIC_API_KEY is set. The key is read from the environment only: never logged, never sent to the
@@ -44,7 +44,7 @@ not-financial-advice line)
 - The person is a synthetic demo persona (id {person!r}); every tool already runs for them. In run_cypher, $person
   is bound to their id, e.g. MATCH (me:Person {{id: $person}})-[:HAS]->(p:Product) RETURN p.name.
 - Only read tools are available here. For Intake (a pasted benefits guide), logging a use or creating a life event,
-  tell the person to ask Ember in Claude Code (the PerkGraph MCP server).
+  tell the person to ask Ember in Claude Code (the Doubletake MCP server).
 - Earlier assistant turns may be answers the page wrote from the same tools; call a tool again before relying on them.
 - Answer in at most ~120 words: one direct sentence first, then up to 4 short bullets. Use the person's name or 'you'.
   Don't repeat the informational/not-financial-advice line; the panel shows it. Don't write paths as text; the page
@@ -293,7 +293,7 @@ def _out(answer: str, called: list, paths: list, ids: list, m: str) -> dict:
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Live Intake: pasted text -> propose_perks items. The model only returns JSON; the server proposes; nothing is written.
-EXTRACT_PROMPT = """You are Ember's Intake reader for PerkGraph. The person pasted text (a benefits guide, plan page or
+EXTRACT_PROMPT = """You are Ember's Intake reader for Doubletake. The person pasted text (a benefits guide, plan page or
 welcome email). List every perk it states that comes from one of their sources below, as JSON matching the schema.
 
 Their sources (use exactly one of these ids as `from`):

@@ -1,2 +1,2 @@
-Synthetic sample for the PerkGraph demo: Northwind Labs is not a real company and this is not a real benefits guide.
+Synthetic sample for the Doubletake demo: Northwind Labs is not a real company and this is not a real benefits guide.
 Northwind Labs covers a full gym membership at any partner gym for all employees, up to $45/month, at no cost to you.

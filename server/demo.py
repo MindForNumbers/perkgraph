@@ -16,7 +16,7 @@ def main() -> int:
     t = core.today()
     with core.connect() as c:
         s = core.summary(c)
-        print(f"PerkGraph · {core.me()} (synthetic demo persona) · today {t} · informational, not financial advice")
+        print(f"Doubletake · {core.me()} (synthetic demo persona) · today {t} · informational, not financial advice")
         print(f"\n  {s['headline']}   (best setup for goal {s['goal']} · perks about to lapse; two numbers, never summed)")
 
         d = core.duplicates(c)

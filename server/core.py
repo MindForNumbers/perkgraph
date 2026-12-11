@@ -1,4 +1,4 @@
-"""PerkGraph core: run the queries in queries/*.cypher against graph.rl and shape the results.
+"""Doubletake core: run the queries in queries/*.cypher against graph.rl and shape the results.
 
 The graph does the facts (every row carries its route); this module only adds what the spec allows in "small Python
 over query results": summary totals, goal weights and plain-language reasons. Never writes to graph.rl.
@@ -721,7 +721,7 @@ def _route(r: list) -> str:
 def main() -> int:
     t = today()
     with connect() as conn:
-        print(f"PerkGraph — {me()} (synthetic demo persona) — today {t} — informational, not financial advice\n")
+        print(f"Doubletake — {me()} (synthetic demo persona) — today {t} — informational, not financial advice\n")
         d = duplicates(conn)
         print(f"Q1 DUPLICATES — {money(d['annual_waste_total'])}/yr in redundant paid routes")
         for r in d["paid"]:

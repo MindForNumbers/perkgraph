@@ -1,5 +1,5 @@
 """Build your setup (docs/perkgraph-spec.md, "Build your setup"): a real person enters what they hold, how often they
-use it, and what they've used of their yearly credits; PerkGraph adds them as (:Person {id: 'you'}) so every screen
+use it, and what they've used of their yearly credits; Doubletake adds them as (:Person {id: 'you'}) so every screen
 works for them. Live only: page tools (POST), never MCP tools.
 
 setup_catalog   what can be picked, from graph.rl (read-only)
@@ -286,7 +286,7 @@ def setup_person(conn, name=None, items=None, uses=None, credits=None, dry_run=F
     except SetupError as e:
         return {"ok": False, "errors": [str(e)]}
     c = counts
-    preview = (f"PerkGraph will add you with {c['products']} product{'s' * (c['products'] != 1)}, "
+    preview = (f"Doubletake will add you with {c['products']} product{'s' * (c['products'] != 1)}, "
                f"{c['subscriptions']} subscription{'s' * (c['subscriptions'] != 1)} and "
                f"{c['services']} service{'s' * (c['services'] != 1)} they give you"
                + (f", how often you use {c['uses']}" if c["uses"] else "")

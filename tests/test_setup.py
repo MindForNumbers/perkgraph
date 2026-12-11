@@ -114,7 +114,7 @@ def test_bad_input_writes_nothing(conn):
     assert api.call(conn, "setup_person", name="Sam", items=["amex_platinum"], dry_run=True)["ok"]
     # a dry run previews and writes nothing
     d = setup.setup_person(conn, items=DUP_SETUP, dry_run=True)
-    assert d["ok"] and d["preview"].startswith("PerkGraph will add you with 2 products, 1 subscription")
+    assert d["ok"] and d["preview"].startswith("Doubletake will add you with 2 products, 1 subscription")
     assert not list(conn.execute("MATCH (p:Person {id: 'you'}) RETURN p.id AS id"))
 
 

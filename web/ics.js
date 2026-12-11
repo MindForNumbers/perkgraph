@@ -1,4 +1,4 @@
-/* PerkGraph "Add to calendar": an iCalendar file (RFC 5545) of every deadline the API returns, made in the browser
+/* Doubletake "Add to calendar": an iCalendar file (RFC 5545) of every deadline the API returns, made in the browser
    (so it works on the static copy too). Loaded by index.html before app.js; tests/test_calendar.py runs it in Node.
    Each event is all-day and names the path that proves it and the source of its amount. Informational. */
 'use strict';
@@ -26,7 +26,7 @@ function deadlineEvents(data) {
     }
     return [...out.values()];
   }
-  const tail = `From PerkGraph: ${whoName}'s graph (graph.rl). Informational, not financial advice.`;
+  const tail = `From Doubletake: ${whoName}'s graph (graph.rl). Informational, not financial advice.`;
   const describe = (lines, ids) => {
     const src = sources(ids);
     return [...lines, src.length ? `Source: ${src.join('; ')}` : 'Source: your own entry', tail].join('\n');
@@ -73,7 +73,7 @@ function deadlineEvents(data) {
 
 /* toICS(events, {now, calName}): the .ics text. CRLF line ends, lines folded at 75 octets, TEXT escaped, one UID and
    DTSTAMP (UTC) per event, all-day dates (DTEND is the day after the last day, as RFC 5545 says). */
-function toICS(events, { now = new Date(), calName = 'PerkGraph deadlines' } = {}) {
+function toICS(events, { now = new Date(), calName = 'Doubletake deadlines' } = {}) {
   const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
   const ymd = (iso) => String(iso).slice(0, 10).replace(/-/g, '');
   const nextDay = (iso) => new Date(Date.parse(String(iso).slice(0, 10) + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
@@ -90,7 +90,7 @@ function toICS(events, { now = new Date(), calName = 'PerkGraph deadlines' } = {
     out.push(cur);
     return out.join('\r\n ');
   }
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PerkGraph//Deadlines//EN', 'CALSCALE:GREGORIAN',
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Doubletake//Deadlines//EN', 'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH', `X-WR-CALNAME:${esc(calName)}`];
   for (const e of events) {
     lines.push('BEGIN:VEVENT', `UID:${e.uid}`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${ymd(e.start)}`,

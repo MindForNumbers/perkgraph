@@ -1,4 +1,4 @@
-/* PerkGraph page: plain JS, no build step. Every figure, path, date and source comes from the PerkGraph API
+/* Doubletake page: plain JS, no build step. Every figure, path, date and source comes from the Doubletake API
    (/api/<name>, server/api.py REGISTRY). Informational, not financial advice. */
 'use strict';
 
@@ -115,7 +115,7 @@ function goStatic() {
   STATIC = true;
   document.body.classList.add('static');
   fetch('data/meta.json').then((r) => r.json()).then((m) => {
-    $('#static-note').textContent = `Static copy for the demo date ${day(m.today, { year: true })}: every figure was read from graph.rl through the PerkGraph API. Saving is off; run make serve for the live app.`;
+    $('#static-note').textContent = `Static copy for the demo date ${day(m.today, { year: true })}: every figure was read from graph.rl through the Doubletake API. Saving is off; run make serve for the live app.`;
   }).catch(() => {});
 }
 async function api(name, params) {
@@ -295,7 +295,7 @@ const SCREENS = [                              // q: the one question each scree
   { hash: '#/cancel-ripple', key: 'ripple', label: 'Cancel ripple', title: 'Cancel ripple', q: 'What would I lose if I cancelled something?' },
   { hash: '#/trip', key: 'trip', label: 'Trip', title: 'Trip', q: 'What do I already have for this trip?' },
   { hash: '#/add-guide', key: 'intake', label: 'Add a benefits guide', title: 'Add a benefits guide', q: 'What would a new benefits guide add, or repeat?' },
-  { hash: '#/setup', key: 'setup', label: 'Build your setup', title: 'Build your setup', q: 'What would PerkGraph find in my own setup?' },
+  { hash: '#/setup', key: 'setup', label: 'Build your setup', title: 'Build your setup', q: 'What would Doubletake find in my own setup?' },
 ];
 const badges = {};
 function eventLabel(ev) {
@@ -451,7 +451,7 @@ function openEmber(ask, trigger) {
   const live = EMBER && EMBER.llm ? emberChat(ask, who, input) : null;
   slot.replaceChildren(h('aside', { class: 'ember', 'aria-labelledby': 'ember-title' },
     h('div', { class: 'ember-head' }, h('span', { class: 'orb-sm', 'aria-hidden': 'true' }),
-      h('div', { class: 'ember-titles' }, h('h2', { id: 'ember-title', class: 'ember-name', tabindex: '-1' }, 'Ember'), h('span', { class: 'fine' }, 'Answers only from your graph')),
+      h('div', { class: 'ember-titles' }, h('h2', { id: 'ember-title', class: 'ember-name', tabindex: '-1' }, 'Ember, in Doubletake'), h('span', { class: 'fine' }, 'Answers only from your graph')),
       h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close Ember', onclick: closeEmber }, '✕')),
     h('div', { class: 'ember-scroll' },
     ask.q ? h('div', { class: 'you-say' }, ask.q) : null,
@@ -475,7 +475,7 @@ function openEmber(ask, trigger) {
         h('p', { class: 'fine' }, `Ember answers with ${EMBER.model} (Anthropic), using only read-only tools on graph.rl. Your question and the tool results are sent to Anthropic.`),
         h('div', { class: 'ember-row' }, input, live.send),
       ] : [
-        h('p', { class: 'fine' }, "This page doesn't call a model. Ask Ember in Claude Code (the PerkGraph MCP server): it answers from the same tools on graph.rl."),
+        h('p', { class: 'fine' }, "This page doesn't call a model. Ask Ember in Claude Code (the Doubletake MCP server): it answers from the same tools on graph.rl."),
         h('div', { class: 'ember-row' }, input, h('button', { type: 'button', class: 'btn', onclick: async () => {
           const text = input.value.trim() || input.placeholder;
           try { await navigator.clipboard.writeText(text); copied.textContent = 'Copied. Paste it to Ember in Claude Code.'; }
@@ -625,7 +625,7 @@ function creditIdea(sum) {
     askBtn('Ask Ember why', () => ({ q: `Does my ${nm(c.from_id)} pay for ${target}?`, tool: 'summary()', target, routes,
       a: [`Yes: ${nm(c.from_id)} includes the ${shortName(c.name)}, ${money(c.per_year)}/yr, and it applies to ${target}, which ${name} pays for directly at ${money(c.paid_per_year)}/yr.`,
         `It ${state}${c.deadline ? `, and this period's ${money(c.remaining)} lapses ${day(c.deadline)}` : ''}.${c.conditions ? ' ' + plain(c.conditions) : ''}`,
-        'Enrolling is something you do with the card issuer: PerkGraph never enrolls, cancels or buys anything.'] })),
+        'Enrolling is something you do with the card issuer: Doubletake never enrolls, cancels or buys anything.'] })),
     cypherBox({ file: 'q8_what_if', params: { add: [] } }, { file: 'q2_unused_expiring', params: { days: 30 } })) };
 }
 
@@ -1237,7 +1237,7 @@ screens.ripple = async () => {
   await fill();
   return [
     head('Cancel ripple', title,
-      h('p', { class: 'lede' }, 'Pick something you pay for or hold, cards and memberships included. PerkGraph follows every route through it and shows what goes, what stays covered another way, and what you stop paying. Nothing is cancelled here.')),
+      h('p', { class: 'lede' }, 'Pick something you pay for or hold, cards and memberships included. Doubletake follows every route through it and shows what goes, what stays covered another way, and what you stop paying. Nothing is cancelled here.')),
     firstHint('ripple', 'each card draws the routes to what you\'d be affected by. A ', h('span', { class: 'lg-paid' }, 'dashed brick'), ' line goes with what you cancel, a ',
       h('span', { class: 'lg-keep' }, 'green'), ' one still covers you for free, and a ', h('span', { class: 'lg-paid' }, 'solid brick'), ' one is what you\'d still pay for. Pick another chip to try it.'),
     h('div', { class: 'toggles', role: 'group', 'aria-label': 'What to cancel' }, buttons),
@@ -1335,7 +1335,7 @@ screens.trip = async () => {
   return [
     head(`Plan a ${E.kind || 'trip'} · ${plural(away, 'day')} away`,
       h('h1', { class: 'h1' }, `${where}, ${dateRange(ev.start, E.end)}`),
-      h('p', { class: 'lede' }, `PerkGraph followed your trip's categories (${listText(ev.categories.map(catName))}) through everything you hold. Here's what applies, what to do first, and which card to pay with.`),
+      h('p', { class: 'lede' }, `Doubletake followed your trip's categories (${listText(ev.categories.map(catName))}) through everything you hold. Here's what applies, what to do first, and which card to pay with.`),
       sourceLine(ids, { extra: 'confirm limits in the card\'s Guide to Benefits before you travel' }),
       await calendarButton()),
     paySections,
@@ -1555,7 +1555,7 @@ const CREDIT_WORDS = [['none', 'None'], ['some', 'Some'], ['all', 'All']];
 const priceText = (pr) => (!pr ? '' : pr.annual != null ? `${money(pr.annual)}/yr` : pr.monthly != null ? `${money(pr.monthly)}/mo` : '');
 const PRIVACY = ['Your setup stays in graph.rl on this computer (and in private/user_perks.yaml, so make graph keeps it). ',
   'Nothing is sent anywhere. Ember\'s model chat is separate: it runs only if you start make serve with a key, and only when you ask it something. ',
-  'PerkGraph keeps only which products you have and how often you use them: no account numbers, balances or personal details.'];
+  'Doubletake keeps only which products you have and how often you use them: no account numbers, balances or personal details.'];
 function setupLink() {
   const has = PEOPLE.some((p) => p.id === YOU);
   if (has && !isYou()) return h('button', { type: 'button', class: 'btn ghost', onclick: () => setPerson(YOU) }, 'Switch to your setup');
@@ -1571,7 +1571,7 @@ function radioRow(name, options, value, onchange, label) {
 screens.setup = async () => {
   const has = PEOPLE.some((p) => p.id === YOU);
   const header = head('Build your setup', h('h1', { class: 'h1' }, has ? 'Your setup' : 'See every screen for your own setup'),
-    h('p', { class: 'lede' }, 'Pick the cards, phone plan, memberships and subscriptions you have, say how often you use what they give you, and PerkGraph adds you to the graph. Then Home, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple and Your graph are about you.'),
+    h('p', { class: 'lede' }, 'Pick the cards, phone plan, memberships and subscriptions you have, say how often you use what they give you, and Doubletake adds you to the graph. Then Home, Paid twice, Use it or lose it, Keep or cancel, Cancel ripple and Your graph are about you.'),
     h('p', { class: 'notice' }, h('strong', null, 'Private by design. '), ...PRIVACY));
   if (STATIC) {
     return [header, h('p', { class: 'notice warn' }, 'Run locally to build your own: clone the repo, run ', h('code', null, 'make serve'),
@@ -1811,7 +1811,7 @@ function cypherBox(...specs) {
         h('p', { class: 'fine' }, 'Run it yourself from a clone of the repo (Relate 1.5.0 CLI):'),
         h('div', { class: 'cli' }, line, copy));
     }));
-    body.replaceChildren(...parts, h('p', { class: 'fine' }, 'The page, the MCP tools and Ember run these same files on graph.rl through the PerkGraph API; Python then sorts, sums and words the rows.'));
+    body.replaceChildren(...parts, h('p', { class: 'fine' }, 'The page, the MCP tools and Ember run these same files on graph.rl through the Doubletake API; Python then sorts, sums and words the rows.'));
     for (const pre of body.querySelectorAll('pre.cypher-text')) {     // open at the first MATCH, past the comments
       const m = pre.querySelector('mark');
       // pre is position: relative, so the mark's offsetTop is measured inside it
@@ -1838,7 +1838,7 @@ async function calendarButton() {
   const kinds = ['lapse', 'reset', 'renewal', 'event'].filter((k) => events.some((e) => e.uid.startsWith(k + '-')));
   const words = { lapse: 'lapses', reset: 'resets', renewal: 'renewals', event: 'the trip' };
   const btn = h('button', { type: 'button', class: 'btn ghost', onclick: () => {
-    const text = toICS(events, { calName: `PerkGraph: ${shortName(who.name)}'s deadlines` });
+    const text = toICS(events, { calName: `Doubletake: ${shortName(who.name)}'s deadlines` });
     const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
     const a = h('a', { href: url, download: `perkgraph-${who.id}-deadlines.ics` });
     document.body.append(a); a.click(); a.remove();
@@ -1977,7 +1977,7 @@ function showTour({ force = false, returnTo = null } = {}) {
   }, true);
   const STEPS = [
     { title: 'Every number has a path', body: [h('p', null, `Each finding traces back through ${whose(name)} graph: who holds what, what it includes, and where it costs money. Green is the route you keep; red is the one you pay for twice.`), example] },
-    { title: 'Ask Ember why', body: [h('p', null, 'Ember is the agent behind PerkGraph. "Ask Ember why" on any finding opens the answer with the path and the tool that produced it.'),
+    { title: 'Ask Ember why', body: [h('p', null, 'Ember is the agent behind Doubletake. "Ask Ember why" on any finding opens the answer with the path and the tool that produced it.'),
       h('div', { class: 'tour-ember' }, h('span', { class: 'orb-xs', 'aria-hidden': 'true' }), h('div', { class: 'bubble-ember' }, emberLine))] },
     { title: 'Try another person, or a what-if', body: [h('p', null, 'Three synthetic demo people, built from real, cited prices. Or see what changes if you add or drop something.'),
       h('div', { class: 'tour-chips' }, PEOPLE.map((p) => h('button', { type: 'button', class: 'chip-btn', 'aria-pressed': String(p.id === PERSON),
@@ -2503,10 +2503,10 @@ async function render() {
     if (seq !== renderSeq) return;
     renderNav(screen.key);
     main.replaceChildren(head(screen.label, h('h1', { class: 'h1' }, "Can't reach your graph")),
-      h('p', { class: 'notice warn' }, `The PerkGraph API didn't answer (${e.message}). Start it with `, h('code', null, 'make serve'), ' and reload.'));
+      h('p', { class: 'notice warn' }, `The Doubletake API didn't answer (${e.message}). Start it with `, h('code', null, 'make serve'), ' and reload.'));
   }
   main.removeAttribute('aria-busy');
-  document.title = `${screen.title} · PerkGraph`;
+  document.title = `${screen.title} · Doubletake`;
   $('#status').textContent = `${screen.title} loaded`;
   if (!firstRender) { const h1 = main.querySelector('h1'); (h1 || main).setAttribute('tabindex', '-1'); (h1 || main).focus(); }
   firstRender = false;

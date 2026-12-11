@@ -17,7 +17,7 @@ Summarized from https://relate.devpost.com/ and https://relate.devpost.com/rules
 
 ## Scoring (100 points)
 
-| Criterion | Points | How PerkGraph earns it |
+| Criterion | Points | How Doubletake earns it |
 | --- | --- | --- |
 | Relate and connected context | 30 | 12 provider files in one `graph.rl`; duplicates are found as two paths to one service; agent uses it over MCP |
 | Functionality and completeness | 25 | All nine core questions work end to end (`make demo`, one test each) |
@@ -64,5 +64,5 @@ Summarized from https://relate.devpost.com/ and https://relate.devpost.com/rules
 
 - Late, incomplete or non-compliant submission
 - Missing `relate` repo tag (if not fixed after notice)
-- Collecting personal data without consent — PerkGraph stores only which products a (synthetic) person holds; no account numbers, balances or identifiers
+- Collecting personal data without consent — Doubletake stores only which products a (synthetic) person holds; no account numbers, balances or identifiers
 - Using the Relate logo in a way that implies Neo4j endorses the project

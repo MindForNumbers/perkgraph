@@ -1,12 +1,12 @@
-# PerkGraph — Spec (Relate by Neo4j Hackathon)
+# Doubletake — Spec (Relate by Neo4j Hackathon)
 
-Working title: PerkGraph (rename later). Chosen Sat Dec 5, 2026. Replaces Tapin for the hackathon
+Name: Doubletake (formerly PerkGraph, renamed Dec 10, 2026; the repo, URLs, ids and this file name keep that name). Chosen Sat Dec 5, 2026. Replaces Tapin for the hackathon
 (Tapin spec kept in `claude/tapin-spec.md` for later).
 Deadline: Thu Dec 11, 2026, 6:00 PM PST. Feature freeze: Tue Dec 8 night.
 
 ## Pitch
 Everything you're entitled to — from your cards, your job, your phone plan, your memberships, your insurer and your
-library — in one private graph. PerkGraph finds what you pay for twice, what you're leaving unused, what expires soon,
+library — in one private graph. Doubletake finds what you pay for twice, what you're leaving unused, what expires soon,
 and what you'd lose if you cancel something. Every finding shows the path that proves it.
 "Rocket Money tracks subscriptions. Card apps track card perks. Nobody connects them. The waste lives in the overlaps."
 
@@ -515,7 +515,7 @@ Flow (one screen, four numbered parts; each appears as the one before it has an 
    USES edge (counts as not used).
 3. **Used any of it this year?** (optional). Only for credits and stipends with `period: annual` and an amount:
    none / some / all, plus "not activated yet" when the credit needs activation.
-4. **Preview, then save.** `setup_person(..., dry_run=true)` returns "PerkGraph will add you with N products, M
+4. **Preview, then save.** `setup_person(..., dry_run=true)` returns "Doubletake will add you with N products, M
    services, K usage answers" and the lines it would write. "Save my setup" calls it for real.
 
 Write: `api.setup_person(name?, items, uses, credits, dry_run=False)`. POST only (the HTTP server refuses GET for

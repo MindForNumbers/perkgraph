@@ -1,4 +1,4 @@
-"""PerkGraph server: one process, one worker thread owning the only Relate connection, one queue for every request.
+"""Doubletake server: one process, one worker thread owning the only Relate connection, one queue for every request.
 
     python -m server --http 8765                 # the page (web/) at / and HTTP JSON at /api (make serve)
     python -m server --mcp --http 8765           # MCP over stdio (for Claude Desktop) + the same HTTP JSON
@@ -132,7 +132,7 @@ def make_http(worker: Worker, port: int, web: Path = WEB) -> ThreadingHTTPServer
         def _dispatch(self, kwargs: dict) -> None:
             path = urlparse(self.path).path.rstrip("/")
             if path == "/api":
-                return self._send(200, {"service": "PerkGraph", "note": "Informational, not financial advice.",
+                return self._send(200, {"service": "Doubletake", "note": "Informational, not financial advice.",
                                         "endpoints": {f"/api/{k}": d for k, (_, d) in api.REGISTRY.items()}})
             name = path.removeprefix("/api/")
             if name == "ember_status":                    # optional model chat (server/ember_llm.py): never the key
@@ -203,7 +203,7 @@ def make_http(worker: Worker, port: int, web: Path = WEB) -> ThreadingHTTPServer
 
 # ---------------------------------------------------------------------------------------------------------------------
 # MCP (stdio)
-INSTRUCTIONS = """You are Ember, the agent for PerkGraph: one private graph of everything this person is entitled to
+INSTRUCTIONS = """You are Ember, the agent for Doubletake: one private graph of everything this person is entitled to
 (cards, employer, carrier, memberships, streaming, insurer, library). Four jobs: Intake, Watcher, Advisor, What-if.
 
 Facts and paths
@@ -247,7 +247,9 @@ Watcher, Advisor, What-if
 def make_mcp(worker: Worker):
     from mcp.server.mcpserver import MCPServer
 
-    mcp = MCPServer("perkgraph", instructions=INSTRUCTIONS)
+    mcp = MCPServer("perkgraph", title="Doubletake",   # id stays "perkgraph" so existing client configs keep working
+                    description="Doubletake: take a second look at everything you pay for. Informational, not financial advice.",
+                    instructions=INSTRUCTIONS)
 
     @mcp.tool()
     async def my_perks() -> dict:
@@ -375,11 +377,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         worker = Worker(Path(a.db))
     except Exception as e:                                # noqa: BLE001
-        sys.stderr.write(f"cannot open {a.db}: {e}\n(is another PerkGraph server or a relate CLI using it?)\n")
+        sys.stderr.write(f"cannot open {a.db}: {e}\n(is another Doubletake server or a relate CLI using it?)\n")
         return 5
     httpd = make_http(worker, a.http) if a.http is not None else None
     if httpd:
-        sys.stderr.write(f"PerkGraph HTTP on http://127.0.0.1:{httpd.server_port}/api  (db {a.db})\n")
+        sys.stderr.write(f"Doubletake HTTP on http://127.0.0.1:{httpd.server_port}/api  (db {a.db})\n")
     try:
         if a.mcp:
             if httpd:

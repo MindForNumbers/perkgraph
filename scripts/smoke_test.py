@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Relate smoke tests for PerkGraph (build session 1).
+"""Relate smoke tests for Doubletake (build session 1).
 
 Runs the smallest query for each Cypher feature the spec relies on, in a
 :memory: store (plus one single-file round trip), and prints a PASS/FAIL table

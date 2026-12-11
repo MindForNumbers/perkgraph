@@ -1,7 +1,9 @@
-# PerkGraph
+# Doubletake
 
-**Everything you're entitled to — cards, phone plan, memberships, employer — in one private graph that finds what you
-pay for twice and what you're about to lose.**
+**Take a second look at everything you pay for: what you pay for twice, what you're about to lose, and the path that
+proves it, all from one private graph.**
+
+Formerly PerkGraph; the repo and URLs keep that name.
 
 **Live demo:** https://mindfornumbers.github.io/perkgraph/ (static copy: three synthetic demo people, nothing to install)
 
@@ -34,7 +36,7 @@ Figures are for the demo date, Dec 5, 2026, from the committed `graph.rl`.
 
 - **Paid twice.** Alex pays **$360/yr** for things they already get another way: Apple One ($204/yr, billed through
   Verizon) repeats Apple Music and Apple TV that Chase Sapphire Reserve includes, and Peacock Premium ($155.88/yr)
-  also comes with Walmart+. Each duplicate is two routes from Alex to one service; PerkGraph keeps the cheaper one.
+  also comes with Walmart+. Each duplicate is two routes from Alex to one service; Doubletake keeps the cheaper one.
 - **Use it or lose it.** **$2,230** of Alex's card credits and stipends lapses **by Dec 31**: used vs left per credit,
   what needs activating first, and an "Add to calendar" file with every deadline.
 - **Cancel ripple.** Cancel Chase Sapphire Reserve and the Apple duplicate *flips*: Apple Music and Apple TV stay, but
@@ -108,7 +110,7 @@ removes one `Product` and re-checks every path: `Alex → Chase Sapphire Reserve
 and `Chase Sapphire Reserve → Auto rental collision damage waiver → rental car ← Hawaii trip` goes too, so the trip
 loses its rental-car cover. No query names Apple Music or Hawaii; the paths do.
 
-## Why Relate (and how PerkGraph uses it)
+## Why Relate (and how Doubletake uses it)
 
 - **One private file: `graph.rl`.** Storage mode is single file. Not in-memory, because the graph has to outlive a
   process: Build your setup, Intake and `log_usage` write to it, and the page and the agent must see the same data. Not
@@ -304,7 +306,7 @@ it in the browser, so the static copy has it too; `tests/test_calendar.py` check
 
 "Ask Ember why" opens Ember's side panel: the question, an answer written from the same API result the screen shows,
 the path behind it, and the tool it came from ("Called duplicates() on graph.rl"). Without a key the page makes no
-model calls: follow-up questions go to Ember in Claude Code (the PerkGraph MCP server), which answers from the same
+model calls: follow-up questions go to Ember in Claude Code (the Doubletake MCP server), which answers from the same
 tools; with a key, see [Ember with a model](#ember-with-a-model-optional).
 
 Demo person: the sidebar switcher (a row under the links on narrow screens) shows Alex, Jordan or Taylor; the choice
@@ -333,7 +335,7 @@ used, MATCH lines highlighted, and the `relate` CLI line to run it yourself): re
 `make serve`, open `#/setup` (sidebar "Build your setup", or Home's "Use your own setup"). Tick what you have (cards,
 phone plan and the add-ons you took, memberships and the pick you chose, streaming and subscriptions at their listed
 prices, the synthetic Northwind employer), say how often you use each service they give you, optionally how much of
-each yearly credit you used, preview, then "Save my setup". PerkGraph adds you as `(:Person {id: 'you'})`, every edge
+each yearly credit you used, preview, then "Save my setup". Doubletake adds you as `(:Person {id: 'you'})`, every edge
 `source='user'`, in one transaction. Then You is in the person switcher (the default), and every screen is about you.
 Saving again replaces your setup; "Remove my setup" deletes it. Curated data and the demo people are never touched.
 
@@ -399,6 +401,9 @@ through a queue to it. While it runs, nothing else (not even the `relate` CLI) c
 }
 ```
 
+The MCP server id stays `perkgraph` (as in the config above), so existing client configs keep working; clients show
+it as Doubletake.
+
 Tools: `summary`, `my_perks`, `duplicates`, `expiring`, `cancel_ripple`, `best_setup`, `am_i_covered`, `product_value`,
 `keep_or_cancel`, `what_if`, `what_if_summary`, `plan_event` (an event id, or kind/start/end/place/categories to create one),
 `weekly_brief`, `graph_view` (the person's own graph as nodes and edges), `log_usage` (a service: strength +1, last used; a credit/stipend: amount used this period), `run_cypher`
@@ -416,7 +421,7 @@ rebuilds, so the demo starts clean (stop the MCP server or `make serve` first; i
 
 By default the page's Ember answers are written from the API results and the "Ask a follow-up" box copies your
 question for Claude Code. Set a key and the same box becomes a real chat: a Claude model answers by calling
-PerkGraph's read-only tools on `graph.rl`, and each answer shows which tools it called and the sources behind them.
+Doubletake's read-only tools on `graph.rl`, and each answer shows which tools it called and the sources behind them.
 
 - **Provider:** Anthropic (the Claude API, paid per use; tokens billed to your API key's account).
 - **Model:** `claude-sonnet-5-5` by default; override with `PERKGRAPH_MODEL` (e.g. `export PERKGRAPH_MODEL=claude-opus-5-5`).
